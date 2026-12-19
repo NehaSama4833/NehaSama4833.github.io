@@ -348,7 +348,7 @@ function resume(){
  <dt>deployed at</dt><dd>AWS Student Builder Group leader (1600+ members) · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
  <dt>known limitations</dt><dd>Runs on chai. Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
  <div class="card spec">
-  <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9.59</em><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
+  <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9</em><span>as of 2nd year</span><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
   <div class="blk"><p class="lbl">certifications</p><b>AWS Cloud Practitioner</b><span>exam Jan 2027</span><b style="margin-top:8px">AWS Associate-level</b><span>next, early 2027</span></div>
   <div class="blk"><p class="lbl">open source</p><a href="https://github.com/kserve/kserve/issues/6713" target="_blank" rel="noopener"><b>KServe #6713 ↗</b></a><span>one place for external image versions</span><a href="https://github.com/llm-d/llm-d-router/issues/5131" target="_blank" rel="noopener"><b>llm-d router #5131 ↗</b></a><span>health filter ejects healthy endpoints on 503</span></div>
   <div class="blk"><p class="lbl">talks</p><b>From Notebook to Production</b><span>AWKUM, Pakistan · 2026</span><b style="margin-top:8px">AI for school students</b><span>Auxilium Convent</span><b style="margin-top:8px">DevConf</b><span>Feb 2027 · upcoming</span></div>
