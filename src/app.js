@@ -371,7 +371,7 @@ function resume(){
   <div class="blk wide"><p class="lbl">stack</p><div class="tags">${STACK.map(t=>`<span>${t}</span>`).join('')}</div></div>
  </div></div>
  <div class="card th"><p class="lbl">training history · loss over time</p><svg id="loss" role="img" aria-label="Training loss curve with milestones from Nov 2025 to Dec 2026"></svg>
- <div class="evals">${[[REPO_N,'public repos'],['12','reproducible studies'],['2','open-source contributions'],['1600+','community members led']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],['2','open-source contributions'],['1600+','community members led']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
   <div class="cta"><a class="btn" href="mailto:nehasharma.byte@gmail.com?subject=R%C3%A9sum%C3%A9%20request">Request full résumé (PDF)</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a></div></div></div>`;
  const sv=$('loss');
  const draw=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const X=d=>{const i=M.findIndex(m=>m[0]===d);return 40+i/(M.length-1)*(W-80)};
