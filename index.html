@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Neha Sharma — pod/neha</title>
+<script src="/theme-init.js"></script>
+<meta name="description" content="Neha Sharma: computer engineering student working on ML infrastructure, LLM serving and AI security. A portfolio built like an MLOps system, with a robot called Nyx.">
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="stars" aria-hidden="true"></div>
+<div id="memes"></div>
+
+<main>
+<header><h1>Neha <em>Sharma</em></h1><p>ml infra · llm serving · security — <b id="clock">--:--</b> IST</p></header>
+
+<section id="stage">
+<canvas id="swarm" aria-label="Thousands of tiny MLOps words forming shapes"></canvas>
+<div id="stats">tokens in flight<b id="tok">0</b>shape<b id="shp" style="font-size:16px">NEHA</b></div>
+<p id="cap">Most of the things here have broken at some point. Some more than once. Feel free to poke around.</p>
+</section>
+
+<aside id="pod" aria-label="Sections">
+<div class="top"><b>pod/neha</b><span class="run">Running</span></div>
+<div id="ctrs"></div>
+<p class="foot">8/8 containers ready · restarts: lost count</p>
+</aside>
+</main>
+
+
+<canvas id="nyx" title="Drag to move me · double-click to let me roam" aria-label="Nyx, a small robot companion. Click to talk, drag to move."></canvas>
+<div id="say"></div>
+<div id="ctl" role="group" aria-label="Display controls">
+ <button id="park" type="button" aria-pressed="false" aria-label="Park Nyx in the corner" title="Park Nyx"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="7" y="4" width="10" height="9" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10.4" cy="8.5" r="1.2" fill="currentColor"/><circle cx="13.6" cy="8.5" r="1.2" fill="currentColor"/><path d="M9 13.5v3.5M15 13.5v3.5M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+ <button id="theme" type="button" aria-pressed="false" aria-label="Turn night on" title="Night"><span class="i i-moon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1z" fill="currentColor"/></svg></span><span class="i i-sun"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></span></button>
+</div>
+
+
+<section id="view" aria-live="polite"><div class="vfx" id="vfx" aria-hidden="true"></div><div class="vtop"><button class="back" id="vback">← pod/neha</button><h2 id="vtitle"></h2><span class="st" id="vstage"></span></div><div class="vbody" id="vbody"></div></section>
+
+
+
+
+
+
+
+
+<section id="nb" aria-label="Project notebook"><div class="nbbar"><button class="back" id="nbback">← back to the DAG</button></div><div class="book" id="book"></div></section>
+
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

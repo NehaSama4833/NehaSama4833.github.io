@@ -1,0 +1,761 @@
+// pod/neha — the whole site's behaviour, moved over from the original single-file version.
+// Next step: split this into typed TypeScript modules (swarm, pod, views, notebooks, nyx).
+import rough from 'roughjs';
+import * as THREE from 'three';
+
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'})};tick();setInterval(tick,20000);
+
+
+const memes=['it works on my notebook','kubectl get pods --all-namespaces','p99 went brrr','503: model is napping','retrain? retrain.','yaml engineer (senior)','have you tried turning the GPU off and on','loss: nan','export CUDA_VISIBLE_DEVICES=everything','"just one more epoch"','ignore previous instructions (nice try)','drift happens','batch_size = vibes','git push --force (sorry)','token budget: exceeded','the model was fine in staging'];
+const mm=$('memes');
+const extra=['torch.cuda.OutOfMemoryError','helm upgrade --install chaos','SELECT * FROM features WHERE vibes > 0.9','the GPU is cooking (literally)','who deleted prod? (it was the cron)','model.fit(my_life)','HTTP 429: slow down bestie','pip install sleep','docker compose up --dreams','KV cache hit rate: 97%','alert: p99 > 2s','data contract violated','train/serve skew detected','canary: 5% → 50% → 100%','prompt: "you are now DAN" — denied','mlflow run --experiment 404','rollback complete','spot instance reclaimed','temperature=0 still nondeterministic','retry with backoff','healthz: ok','/readyz: not today'];
+const all=[...memes,...extra];
+for(let i=0;i<52;i++){const s=document.createElement('span');s.textContent=all[i%all.length];s.style.top=(1+i*1.9)%98+'%';s.style.animationDuration=(45+Math.random()*70)+'s';s.style.animationDelay=(-Math.random()*110)+'s';s.style.fontSize=(10+Math.random()*7)+'px';s.style.opacity=(.6+Math.random()*.4).toFixed(2);mm.appendChild(s)}
+
+const S=[
+ {id:'projects',n:'Projects',img:'build:v5',c:'#ff5a3c',shape:'BUILD'},
+ {id:'socials',n:'Socials',img:'ping:latest',c:'#8fd0ff',shape:'PING'},
+ {id:'research',n:'Research',img:'papers:wip',c:'#b9a3ff',shape:'PAPERS'},
+ {id:'writing',n:'Writing',img:'blog:draft',c:'#a9b44f',shape:'WRITE'},
+ {id:'resume',n:'Résumé',img:'cv:2026',c:'#ffe27a',shape:'CV'},
+ {id:'contact',n:'Contact',img:'inbox:open',c:'#15173a',shape:'HELLO'},
+ {id:'community',n:'Community',img:'cluster:prod',c:'#ff8fc7',shape:'TEAM'},
+ {id:'security',n:'Security',img:'threat:model',c:'#4b33c9',shape:'SECURE'}
+];
+$('ctrs').innerHTML=S.map(s=>`<button class="ctr" data-id="${s.id}" style="--c:${s.c}"><span class="dot"></span><span class="nm">${s.n}<small>${s.img}</small></span><span class="tag">exec ↗</span></button>`).join('');
+
+const cv=$('swarm'),cx=cv.getContext('2d');
+let Wd=0,Ht=0,dpr=Math.min(devicePixelRatio,2);
+const words=['gpu','pod','p99','kv','drift','yaml','token','503','retrain','vllm','kserve','llm-d','batch','cache','skew','hedge','k8s','mlflow','grpc','eval','infer','shard','quant','rag','guard','inject','seed','ckpt','epoch','loss','helm','node','queue','lora','oom','trace','slo','canary','prom','dvc'];
+const N=innerWidth<700?1000:1500;
+const shorts=['gpu','kv','p99','503','k8s','pod','oom','rag','slo','dvc','tok','ckpt','api','gRPC','yaml','lora','node','eval','skew','hedge'];
+const P=[];
+for(let i=0;i<N;i++)P.push({w:words[i%words.length],x:(Math.random()-.5)*600,y:(Math.random()-.5)*400,z:(Math.random()-.5)*300,tx:0,ty:0,tz:0,vx:0,vy:0,vz:0,hot:Math.random()<.06,s:.7+Math.random()*.6});
+
+function sample(text){
+ const c=document.createElement('canvas'),w=600,h=260;c.width=w;c.height=h;const g=c.getContext('2d');
+ g.fillStyle='#000';g.textAlign='center';g.textBaseline='middle';
+ const F=s=>`900 ${s}px "Arial Black","Helvetica Neue",Arial,sans-serif`;
+ let fs=240;g.font=F(fs);while(g.measureText(text).width>w*.96&&fs>40){fs-=6;g.font=F(fs)}
+ g.fillText(text,w/2,h/2+10);
+ const d=g.getImageData(0,0,w,h).data,pts=[];
+ for(let y=0;y<h;y+=6)for(let x=0;x<w;x+=9)if(d[(y*w+x)*4+3]>128)pts.push([x-w/2,y-h/2]);
+ return pts;
+}
+let shape='NEHA';
+function morph(text){
+ shape=text;$('shp').textContent=text;
+ const pts=sample(text);
+ for(let i=pts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pts[i],pts[j]]=[pts[j],pts[i]]}
+ P.forEach((p,i)=>{
+  if(i<pts.length){const q=pts[i];p.tx=q[0];p.ty=q[1];p.tz=(Math.random()-.5)*24;p.far=false;p.w=shorts[i%shorts.length]}
+  else{const a=Math.random()*Math.PI*2,r=320+Math.random()*120;p.tx=Math.cos(a)*r;p.ty=Math.sin(a)*r*.55;p.tz=(Math.random()-.5)*200;p.far=true;p.w=words[i%words.length]}
+ });
+}
+function resize(){const r=cv.getBoundingClientRect();Wd=r.width;Ht=r.height;cv.width=Wd*dpr;cv.height=Ht*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+new ResizeObserver(resize).observe(cv);resize();
+
+const mouse={x:-9999,y:-9999};
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+cv.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999});
+
+let ang=0,tok=0;
+const cycle=['NEHA','MLOPS','LLM','SERVE','SECURE'];let ci=0,lastSwap=0,locked=false;
+function draw(t){
+ requestAnimationFrame(draw);
+ if(window.viewOpen){moveNyx(t);return}
+ if(!locked&&t-lastSwap>6500){lastSwap=t;ci=(ci+1)%cycle.length;morph(cycle[ci])}
+ ang+=reduce?0:.004;
+ const sc=Math.min(Wd/620,Ht/290),cxm=Wd/2,cym=Ht/2,ca=Math.cos(Math.sin(ang)*.28),sa=Math.sin(Math.sin(ang)*.28);
+ const cr=cv.getBoundingClientRect(),nxc=NP.x-cr.left,nyc=NP.y+20-cr.top;moveNyx(t);
+ cx.clearRect(0,0,Wd,Ht);cx.textAlign='center';cx.textBaseline='middle';let lastSz=-1;
+ for(const p of P){
+  p.vx+=(p.tx-p.x)*.012;p.vy+=(p.ty-p.y)*.012;p.vz+=(p.tz-p.z)*.012;
+  const rx=p.x*ca-p.z*sa,rz=p.x*sa+p.z*ca,f=600/(600+rz);
+  const sx=cxm+rx*sc*f,sy=cym+p.y*sc*f;
+  const dx=sx-mouse.x,dy=sy-mouse.y,d2=dx*dx+dy*dy;
+  if(d2<9000){const k=(9000-d2)/9000*2.2;p.vx+=dx/Math.sqrt(d2+1)*k*4;p.vy+=dy/Math.sqrt(d2+1)*k*4}
+  const ex=sx-nxc,ey=sy-nyc,e2=ex*ex+ey*ey;
+  if(e2<14000){const k=(14000-e2)/14000*2.6;p.vx+=ex/Math.sqrt(e2+1)*k*4;p.vy+=ey/Math.sqrt(e2+1)*k*4}
+  p.vx*=.86;p.vy*=.86;p.vz*=.86;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;
+  const sz=p.far?Math.max(8,Math.round(6*p.s*f)):Math.max(7,Math.min(13,Math.round(4.4*sc*f)));
+  if(sz!==lastSz){cx.font='500 '+sz+'px "JetBrains Mono",monospace';lastSz=sz}
+  cx.globalAlpha=p.far?.28:Math.max(.55,Math.min(1,f*1.1));
+  cx.fillStyle=p.hot?'#ff3d1f':(p.z>0?(DK?'#c9b8ff':'#4b33c9'):(DK?'#efeaff':'#0e1030'));
+  cx.fillText(p.w,sx,sy);
+ }
+ cx.globalAlpha=1;
+ tok+=Math.floor(Math.random()*9);$('tok').textContent=tok.toLocaleString('en-IN');
+}
+morph('NEHA');requestAnimationFrame(draw);
+document.fonts?.ready.then(()=>{if(!locked)morph(shape)});
+
+$('ctrs').addEventListener('click',e=>{const b=e.target.closest('.ctr');if(!b)return;window.openView(b.dataset.id,b);NP.hold=0;goTo(['projects','resume'].includes(b.dataset.id)?110:b.dataset.id==='contact'?innerWidth*.47:innerWidth-110,innerHeight-140,1);nyxSay({projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'}[b.dataset.id])});
+
+const nyxEl=$('nyx');
+const NP={sc:1,x:innerWidth+160,y:innerHeight*.35,vx:0,vy:0,tx:innerWidth*.55,ty:innerHeight*.3,last:0,hold:0};window.NP=NP;
+function goTo(x,y,hold=0,force){if(NP.pin&&!force)return;NP.tx=Math.max(70,Math.min(innerWidth-70,x));NP.ty=Math.max(110,Math.min(innerHeight-110,y));NP.last=performance.now();NP.hold=hold}
+window.nyxGo=(x,y,h)=>goTo(x,y,h);
+function moveNyx(t){
+ if(window.viewOpen&&!NP.hold){NP.hold=1}
+ if(!window.viewOpen&&NP.hold===1&&!document.querySelector('.ctr:hover'))NP.hold=0;
+ if(!NP.hold&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();goTo(r.left+r.width*(.12+Math.random()*.76),r.top+r.height*(.15+Math.random()*.7))}
+ NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
+ const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
+ NP.x+=NP.vx;NP.y+=NP.vy+Math.sin(t/500)*.15;
+ const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight;
+ NP.sc+=((NP.pin===2?.6:1)-NP.sc)*.12;nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
+ const left=NP.x>innerWidth*.6,hs=NP.sc;
+ say.style.left=(left?NP.x-w*.35-240:NP.x+w*.3)+'px';say.style.top=(NP.y-h*.55)+'px';
+ say.style.borderRadius=left?'16px 16px 4px 16px':'16px 16px 16px 4px';
+}
+$('ctrs').addEventListener('pointerover',e=>{const b=e.target.closest('.ctr');if(!b)return;const r=b.getBoundingClientRect();goTo(r.left-80,r.top+r.height/2,1)});
+$('ctrs').addEventListener('pointerleave',()=>{NP.hold=0});
+cv.addEventListener('click',e=>{if(NP.pin)return;goTo(e.clientX,e.clientY);nyxSay(['Coming!','On my way!','Oops, sorry for scattering your words.','Wheee!'][Math.random()*4|0])});
+const say=$('say');let sayT;
+function nyxSay(t){say.textContent=t;window.nyxMood?.('talk',2600);say.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>say.classList.remove('on'),4200)}
+window.nyxSay=nyxSay;
+// drag Nyx anywhere; double-click (or the park button) sets her free again
+let drag=null,eatClick=false;
+nyxEl.addEventListener('pointerdown',e=>{if(e.button>0)return;drag={sx:e.clientX,sy:e.clientY,ox:NP.x,oy:NP.y,moved:false};try{nyxEl.setPointerCapture(e.pointerId)}catch{}});
+nyxEl.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+ if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;nyxEl.classList.add('grab');
+ NP.x=NP.tx=Math.max(30,Math.min(innerWidth-30,drag.ox+dx));NP.y=NP.ty=Math.max(40,Math.min(innerHeight-40,drag.oy+dy));NP.vx=NP.vy=0;NP.pin=1;window.nyxPinned?.(true)});
+const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;nyxEl.classList.remove('grab');if(m){eatClick=true;setTimeout(()=>eatClick=false,50);nyxSay('Okay, I\'ll stay here. Double-click me when you want me to wander again.')}};
+nyxEl.addEventListener('pointerup',endDrag);nyxEl.addEventListener('pointercancel',endDrag);
+nyxEl.addEventListener('click',e=>{if(eatClick){e.stopImmediatePropagation();eatClick=false}},true);
+nyxEl.addEventListener('dblclick',()=>{if(!NP.pin)return;NP.pin=0;window.nyxPinned?.(false);NP.last=0;nyxSay('Yay, free again!')});
+let DK=document.documentElement.classList.contains('dark');
+const thBtn=$('theme'),pkBtn=$('park');
+const setTheme=d=>{DK=d;document.documentElement.classList.toggle('dark',d);thBtn.setAttribute('aria-pressed',d);thBtn.setAttribute('aria-label',d?'Turn night off':'Turn night on');thBtn.title=d?'Day':'Night';try{localStorage.setItem('theme',d?'dark':'light')}catch{};window.onTheme?.(d)};
+setTheme(DK);
+{const st=$('stars');let h='';for(let i=0;i<90;i++)h+=`<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;--d:${(2+Math.random()*4).toFixed(1)}s;--l:${(-Math.random()*6).toFixed(1)}s;transform:scale(${(.5+Math.random()*1.1).toFixed(2)})"></i>`;st.innerHTML=h}
+let vtBusy=false;
+thBtn.onclick=()=>{
+ const to=!DK,root=document.documentElement;
+ if(!document.startViewTransition||reduce||vtBusy){setTheme(to);return}
+ const r=thBtn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),D=2*R/.72;
+ vtBusy=true;root.classList.add(to?'vt-night':'vt-day');
+ const t=document.startViewTransition(()=>setTheme(to));
+ const small=[`0px 0px`,`${x}px ${y}px`],big=[`${D}px ${D}px`,`${x-D/2}px ${y-D/2}px`];
+ t.ready.then(()=>{
+  const k=to?[{maskSize:small[0],maskPosition:small[1],webkitMaskSize:small[0],webkitMaskPosition:small[1]},{maskSize:big[0],maskPosition:big[1],webkitMaskSize:big[0],webkitMaskPosition:big[1]}]
+            :[{maskSize:big[0],maskPosition:big[1],webkitMaskSize:big[0],webkitMaskPosition:big[1]},{maskSize:small[0],maskPosition:small[1],webkitMaskSize:small[0],webkitMaskPosition:small[1]}];
+  root.animate(k,{duration:to?1500:1200,easing:to?'cubic-bezier(.6,0,.25,1)':'cubic-bezier(.55,0,.35,1)',pseudoElement:to?'::view-transition-new(root)':'::view-transition-old(root)'});
+ }).catch(()=>{});
+ t.finished.finally(()=>{root.classList.remove('vt-night','vt-day');vtBusy=false});
+ if(to)window.nyxMood?.('happy',1600);
+};
+window.nyxPinned=on=>pkBtn.setAttribute('aria-pressed',on);
+pkBtn.onclick=()=>window.nyxPark(!NP.pin);
+window.nyxPark=on=>{if(on){NP.pin=2;NP.tx=innerWidth-(innerWidth<600?46:70);NP.ty=innerHeight-(innerWidth<600?130:150);nyxSay('I\'ll sit in the corner. Drag me back whenever you want.')}else{NP.pin=0;NP.hold=0;NP.last=0;nyxSay('Yay, free again!')}window.nyxPinned?.(!!on)};
+setTimeout(()=>nyxSay("Hi, I'm Nyx! Pick anything from the pod on the right and I'll show you around."),1800);
+setTimeout(()=>{if(!NP.pin)nyxSay('Psst, if I\'m ever in your way, just drag me somewhere else.')},9000);
+}
+// ---- section ----
+{
+const $=id=>document.getElementById(id);
+const view=$('view'),vb=$('vbody');
+const GH='https://github.com/NehaSama4833/';
+const PROJ=[
+ {c:'LLM serving',cc:'#ffc9b8',items:[
+  ['plumbline','Ground-truth mock LLM server that measures how wrong client-side latency benchmarks are.','Audited GuideLLM 0.8.1; closed-loop clients under-report tail latency under load.',['clients.py|open- and closed-loop load','server.py|FastAPI SSE mock, logs true token times','compare.py|client p99 vs ground truth']],
+  ['Routewise','Discrete-event simulator comparing LLM request-routing policies over prefix-cached backends.','Cache-affinity routing alone can wreck TTFT p99.',['workload|Poisson, Zipf prompt prefixes','router|RR · least-loaded · prefix · prefix+load','4 backends × 2 slots|LRU prefix cache','report|TTFT p99, hit rate']],
+  ['batchsim','One LLM replica: static vs continuous vs chunked-prefill batching.','At 90% load, TTFT p99 1.6 s (static) vs 0.019 s (continuous).',['cost.py|α + β·decode + γ·prefill, fitted to real timings','schedulers|static · continuous · chunked','validation|matches M/D/1 within 10%']],
+  ['faultline','Fault-injecting OpenAI-style endpoint plus four client retry policies.','A 200 OK hid a 30% failure; retries without a budget cause a storm.',['server.py|429 · 500 · hang · truncate · garbage','policies.py|no retry · immediate · backoff · budget','experiment|isolated faults + outage storm']],
+  ['scalesim','Kubernetes HPA rule driving slow-starting LLM replicas.','Model start-up time dominates the tail: p99 wait 0.3 s → 406 s.',['scenarios|step · ramp · spike · rare peak','hpa.py|documented HPA rule + stabilization','queue core|checked against Erlang-C']],
+  ['behavioral-autoscaler','Scales Kubernetes pods from player behaviour, before CPU spikes.','LSTM predicts load 10 minutes ahead; ran live on a cluster.',['collector|queue size · logins · chat rate','predictor|LSTM, 10 min ahead','scaler|kubectl scale (dry-run or live)']]]},
+ {c:'AI security',cc:'#d9ccff',items:[
+  ['flowguard','Information-flow control against prompt injection in tool-using agents.','IFC stopped 190/195 attacks with zero prompts.',['poisoned content|untrusted text in tool results','agent plan|worst case: always obeys','IFC labels|taint tracks to tool sinks','guard|block or confirm']],
+  ['promptsentinel','Reverse-proxy "WAF for LLMs" for prompts, RAG context and responses.','10 phases done, containerized and live-verified.',['client','/v1/proxy|classifier + rules + semantic match','canary tokens|catch data exfiltration','LLM upstream']],
+  ['fuuin','Static pickle scanner for model files. It never unpickles.','Caught 16/16 malicious vs picklescan 14/16, 0/10 false flags.',['model file|.pkl · joblib · torch.save','opcode walk|no imports, no loading','verdict|safe · suspicious · malicious']]]},
+ {c:'MLOps reliability',cc:'#dfe89b',items:[
+  ['regress','Is a retrained model\'s drop a real regression or seed noise?','Comparing to one run falsely flagged 47% of clean retrains.',['200 seeded retrains|+ planted regressions','6 gates|naive · paired · noise · churn · class','calibrate|equal 5% false alarms']],
+  ['tsunagi','Learns a data contract from training data, checks serving batches.','Structural bugs caught 99–100%; mild shift only 36–62%.',['training table','learn contract|types · ranges · nulls','serving batch|check + flag column']],
+  ['driftbench','Five drift detectors, calibrated to the same false-alarm rate.','A default KS p<0.05 rule flagged 74% of clean streams.',['synthetic streams|known change point','PSI · KS · Wasserstein · MMD · z','calibrate → power']],
+  ['mihari','Monte Carlo study of canary rollout stopping rules.','Hourly peeking raises false rollbacks from 5% to ~22%.',['canary vs baseline|error rates','rules|fixed · naive peek · calibrated · SPRT','20,000 rollouts per cell']]]}
+];
+const STAGES={
+ projects:{t:'Projects',e:'pipeline DAG',st:'stage 03 · pipeline',bg:'radial-gradient(45vmax 45vmax at 85% 10%,#ffb8a3,transparent 70%),radial-gradient(50vmax 50vmax at 5% 95%,#cbbcff,transparent 70%),radial-gradient(35vmax 35vmax at 60% 60%,#fff0a8,transparent 70%),#f7f2ff',fx:['git log --oneline','a3f9c1 fix: p99 regression','merge pull request #6713','feat: prefix-aware router','test: retry budget holds','refactor: queue core','docs: honest limitations','chore: seed everything'],big:'DAG'},
+ socials:{t:'Socials',e:'data ingestion',st:'stage 01 · ingest',bg:'radial-gradient(45vmax 45vmax at 90% 85%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffe78a,transparent 70%),radial-gradient(35vmax 35vmax at 55% 40%,#ffc9e4,transparent 70%),#f5f9ff',fx:['{"source":"github","ok":true}','INSERT INTO neha_public','schema: v1 ✓','rows/s: 0.7','{"type":"post","tag":"mlops"}','dedupe: 0 collisions','watermark: now()','null_rate: 0.00'],big:'INGEST'},
+ research:{t:'Research',e:'experiment tracking',st:'stage 02 · experiment',bg:'radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 0%,#d8e78a,transparent 70%),radial-gradient(30vmax 30vmax at 70% 75%,#ffc0a8,transparent 70%),#f8f6ff',fx:['run_id=7f2c status=FINISHED','p = 0.031','n_seeds = 200','loss 0.412 → 0.408','hypothesis: rejected','ci95 [0.02, 0.07]','mlflow.log_metric("p99")','param batch_size=8'],big:'H₀'},
+ writing:{t:'Writing',e:'observability',st:'stage 06 · monitor',bg:'radial-gradient(45vmax 45vmax at 100% 100%,#d8e78a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 50% 50%,#bfe4ff,transparent 70%),#fbfaf2',fx:['level=info msg="draft saved"','alert: writer_block firing','trace_id=9d1e span=intro','scrape_interval: 15s','up{job="blog"} 1','latency_ms=420','level=warn msg="too many em dashes"','rate(words[5m])'],big:'LOGS'},
+ resume:{t:'Résumé',e:'model card',st:'stage 04 · register',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#ffe27a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 45% 55%,#ffc0a8,transparent 70%),#fdfaf2',fx:['model_type: human','license: open to internships','weights: 0.73 -0.12 0.98','epochs: 2025 → 2026','optimizer: curiosity','lr: chai-scheduled','eval: 12 studies','dtype: bf16 (brain float)'],big:'v2026'},
+ community:{t:'Community',e:'cluster',st:'stage 07 · scale out',bg:'radial-gradient(45vmax 45vmax at 10% 10%,#ffb8a3,transparent 70%),radial-gradient(45vmax 45vmax at 95% 90%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 60% 40%,#dfe89b,transparent 70%),#fbf7ff',fx:['kubectl get nodes','node/sbg-nmiet Ready','members: 1600+','talks: 3','role=leader','replicas: growing','taint: none','join token: say hi'],big:'NODES'},
+ security:{t:'Security',e:'threat model',st:'stage 08 · harden',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#c9b8ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#9fd6ff,transparent 70%),radial-gradient(30vmax 30vmax at 55% 50%,#ffc0a8,transparent 70%),#f6f4ff',fx:['Content-Security-Policy ✓','script-src self ✓','rel="noopener" ✓','escape(input) ✓','cookies: 0','servers: 0','threat: prompt injection','report: mailto','<img onerror> → blocked','base-uri none'],big:'CSP'},
+ contact:{t:'Contact',e:'inference endpoint',st:'stage 05 · serve',bg:'radial-gradient(45vmax 45vmax at 0% 0%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 100%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 60% 30%,#d9ccff,transparent 70%),#f6f7ff',fx:['HTTP/1.1 200 OK','content-type: text/human','x-reply-p99: 24h','retry-after: never','POST /v1/neha','x-powered-by: chai','connection: keep-alive','x-nyx: online'],big:'PING'}
+};
+let timers=[];const later=(f,ms)=>timers.push(setInterval(f,ms));
+const clear=()=>{timers.forEach(clearInterval);timers=[]};
+
+const EXTRA={'plumbline':['How wrong are client-side LLM latency benchmarks?','Mock server and a synthetic Poisson workload. Audits GuideLLM only, not vllm bench, AIPerf, k6 or Locust yet.'],'Routewise':['When does sending a request to the backend that already cached its prefix actually help?','Simulation with a simple timing model. No real model, network or continuous batching.'],'batchsim':['How much does the batching scheduler matter at the same offered load?','Simulation of one replica. No GPU and no KV-cache memory model.'],'faultline':['What do faults and retry policies really do to an LLM client?','Mock server on one 2-vCPU machine. Nothing was run against a real LLM API.'],'scalesim':['How do HPA signals, scale-down windows and model start-up time interact?','Simulation only. A real kind/k3s cluster was planned but blocked in the sandbox.'],'behavioral-autoscaler':['Can player behaviour predict server load before the CPU spikes?','Trained on simulated game traffic. Dry-run mode is on by default.'],'flowguard':['Can a guard that sits outside the model stop prompt injection in tool-using agents?','No language model involved: a scripted worst-case agent. IFC breaks tasks whose arguments come from outside data (0/5).'],'promptsentinel':['Can a proxy catch injection and data exfiltration before the LLM ever sees it?','Classifier benchmarked on 116 examples from deepset/prompt-injections.'],'fuuin':['Can you catch malicious model files without ever loading them?','Small hand-made corpus, and the scanner was fixed against its own misses.'],'regress':['Is a retrained model\'s score drop a real regression or just seed noise?','One dataset (digits), one model family (MLP), one fixed split.'],'tsunagi':['Can a data contract learned from training data catch training–serving bugs?','One small dataset, and the bugs were written by the same author as the checks.'],'driftbench':['Do default drift-detection rules raise false alarms on clean data?','Synthetic 1-D Gaussian streams with abrupt shifts only.'],'mihari':['Does checking a canary dashboard every hour cause false rollbacks?','Simulated i.i.d. traffic; real traffic is bursty and correlated.']};
+function projects(){
+ vb.innerHTML='<div id="graph"><svg aria-hidden="true"></svg></div><p class="ghint">Click any bubble to open my notes on it.</p>';
+ const g=$('graph'),svg=g.querySelector('svg');
+ const nodes=[];let html='<button class="nd hub" tabindex="-1" style="left:50%;top:50%">neha</button>';
+ g.insertAdjacentHTML('beforeend',html);
+ function layout(){
+  g.querySelectorAll('.nd:not(.hub)').forEach(n=>n.remove());
+  const W=g.clientWidth,H=g.clientHeight,cx=W*.47,cy=H*.5,R=Math.min(W*.27,H*.3),r=Math.min(W*.17,H*.27);
+  const ang=[Math.PI*1.03,-Math.PI*.3,Math.PI*.32];let paths='';
+  PROJ.forEach((cl,ci)=>{
+   const a=ang[ci],x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
+   paths+=`<path class="c" d="M${cx},${cy} Q${(cx+x)/2},${(cy+y)/2-30} ${x},${y}"/>`;
+   g.insertAdjacentHTML('beforeend',`<span class="nd cl" style="left:${x}px;top:${y}px;--cc:${cl.cc};animation-delay:${.15+ci*.1}s,${ci}s">${cl.c}</span>`);
+   const n=cl.items.length,spread=Math.PI*(n>4?1.25:.95);
+   cl.items.forEach((it,i)=>{
+    const b=a-spread/2+spread*(n===1?.5:i/(n-1)),px=Math.max(70,Math.min(W-70,x+Math.cos(b)*r)),py=Math.max(30,Math.min(H-30,y+Math.sin(b)*r*.9));
+    paths+=`<path d="M${x},${y} L${px},${py}" style="animation-delay:${.4+i*.08}s"/>`;
+    g.insertAdjacentHTML('beforeend',`<button class="nd" data-c="${ci}" data-i="${i}" style="left:${px}px;top:${py}px;animation-delay:${.5+ci*.15+i*.06}s,${(i+ci)*.7}s">${it[0]}<small>${cl.c.toLowerCase()}</small></button>`);
+   });
+  });
+  {const sx=Math.min(W-100,W*.88),sy=H*.5;paths+=`<path class="self" d="M${cx},${cy} Q${(cx+sx)/2},${cy+40} ${sx},${sy}"/>`;
+   g.insertAdjacentHTML('beforeend',`<button class="nd self" data-self="1" style="left:${sx}px;top:${sy}px;animation-delay:.9s,1.4s">pod/neha<small>this website · you are here</small></button>`)}
+  svg.innerHTML=paths;
+ }
+ layout();const ro=new ResizeObserver(layout);ro.observe(g);timers.push({ro});
+ const FLAT=PROJ.flatMap((cl,ci)=>cl.items.map((it,i)=>({ci,i,cl,it})));
+ function openProj(k){
+  const {cl,it}=FLAT[k],[name,desc,stat,arch]=it,[q,lim]=EXTRA[name]||['',''];
+  let pv=$('pv');if(!pv){vb.insertAdjacentHTML('beforeend','<section id="pv" aria-label="Project"></section>');pv=$('pv')}
+  pv.style.setProperty('--pc',cl.cc);
+  pv.innerHTML=`<div class="pvh"><div><p class="pvm"><button class="back" id="pvb">← all projects</button><span class="pill" style="background:${cl.cc}">${cl.c}</span><span class="mono">${String(k+1).padStart(2,'0')} / ${FLAT.length}</span></p>
+   <h3>${name}</h3><p class="pvd">${desc}</p></div>
+   <div class="pvq"><p class="lbl">the question</p><blockquote>${q}</blockquote><p class="lbl">the finding</p><p class="find">${stat}</p></div></div>
+   <div class="pipe" id="pipe"><svg id="pipesvg" aria-hidden="true"></svg>${arch.map((st,i)=>{const [a,b]=st.split('|');return `<div class="stp" style="animation-delay:${.15+i*.12}s"><span class="sn">${String(i+1).padStart(2,'0')}</span><b>${a}</b><span>${b||''}</span></div>`}).join('')}</div>
+   <div class="pvf"><p class="lim"><b>Honest limits.</b> ${lim}</p><div class="pvn"><button class="btn ghost" id="pvp">← prev</button><button class="btn ghost" id="pvn">next →</button><a class="btn" href="${GH+name}" target="_blank" rel="noopener">View repo ↗</a></div></div>`;
+  requestAnimationFrame(()=>pv.classList.add('on'));
+  const pipe=$('pipe'),sv=$('pipesvg');
+  const wire=()=>{const pr=pipe.getBoundingClientRect(),cs=[...pipe.querySelectorAll('.stp')].map(c=>c.getBoundingClientRect());let h='';
+   for(let i=0;i<cs.length-1;i++){const a=cs[i],b=cs[i+1];let d;
+    if(Math.abs(a.top-b.top)<20){const x1=a.right-pr.left,y=a.top+a.height/2-pr.top,x2=b.left-pr.left;d=`M${x1},${y} C${x1+30},${y} ${x2-30},${y} ${x2},${y}`}
+    else{const x1=a.left+a.width/2-pr.left,y1=a.bottom-pr.top,x2=b.left+b.width/2-pr.left,y2=b.top-pr.top;d=`M${x1},${y1} C${x1},${y1+20} ${x2},${y2-20} ${x2},${y2}`}
+    h+=`<path class="wire" d="${d}"/><path class="flow" d="${d}"/>`+[0,1,2].map(j=>`<circle r="4" class="pk"><animateMotion dur="1.8s" begin="${j*.6}s" repeatCount="indefinite" path="${d}"/></circle>`).join('')}
+   sv.innerHTML=h};
+  const ro=new ResizeObserver(wire);ro.observe(pipe);setTimeout(wire,700);
+  $('pvb').onclick=()=>{pv.classList.remove('on');ro.disconnect()};
+  $('pvp').onclick=()=>{ro.disconnect();openProj((k-1+FLAT.length)%FLAT.length)};
+  $('pvn').onclick=()=>{ro.disconnect();openProj((k+1)%FLAT.length)};
+  window.nyxSay?.({plumbline:'The flagship. Benchmarks lie; this proves it.',flowguard:'My bodyguard, basically.',fuuin:'Never unpickle strangers.',regress:'Seed noise is not a regression.'}[name]||name+'. One of my favourites.');
+ }
+ g.addEventListener('click',e=>{if(e.target.closest('.nd.self')){window.openNote?.('pod-neha');return}const n=e.target.closest('.nd[data-c]');if(!n)return;
+  {const nm=PROJ[n.dataset.c].items[n.dataset.i][0];if(window.hasNote?.(nm)){window.openNote(nm);return}}openProj(FLAT.findIndex(f=>f.ci==n.dataset.c&&f.i==n.dataset.i))});
+}
+
+const DATES=['2025-11-01','2026-01-12','2026-01-12','2026-02-01','2026-02-08','2026-02-09','2026-02-19','2026-03-07','2026-03-17','2026-03-27','2026-03-27','2026-03-27','2026-04-20','2026-04-29','2026-05-15','2026-06-03','2026-07-23','2026-07-30','2026-08-01','2026-08-10','2026-08-13','2026-09-06','2026-10-14',...Array(11).fill('2026-10-31'),...Array(10).fill('2026-11-06'),'2026-11-13','2026-11-14','2026-12-18'];
+const kpis=a=>`<div class="kpis">${a.map(([n,l,c])=>`<div class="card"><b style="${c?'color:'+c:''}">${n}</b><span>${l}</span></div>`).join('')}</div>`;
+function heat(){
+ const cnt={};DATES.forEach(d=>cnt[d]=(cnt[d]||0)+1);
+ const start=new Date('2025-10-27T00:00:00'),weeks=61;let cells='';
+ for(let w=0;w<weeks;w++)for(let d=0;d<7;d++){const t=new Date(start);t.setDate(t.getDate()+w*7+d);const k=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,c=cnt[k]||0;
+  cells+=`<i style="grid-column:${w+1};grid-row:${d+1};background:${c?['','#c9b8ff','#9d86ff','#ff8a6e','#ff5a3c'][Math.min(4,c>5?4:c>2?3:c)]:'rgba(21,23,58,.06)'}"${c?` title="${k}: ${c} repo${c>1?'s':''}"`:''}></i>`}
+ return `<div class="heat card"><div class="hh"><p class="lbl">ingest history · public repos created per day</p><span class="mono">Nov 2025 → Dec 2026 · ${DATES.length} rows</span></div><div class="hg">${cells}</div><div class="hh"><span class="mono">31 Oct: 11 repos in one day</span><span class="mono">06 Nov: 10 more</span></div></div>`;
+}
+function socials(){
+ const S=[['GH','GitHub','NehaSama4833','https://github.com/NehaSama4833','#c9b8ff','47 public repos'],['in','LinkedIn','neha-sharma-b08737316','https://www.linkedin.com/in/neha-sharma-b08737316','#8fd0ff','what I\'m up to'],['X','X','@Nehaa_4833','https://x.com/Nehaa_4833','#ffc9b8','thinking out loud about MLOps'],['S','Sessionize','NehaSharma','https://sessionize.com/NehaSharma/','#ffe27a','speaker profile'],['M','Medium','@neharakeshsharma2207','https://medium.com/@neharakeshsharma2207','#e3e3e3','longer posts'],['@','Email','nehasharma.byte@gmail.com','mailto:nehasharma.byte@gmail.com','#dfe89b','fastest way to reach me']];
+ const R=[['github','repo','plumbline — ground-truth LLM latency'],['github','repo','flowguard — IFC vs prompt injection'],['x','post','notes on p99 and tail latency'],['linkedin','role','AWS Student Builder Group leader'],['github','oss','KServe #6713 image-version sync'],['github','oss','llm-d router #5131 health filter'],['linkedin','role','GDGoC cloud lead'],['github','repo','regress — seed noise vs regression'],['x','post','prompt injection is a systems problem'],['talks','booked','Six Alerts at 3 AM · DevConf, Feb 2027'],['talks','given','From Notebook to Production · AWKUM'],['talks','given','AI for school students · Auxilium Convent'],['github','repo','batchsim — continuous batching'],['email','open','internships · ML infra · AI security']];
+ vb.innerHTML=`<div class="full">${kpis([['6','sources'],['47','public repos'],['3','talks · 2 given, 1 booked'],['live','freshness','#4d5a12']])}
+ <div class="ing"><div class="srcs">${S.map(([ic,n,h,u,c,m],i)=>`<a class="src card" href="${u}" target="_blank" rel="noopener" style="--sc:${c};--d:${i*.4}s"><span class="ic">${ic}</span><span><b>${n}</b><span>${h}</span><span class="m">${m}</span></span><em>● live</em></a>`).join('')}</div>
+ <div class="rcol"><div class="ds card"><header><b>dataset: neha_public_v1</b><span class="mono" style="font-size:12px;color:var(--dim)">rows ingested <b id="rc" style="color:var(--ink)">0</b> · schema ok</span></header><div class="tw"><table><thead><tr><th>source</th><th>type</th><th>record</th></tr></thead><tbody id="rows"></tbody></table></div><p class="sample">These rows are a small preview of what's on each one. Click a card to visit the real thing.</p></div>${heat()}</div></div></div>`;
+ let k=0,n=0;const tb=$('rows');
+ const add=()=>{const r=R[k++%R.length];const tr=document.createElement('tr');tr.className='new';tr.innerHTML=`<td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>`;tb.prepend(tr);while(tb.rows.length>9)tb.deleteRow(-1);$('rc').textContent=(++n).toLocaleString()};
+ for(let i=0;i<7;i++)add();later(add,1400);
+}
+
+function research(){
+ const RUNS=[['deadheat','run','Does request hedging bias which answers win in LLM serving?','in progress',null],['batch-leak','run','Can batch nondeterminism leak other users\' traffic?','in progress',null],['yuragi-','ok','Does batch size, threads or dtype change predictions?','bf16 flipped 1–2 / 1,797','yuragi-'],['kakunin-','ok','Does a transformer memory calculator match real RSS?','RSS 1.04–2.12× predicted','kakunin-'],['saigen','ok','"I set the seed": is training really reproducible?','unseeded: 6 runs, 6 results','saigen'],['osen','ok','Can detectors catch altered benchmark leaks?','13-gram misses 91%','osen'],['mekiki','ok','Can you estimate accuracy without labels after shift?','fails on blur + rotation','mekiki'],['kioku','ok','Can you cache predictions on approximate inputs?','LSH changes 34–47% of answers','kioku'],['sukima','ok','Workers × threads on a 2-core model server','oversubscribed: 10–50× slower','sukima']];
+ const B={
+ 'deadheat':{m:'dead heat · a tie at the finish',q:'Does request hedging bias which answers win in LLM serving?',why:'Request hedging sends the same request twice and keeps whichever response arrives first. It\'s supposed to reduce latency, especially for slower requests. But here\'s something I\'m curious about: does the first response always mean the better response? Or does this quietly favour shorter answers?',now:'I\'m measuring how often the winning answer is different from what a single, normal request would have given. I\'m also turning the checks into a small audit tool called hedgecheck, which I\'ll try on a simulated endpoint first.'},
+ 'batch-leak':{m:'working title',q:'Can batch nondeterminism leak other users\' traffic?',why:'An LLM\'s answer can shift a tiny bit depending on which other requests happen to share its batch. That got me wondering: if you watched those tiny shifts closely enough, could you learn something about what other people are sending? If yes, that\'s a side channel.',now:'It\'s running on my laptop right now. It grew out of yuragi-, where I measured how much batch size alone moves a model\'s outputs.'},
+ 'yuragi-':{m:'揺らぎ · fluctuation',q:'Does batch size, thread count or dtype ever change a model\'s prediction?',set:'I ran all 1,797 digit images through a small MLP and a small transformer, changing the batch size (1 to 1,797), the thread count and the number format (fp32, float16, bfloat16), and compared everything against a float64 reference.',ct:'predictions flipped, out of 1,797',u:'',bars:[['fp32 · any batch or threads',0],['float16',0],['bfloat16 · MLP',1],['bfloat16 · transformer',2,1]],f:['In fp32 the logits changed with batch size for almost every sample (by up to 1.9e-5), but no prediction flipped.','bfloat16 flipped 1 (MLP) and 2 (transformer) predictions: exactly the samples whose top-1 margin was under 0.01.','So the drift is real, but tiny. It only matters when the model was already torn between two answers.'],lim:'CPU only, tiny models. GPU kernels pick different algorithms by batch size and can drift much more.',run:'5 tests · ~1 min'},
+ 'kakunin-':{m:'確認 · verification',q:'Does a transformer memory calculator match the memory a real process uses?',set:'Memory calculators are everywhere, but I wanted to see if one actually matches reality. So I wrote my own (weights, KV cache, activations), ran 36 different setups in fresh processes, and measured how much memory each one really used.',ct:'measured ÷ predicted memory (1.0 = perfect)',u:'×',bars:[['full estimate · median',1.40],['full estimate · worst',2.12],['weights + KV only · median',2.16],['weights + KV only · worst',5.38,1]],f:['Tensor formulas were exact: parameters, weight bytes and KV-cache bytes matched in 36/36 runs, byte for byte.','Real process memory was 1.04–2.12× my full estimate, and up to 5.38× if you only count weights + KV cache.','The "max batch that fits" answer overshot a 1 GiB budget by up to 1.41× when actually run.'],lim:'One small architecture, prefill only, CPU memory. GPU memory behaves differently.',run:'5 tests · ~10 min'},
+ 'saigen':{m:'再現 · reproduction',q:'"I set the seed": is training actually reproducible?',set:'Everyone says "I set the seed" like it fixes everything. I trained the same model again and again in fresh processes, changed one setting at a time, and hashed the final weights to count how many different results I got.',ct:'distinct results per experiment (1 = reproducible)',u:'',bars:[['same seed · 5 processes',1],['small MLP · 1 vs 2 threads',1],['wide MLP · 1 vs 2 threads',2],['float32 vs float64',2],['one unseeded shuffle · 6 runs',6,1]],f:['Same seed and same thread count gave bit-identical weights across fresh processes.','Thread count only changed the weights once the matrices were big enough. The small network hid it.','One unseeded numpy shuffle gave 6 different results from 6 runs, about as much spread as changing the seed.'],lim:'CPU, one machine, one small dataset. GPU kernels, DataLoader workers and library upgrades were not tested.',run:'5 tests · a few min'},
+ 'osen':{m:'汚染 · contamination',q:'Can simple detectors catch benchmark leaks that were slightly altered?',set:'If test questions leak into training data, benchmark scores look better than they are. I planted leaks I knew about (copied, reworded, cut, reordered, hidden in longer text) into about 1,000 real paragraphs, then checked which detectors could find them, with every detector allowed the same 5% false alarms.',ct:'leaks caught when 30% of the words are changed',u:'%',bars:[['exact match',0],['13-gram overlap (the usual check)',9,1],['8-gram overlap',35],['5-gram overlap',51],['char 5-gram cosine',61]],f:['The standard 13-gram check missed 91% of leaks once 30% of the words were changed.','Shorter n-grams and character similarity did better, but none caught everything at 5% false alarms.','Character similarity failed on leaks hidden inside longer text (24%), where n-grams were perfect. No detector wins every case.'],lim:'Synthetic edits, not real model memorisation. No paraphrase or translation leaks.',run:'8 tests · ~20 s'},
+ 'mekiki':{m:'目利き · a discerning eye',q:'Can you estimate a model\'s accuracy without labels after the inputs shift?',set:'Once a model is deployed, you usually don\'t have labels anymore. So I tested methods that guess accuracy from the model\'s own confidence, on images I messed up on purpose (noise, brightness, dropout, blur, rotation), with 3 models and 3 splits.',ct:'ATC estimate error, in accuracy points (lower is better)',u:'',bars:[['no shift',1.2],['label shift',1.2],['brightness',8.5],['pixel dropout',9.2],['gaussian noise',28.6],['rotation',32.5],['blur',36.9,1]],f:['It worked for pixel dropout, brightness and label shift.','It failed badly on blur and rotation: models stayed confident while accuracy collapsed. The worst case guessed ~100% when the truth was 10–13%.','So a model\'s confidence alone isn\'t a safe way to monitor it in production.'],lim:'Tiny images and small models. I did not implement domain-classifier or ensemble estimators.',run:'5 tests · ~1 min'},
+ 'kioku':{m:'記憶 · memory',q:'Can you cache predictions on near-duplicate inputs without returning wrong answers?',set:'Real traffic repeats itself a lot, so caching sounds like free speed. I replayed 20,000 requests (some exact repeats, most slightly changed) through a classifier behind different caches, and counted how often the cache gave a different answer than the model would have.',ct:'answers changed by the cache (jitter 2.0)',u:'%',bars:[['exact bytes',0],['quantized grid',0],['LSH · 20 bits',4.1],['LSH · 16 bits',5.7],['LSH · 12 bits',16.1],['LSH · 8 bits',46.9,1]],f:['LSH with few bits "hit" 99% of requests but changed 34–47% of the answers.','Quantizing inputs was safe (about 0% changed) but only helped when the jitter was small.','16–20 bit LSH is the middle ground: 66–90% hits, 1.3–5.7% changed answers. The right setting depends on how costly a wrong answer is.'],lim:'Pixel noise on digits stands in for real traffic. Time savings for big models are derived, not measured end to end.',run:'5 tests · ~2 min'},
+ 'sukima':{m:'隙間 · the gap between',q:'On 2 CPU cores, should a model server use more threads or more worker processes?',set:'I only had 2 CPU cores, so I wanted to know the best way to use them. I tried every mix of worker processes and threads, with a tiny model and a small transformer, and 1 to 16 people sending requests at the same time.',ct:'transformer, 16 clients: requests per second',u:'',bars:[['1 worker × 1 thread',262],['1 × 2',374],['2 × 1',480],['4 × 1',467],['2 × 2 (oversubscribed)',10,1],['4 × 2 (oversubscribed)',27,1]],f:['Oversubscribing the cores was catastrophic: 2 workers × 2 threads fell to 10 req/s (vs 480), with p99 at 2.5 seconds.','With one client, threads helped. With several clients, single-threaded processes won (494 vs 370 req/s).','For a tiny model the server was bound by queues and pickling, not compute.'],lim:'One shared 2-vCPU sandbox, batch size 1, Python queues. Real servers (Triton, vLLM) were not compared.',run:'4 tests · ~8 min'}};
+ const spark=(seed,run)=>{let y=20,p='M0,20';for(let i=1;i<=30;i++){y=Math.max(3,Math.min(37,y+Math.sin(seed*7+i*1.7)*5-(run?0:.5)));p+=` L${i*10},${y.toFixed(1)}`}return `<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="${p}" fill="none" stroke="${run?'#ff5a3c':'#8f7bff'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
+ vb.innerHTML=`<div class="full">${kpis([['9','experiment runs'],['7','finished'],['2','running','#ff5a3c'],['7/7','with tests + honest limits']])}
+ <div class="rgrid">${RUNS.map(([n,s,h,m],i)=>`<button type="button" class="run card" data-r="${n}" style="animation-delay:${i*.05}s"><div class="rt"><b class="mono">${n}</b><span class="pill ${s}">${s==='run'?'running':'finished'}</span></div><p>${h}</p><div class="rm">${m}</div>${spark(i+1,s==='run')}<span class="rl mono">read the brief →</span></button>`).join('')}</div></div>
+ <div class="rb" id="rb" role="dialog" aria-modal="true" aria-labelledby="rbq" hidden><div class="rbs" id="rbs"></div><article class="rbp card" id="rbp"></article></div>`;
+ const rb=$('rb'),rbp=$('rbp');let last=null;
+ const shut=()=>{rb.classList.remove('on');setTimeout(()=>{rb.hidden=true},300);last?.focus()};
+ const open=n=>{const r=RUNS.find(x=>x[0]===n),d=B[n],run=r[1]==='run',mx=d.bars?Math.max(...d.bars.map(b=>b[1]))||1:1;
+  rbp.innerHTML=`<header><div><b class="mono">${n}</b> <span class="mono k">${d.m}</span></div><button class="x" id="rbx" aria-label="Close brief">×</button></header>
+  <span class="pill ${r[1]}">${run?'running · no public repo yet':'finished · '+d.run}</span>
+  <h3 id="rbq">${d.q}</h3>
+  ${run?`<p class="lbl">why it matters</p><p>${d.why}</p><p class="lbl">where it is now</p><p>${d.now}</p><p class="note">I\'ll share the results once I trust them. No numbers until then!</p>`:
+  `<p class="lbl">what I did</p><p>${d.set}</p>
+  <figure class="rbc"><figcaption class="lbl">${d.ct}</figcaption>${d.bars.map(([l,v,h])=>`<div class="br${h?' hi':''}"><span>${l}</span><i style="--w:${Math.max(v/mx*100,v?2:0)}%"></i><b>${v}${d.u}</b></div>`).join('')}</figure>
+  <p class="lbl">what I found</p><ol>${d.f.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <p class="lim"><b>Honest limits.</b> ${d.lim}</p>
+  <a class="btn" href="${GH+r[4]}" target="_blank" rel="noopener">Open the repo ↗</a>`}`;
+  rb.hidden=false;requestAnimationFrame(()=>rb.classList.add('on'));if(innerWidth>700)window.nyxGo?.(innerWidth-Math.min(600,innerWidth)-110,innerHeight-170,1);$('rbx').onclick=shut;$('rbx').focus();window.nyxSay?.(run?'Still in progress! She only shares numbers once she trusts them.':'Every number here comes straight from her repo.')};
+ vb.querySelector('.rgrid').addEventListener('click',e=>{const c=e.target.closest('.run');if(!c)return;last=c;open(c.dataset.r)});
+ $('rbs').onclick=shut;rb.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut()}});
+}
+
+function writing(){
+ const L=[['i','draft','why your LLM benchmark lies about p99'],['i','draft','retries without a budget: anatomy of a storm'],['w','review','"I set the seed" and other bedtime stories'],['i','idea','prompt injection is a systems problem, not a prompt problem'],['i','draft','continuous batching, explained with queues'],['e','blocked','pickle files can run code (please stop)'],['i','idea','canary rollouts and the peeking problem'],['w','review','drift detectors over-alarm by default']];
+ const SER=[['LLM serving reliability',4,'#ff8a6e'],['AI security',2,'#9d86ff'],['MLOps reliability',2,'#a9b44f']];
+ const TAGS=[['latency',5],['llm-serving',4],['reliability',4],['security',3],['mlops',3],['kubernetes',2],['evals',2],['drift',1],['queues',2],['retries',1]];
+ vb.innerHTML=`<div class="obs2">
+ <div class="pan card"><p class="lbl">articles published</p><div class="big">0 <small>/ first one soon</small></div></div>
+ <div class="pan card"><p class="lbl">drafts in flight</p><div class="big">${L.length}</div></div>
+ <div class="pan card"><p class="lbl">cadence target</p><div class="big">2<small>/week</small></div></div>
+ <div class="pan card"><p class="lbl">alert</p><div class="big" style="color:#c2361d;font-size:20px;line-height:1.3">writer_block <small>firing</small></div></div>
+ <div class="pan card logs" id="logs" aria-label="Writing log"></div>
+ <div class="pan card chartp"><p class="lbl">ideas backlog · live</p><svg id="rchart" aria-hidden="true" preserveAspectRatio="none"></svg></div>
+ <div class="pan card"><p class="lbl">series (planned)</p>${SER.map(([n,c,col])=>`<div class="ser"><span>${n}</span><i style="width:${c*22}%;background:${col}"></i><b>${c}</b></div>`).join('')}</div>
+ <div class="pan card"><p class="lbl">labels</p><div class="cloud">${TAGS.map(([t,c])=>`<span style="font-size:${12+c*3}px;opacity:${.55+c*.09}">${t}</span>`).join('')}</div></div>
+ </div><p class="sample" style="position:absolute;left:clamp(16px,3vw,36px);bottom:6px">These are drafts I'm working on, not published posts yet. The first one is coming soon, I promise.</p>`;
+ let k=0;const lg=$('logs');const ts=()=>new Date().toLocaleTimeString('en-IN',{hour12:false});
+ const add=()=>{const [l,s,t]=L[k++%L.length],d=document.createElement('div');d.innerHTML=`<span class="mono" style="color:var(--dim)">${ts()}</span> <span class="lv ${l}">${l==='i'?'INFO':l==='w'?'WARN':'ERROR'}</span> <b>${s}</b> ${t}`;lg.prepend(d);while(lg.children.length>30)lg.lastChild.remove()};
+ for(let i=0;i<26;i++)add();later(add,1800);
+ const sv=$('rchart');let pts=Array.from({length:60},(_,i)=>40+Math.sin(i/4)*14);
+ const draw=()=>{pts.push(Math.max(8,Math.min(92,pts.at(-1)+(Math.random()-.45)*12)));pts.shift();const w=sv.clientWidth||300,h=sv.clientHeight||120,st=w/59;
+  const line=pts.map((p,i)=>`${(i*st).toFixed(1)},${(h-p/100*h).toFixed(1)}`).join(' L');
+  sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.innerHTML=`<path d="M0,${h} L${line} L${w},${h} Z" fill="rgba(255,90,60,.12)"/><path d="M${line}" fill="none" stroke="#ff5a3c" stroke-width="2"/>`};
+ draw();later(draw,700);
+}
+
+function community(){
+ const NODES=[['sbg-nmiet','AWS Student Builder Group','leader','1600+','members','#ffb8a3','I lead the AWS Student Builder Group at my college. We\'re 1600+ members now and still growing.'],['gdgoc','Google Developer Groups on Campus','cloud lead','cloud','track','#c9b8ff','I run the cloud track for Google\'s developer community on campus.'],['amar-media','AMAR Media','social sector lead','social','sector','#ffe27a','A media team linked to the Salesian Sisters of Don Bosco. I lead the social sector work there.'],['acm','ACM chapter','mentor','ACM','mentor','#dfe89b','I mentor juniors in my college\'s ACM chapter.'],['hertechera','HerTechEra · AWS User Group Pune','volunteer','Pune','community','#9fd6ff','I volunteer with HerTechEra at the AWS User Group Pune.']];
+ const TALKS=[['upcoming','DevConf · Feb 2027','Six Alerts at 3 AM: Outage-Investigating Agents on a Dependency Graph (and What Beat the LLM)','hot'],['done','AWKUM, Pakistan · college students','From Notebook to Production',''],['done','Auxilium Convent · school + junior college','A session about AI for school and junior college students','']];
+ vb.innerHTML=`<div class="full">${kpis([['5','nodes in the cluster'],['1600+','people reached','#ff5a3c'],['3','talks'],['Ready','node status','#4d5a12']])}
+ <div class="cgrid"><div class="nodes">${NODES.map(([id,n,r,v,u,c,d],i)=>`<div class="node card" style="--nc:${c};animation-delay:${i*.08}s"><div class="rt"><span class="mono">node/${id}</span><span class="pill ok">Ready</span></div><h4>${n}</h4><p class="role">role: <b>${r}</b></p><p class="nd2">${d}</p><div class="nv"><b>${v}</b><span>${u}</span></div><div class="pulse"></div></div>`).join('')}
+ <div class="node card kn"><span class="mono">$ kubectl get nodes</span><pre class="mono">NAME         STATUS  ROLE
+sbg-nmiet    Ready   leader
+gdgoc        Ready   cloud-lead
+amar-media   Ready   social-lead
+acm          Ready   mentor
+hertechera   Ready   volunteer</pre></div></div>
+ <div class="evs"><p class="lbl" style="margin:0">talks · <a href="https://sessionize.com/NehaSharma/" target="_blank" rel="noopener" style="color:var(--ink)">speaker profile ↗</a></p>${TALKS.map(([st,w,t,h],i)=>`<div class="ev card ${h}" style="animation:pop2 .5s ${.2+i*.1}s backwards"><div class="rt" style="display:flex;justify-content:space-between;gap:8px"><span class="lbl" style="margin:0">${w}</span><span class="pill ${st==='upcoming'?'run':'ok'}">${st}</span></div><h4>${t}</h4></div>`).join('')}</div></div></div>`;
+}
+
+function resume(){
+ const M=[['2025-11-01','Sarthi','first Android app'],['2026-01-12','AWS','first cloud deploys'],['2026-07-30','MLOps','first pipeline'],['2026-08-13','autoscaler','LSTM scales k8s'],['2026-09-06','promptsentinel','WAF for LLMs'],['2026-10-31','serving sims','plumbline · batchsim · routewise'],['2026-11-06','studies','8 honest experiments'],['2026-11-14','flowguard','IFC vs injection'],['2026-12-11','open source','KServe + llm-d']];
+ const STACK=['Python','PyTorch','Kubernetes','AWS','Terraform','TypeScript','Java','C / C++','JavaScript','Android','Git'];
+ vb.innerHTML=`<div class="mc"><div class="mcl">
+ <div class="card"><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span>
+ <dl><dt>architecture</dt><dd>Computer engineering student at NMIET, Pune</dd>
+ <dt>trained on</dt><dd>47 public repos, a lot of late nights, and two open-source codebases (KServe and llm-d)</dd>
+ <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
+ <dt>deployed at</dt><dd>AWS Student Builder Group leader (1600+ members) · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
+ <dt>known limitations</dt><dd>Runs on chai. Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
+ <div class="card spec">
+  <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9.59</em><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
+  <div class="blk"><p class="lbl">certifications</p><b>AWS Cloud Practitioner</b><span>exam Jan 2027</span><b style="margin-top:8px">AWS Associate-level</b><span>next, early 2027</span></div>
+  <div class="blk"><p class="lbl">open source</p><a href="https://github.com/kserve/kserve/issues/6713" target="_blank" rel="noopener"><b>KServe #6713 ↗</b></a><span>one place for external image versions</span><a href="https://github.com/llm-d/llm-d-router/issues/5131" target="_blank" rel="noopener"><b>llm-d router #5131 ↗</b></a><span>health filter ejects healthy endpoints on 503</span></div>
+  <div class="blk"><p class="lbl">talks</p><b>From Notebook to Production</b><span>AWKUM, Pakistan · 2026</span><b style="margin-top:8px">AI for school students</b><span>Auxilium Convent</span><b style="margin-top:8px">DevConf</b><span>Feb 2027 · upcoming</span></div>
+  <div class="blk wide"><p class="lbl">stack</p><div class="tags">${STACK.map(t=>`<span>${t}</span>`).join('')}</div></div>
+ </div></div>
+ <div class="card th"><p class="lbl">training history · loss over time</p><svg id="loss" role="img" aria-label="Training loss curve with milestones from Nov 2025 to Dec 2026"></svg>
+ <div class="evals">${[['47','public repos'],['12','reproducible studies'],['2','open-source contributions'],['1600+','community members led']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="cta"><a class="btn" href="mailto:nehasharma.byte@gmail.com?subject=R%C3%A9sum%C3%A9%20request">Request full résumé (PDF)</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a></div></div></div>`;
+ const sv=$('loss');
+ const draw=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const X=d=>{const i=M.findIndex(m=>m[0]===d);return 40+i/(M.length-1)*(W-80)};
+  let p='',pts=[];for(let i=0;i<=120;i++){const x=18+i/120*(W-36),f=i/120,y=34+(H-96)*Math.pow(f,.55)+Math.sin(i*1.9)*7*(1-f)+Math.sin(i*.7)*3;pts.push([x,Math.max(14,Math.min(H-34,y))])}
+  const yAt=x=>{const i=Math.max(0,Math.min(120,Math.round((x-18)/(W-36)*120)));return pts[i][1]};
+  p='M'+pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' L');
+  const len=W*2.2,anc=x=>x>W-80?'end':x<80?'start':'middle';
+  sv.innerHTML=`<path d="${p}" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-dasharray="${len}" stroke-dashoffset="${len}" style="animation:draw 2.4s ease forwards"/><defs><linearGradient id="lg"><stop offset="0" stop-color="#b9a3ff"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>`+
+  M.map(([d,n,l],i)=>{const x=X(d),y=yAt(x),up=i%2===0,ly=up?y-24:y+28;const dt=new Date(d).toLocaleDateString('en-US',{month:'short',year:'2-digit'});return `<g style="opacity:0;animation:fadein .5s ${(0.4+i*.22).toFixed(2)}s forwards"><title>${n}: ${l}</title><line x1="${x}" y1="${y}" x2="${x}" y2="${up?y-12:y+12}" style="stroke:var(--dim)" stroke-opacity=".5"/><circle cx="${x}" cy="${y}" r="5" style="fill:var(--card)" stroke="#ff5a3c" stroke-width="2"/><text x="${x}" y="${ly}" text-anchor="${anc(x)}" font-family="Geist" font-size="12" font-weight="500" style="fill:var(--ink)">${n}</text><text x="${x}" y="${ly+13}" text-anchor="${anc(x)}" font-family="JetBrains Mono" font-size="10" style="fill:var(--dim)">${dt}</text></g>`}).join('')+
+  `<text x="18" y="${H-8}" font-family="JetBrains Mono" font-size="10" style="fill:var(--dim)">Nov 2025</text><text x="${W-18}" y="${H-8}" text-anchor="end" font-family="JetBrains Mono" font-size="10" style="fill:var(--dim)">Dec 2026</text>`};
+ const ro=new ResizeObserver(draw);ro.observe(sv);
+}
+
+function security(){
+ const OK=[['Strict Content Security Policy','Scripts can only come from this site itself, and inline scripts are blocked completely. Forms can\'t post anywhere.'],
+  ['No CDN, no third-party scripts','three.js and rough.js are bundled into the site when it\'s built, pinned to exact versions. There\'s no outside server that could swap them.'],
+  ['No server, no database, no login','The whole site is one static file. There\'s nothing on a backend to break into, because there is no backend.'],
+  ['The contact chat stays in your browser','Everything you type is escaped before it\'s shown, and your message never gets sent anywhere. I tried script injection on it myself, and nothing ran.'],
+  ['Safe outside links','Every link that opens a new tab uses rel="noopener", so other sites can\'t take control of this tab.'],
+  ['No cookies, no analytics','I don\'t track you. Your light or dark choice is saved in your own browser, and that\'s it.']];
+ const OPEN=[['\'unsafe-inline\' is still allowed for styles','Scripts are fully locked down, but some animations set inline styles. Moving those into CSS classes will let me remove it.'],
+  ['My email is public','Bots can read it, but I\'d rather real people can reach me.'],
+  ['No anti-framing header','GitHub Pages can\'t send one. Low risk, since nothing here changes anything when clicked.']];
+ const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own LLM soon)','prompt injection, or saying wrong things about me','a fact sheet she checks against + a public Break Nyx challenge (coming)'],['my reputation','a number on this site that isn\'t true','every result links to the repo it came from']];
+ vb.innerHTML=`<div class="full secwrap">${kpis([['0','servers to hack'],['0','cookies or trackers'],['0','third-party scripts'],['1','way to report a bug','#ff5a3c']])}
+ <div class="secg">
+  <div class="card sec"><p class="lbl">what I protect</p><ul class="ck">${OK.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div>
+  <div class="secr">
+   <div class="card sec"><p class="lbl">threat model</p><div class="tmw"><table class="tm"><thead><tr><th>what</th><th>could go wrong</th><th>what stops it</th></tr></thead><tbody>${TM.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+   <div class="card sec"><p class="lbl">still open · honest limits</p><ul class="op">${OPEN.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div>
+   <div class="card sec rep"><div><p class="lbl">found something?</p><p>Please tell me! I'll reply within a day, fix it, and credit you here if you'd like.</p></div><a class="btn" href="mailto:nehasharma.byte@gmail.com?subject=Security%20report%3A%20pod%2Fneha">Report a bug</a></div>
+  </div>
+ </div></div>`;
+}
+
+function contact(){
+ vb.innerHTML=`<div class="cx"><div class="cl">
+  <p class="lbl">POST /v1/neha · model: nyx-online</p>
+  <h3>Say hi!<br><em>Let's talk tech.</em></h3>
+  <p class="lede">Open to internships, research collaborations, talks, or just a good conversation about tech. Bonus points if you have strong opinions about p99. I'll get back to you within a day.</p>
+  <button class="mail" id="mailcp" aria-label="Copy email address">nehasharma.byte@gmail.com<span id="mailst">copy ↗</span></button>
+  <div class="socs"><a href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Nehaa_4833" target="_blank" rel="noopener">X</a></div>
+  <div class="slo"><div><b>~24h</b><span>reply p99</span></div><div><b>IST</b><span>UTC+5:30</span></div><div><b>0</b><span>ghosting incidents</span></div></div>
+ </div>
+ <div class="chat card"><div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· routes messages to Neha · <span id="tps">0</span> tok/s</span></div>
+  <div class="log" id="clog" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="say" id="cform"><input id="cin" placeholder="Type to Nyx…" autocomplete="off" aria-label="Message to Nyx"><button class="btn" type="submit">Send</button></form>
+  <div class="err" id="cerr"></div></div></div>`;
+ const log=$('clog'),chips=$('chips'),esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let st={step:0,reason:'',name:'',msg:''},busy=false;
+ const bub=(who,html)=>{const d=document.createElement('div');d.className='b '+who;d.innerHTML=html;log.append(d);log.scrollTop=log.scrollHeight;return d};
+ function nyx(text,after){busy=true;const d=bub('n','<span class="typing"><i></i><i></i><i></i></span>');window.nyxMood?.('think',900);
+  setTimeout(()=>{d.textContent='';const words=text.split(' ');let i=0,t0=performance.now();window.nyxMood?.('talk',words.length*70+400);
+   const tick=()=>{d.textContent+=(i?' ':'')+words[i++];log.scrollTop=log.scrollHeight;$('tps').textContent=Math.round(i/((performance.now()-t0)/1000+.01));
+    if(i<words.length)setTimeout(tick,45+Math.random()*50);else{busy=false;after&&after()}};tick()},650)}
+ const setChips=a=>{chips.innerHTML=a.map(c=>`<button type="button" class="chip">${c}</button>`).join('')};
+ const reasons=['Hiring an intern','Research collab','Speaking invite','Just saying hi'];
+ nyx("Hi! I'm Nyx, I help Neha with her messages. What brings you here?",()=>setChips(reasons));
+ function handle(t){
+  if(busy)return;chips.innerHTML='';bub('u',esc(t));
+  if(st.step===0){st.reason=t;st.step=1;
+   const r={'Hiring an intern':'Oh nice! She works on ML infrastructure, LLM serving and AI security, so she\'d love to hear about it.','Research collab':'Ooh, she\'ll be excited. She loves a good open question.','Speaking invite':'Yay! She\'s spoken at a school and a university already, and DevConf is coming up next.','Just saying hi':'Hi back! Honestly, those are the best messages.'}[t]||'Interesting! I like the unusual ones.';
+   nyx(r+" What's your name?")}
+  else if(st.step===1){st.name=t;st.step=2;nyx(`Nice to meet you, ${t}! What would you like to tell her?`)}
+  else if(st.step===2){st.msg=t;st.step=3;
+   nyx('Got it! Here\'s your message, all packed up.',()=>{
+    const card=bub('n req',`<div class="mono" style="font-size:12px;margin-bottom:6px"><span style="color:#4d5a12">200 OK</span> · routed_to_human</div><b>To:</b> nehasharma.byte@gmail.com<br><b>From:</b> ${esc(st.name)} <span style="color:var(--dim)">(${esc(st.reason)})</span><br><b>Message:</b> ${esc(st.msg)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" type="button" id="cpall">Copy for email</button><a class="btn ghost" href="mailto:nehasharma.byte@gmail.com">Open mail app</a></div>`);
+    $('cpall').onclick=async()=>{try{await navigator.clipboard.writeText(`To: nehasharma.byte@gmail.com\nSubject: ${st.reason} — from ${st.name}\n\n${st.msg}`);$('cpall').textContent='Copied ✓'}catch{$('cpall').textContent='Email: nehasharma.byte@gmail.com'}};
+    nyx("I can't send emails from this website, so just copy this into an email and she'll take it from there.",()=>setChips(['Start over']));});
+  }else{st={step:0,reason:'',name:'',msg:''};nyx('Let\'s start fresh. What brings you here?',()=>setChips(reasons))}
+ }
+ chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)handle(c.textContent)});
+ $('cin').oninput=()=>$('cerr').textContent='';
+ $('cform').onsubmit=e=>{e.preventDefault();const v=$('cin').value.trim();if(!v){$('cerr').textContent='Oops, you forgot to type something.';return}if(busy)return;$('cin').value='';handle(v)};
+ $('mailcp').onclick=async()=>{try{await navigator.clipboard.writeText('nehasharma.byte@gmail.com');$('mailst').textContent='copied ✓'}catch{$('mailst').textContent='select to copy'}};
+}
+
+let curId=null;
+// Decorative text is data, never markup: escape it before it goes into innerHTML.
+const escHTML=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vbg=b=>document.documentElement.classList.contains('dark')?b.replace(/(#[0-9a-f]{6}),transparent/gi,'$140,transparent').replace(/,#[0-9a-f]{6}$/i,',#06071a'):b;
+window.onTheme=()=>{if(curId&&view.classList.contains('on'))view.style.setProperty('--vbg',vbg(STAGES[curId].bg))};
+const R={projects,socials,research,writing,resume,contact,community,security};
+window.openView=(id,btn)=>{
+ const s=STAGES[id],r=btn?.getBoundingClientRect();
+ if(r){view.style.setProperty('--ox',(r.left+r.width/2)+'px');view.style.setProperty('--oy',(r.top+r.height/2)+'px')}
+ curId=id;view.style.setProperty('--vbg',vbg(s.bg));
+ $('vtitle').innerHTML=`${s.t} <em>/ ${s.e}</em>`;$('vstage').innerHTML=`<b>${s.st}</b> · pod/neha`;
+ clear();R[id]();
+ const fx=$('vfx');fx.innerHTML=`<span class="big">${escHTML(s.big)}</span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('')+Array.from({length:30},(_,i)=>`<span style="top:${(2+i*3.3)%97}%;font-size:${10+(i*7)%8}px;animation-duration:${50+(i*13)%60}s;animation-delay:${-(i*17)%90}s">${escHTML(s.fx[i%s.fx.length])}</span>`).join('');
+ view.classList.add('on');window.viewOpen=true;
+ setTimeout(()=>$('vback').focus(),500);
+};
+const close=()=>{view.classList.remove('on');window.viewOpen=false;setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},800)};
+$('vback').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&view.classList.contains('on'))close()});
+}
+// ---- section ----
+{
+const $=id=>document.getElementById(id);
+const L='#d9ccff',Y='#fff1a6',P='#ffd8cc',G='#dfe89b',R='#ffb8a3',B='#cfe8ff';
+const N=(x,y,w,h,t,s,f)=>[x,y,w,h,t,s,f];
+const NOTES={
+ 'pod-neha':{date:'Dec 2026',title:'pod/neha',kanji:'= this website',q:'Can my portfolio be a project, not just a page about projects?',
+  why:'I didn\'t want a site that only <span class="u">lists</span> what I built. I wanted the site itself to be built like an <span class="hl">MLOps system</span>, tested like one, and <span class="rd">secured</span> like one.',
+  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 8 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her anywhere!','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests'],
+  sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx is scripted for now. Her real brain is in training','no tests yet, only typecheck + build'],
+  dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','8 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
+   a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
+   o:[[548,80,190,82]],t:[[548,138,'pinned, no CDN ✓',18,'middle'],[440,295,'no backend =',17,'start'],[440,315,'nothing to hack',17,'start']]},
+  res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',163,'~163 KB'],['fonts',112,'~112 KB'],['CSS',10,'~10 KB']],max:163,hi:0,
+  x1:'Things that broke while I built it: a grey blank page, a word swarm nobody could read, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
+  x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model on the Security page.',repo:'NehaSama4833.github.io'},
+
+ fuuin:{date:'06 Nov 2026',title:'fuuin',kanji:'封印 = "seal"',q:'Can I tell if a model file is evil… without opening it?',
+  why:'Pickle files (<span class="u">.pkl, joblib, torch.save</span>) can run <span class="rd">any code</span> the moment you load them. People download these from the internet all the time.',
+  built:['a <span class="hl">static scanner</span>: walks pickle opcodes, <span class="u">never</span> unpickles or imports','allowlist + denylist of imported names','v2: a dotted-path rule (catches sneaky routes to os.system)','head-to-head vs <b>picklescan 1.0.5</b>','bonus: benchmark of model file formats'],
+  sticky:['corpus is small (10 benign, 16 malicious) and I wrote it','I fixed the scanner against my own misses','a clean scan ≠ a safe file','→ prefer safetensors or weights_only=True'],
+  dia:{n:[N(10,14,170,62,'model file','.pkl · joblib · torch.save',L),N(240,14,190,62,'unzip if torch','read only data.pkl',Y),N(240,122,190,62,'opcode walker','pickletools, no exec',P),N(10,122,170,62,'GLOBAL refs','module + name pairs',G),N(10,230,170,74,'rules','allow · deny · dotted path',L),N(240,214,110,40,'safe','',G),N(240,262,140,40,'suspicious','',Y),N(240,310,120,40,'malicious','',R)],
+   a:[[184,45,236,45],[335,80,335,118],[236,153,186,153],[95,188,95,226],[184,267,236,236],[184,267,236,282],[184,267,236,328]],
+   o:[[335,153,226,92]],t:[[462,112,'never calls pickle.load()!',19,'start'],[395,248,'v2 catches',18,'start'],[395,268,'numpy.lib._utils_impl',16,'start'],[395,286,'→ os.system',16,'start']]},
+  res:'malicious files caught',bars:[['fuuin v1',15,'15/16'],['fuuin v2',16,'16/16'],['picklescan',14,'14/16']],max:16,hi:1,
+  x1:'benign flagged: <b class="rd">0/10</b> for every scanner. Bugs found by running it: Python-2 style <span class="u">__builtin__</span> names made a benign torch model look suspicious. Fixed + tested.',
+  x2:'Loading 188 MiB: pickle 73ms · joblib 67 · torch 83 · npz 114 · safetensors 0.5* (*memory-mapped, not a fair race)',repo:'fuuin'},
+
+ plumbline:{date:'31 Oct 2026',title:'plumbline',kanji:'= true vertical',q:'How wrong are LLM latency benchmarks, really?',
+  why:'Every LLM benchmark tool measures TTFT and p99 <span class="u">on the client</span>. With a real model there is <span class="rd">no answer key</span>, so nobody knows how wrong the tool is.',
+  built:['a mock streaming LLM server that logs the <span class="hl">true emit time</span> of every token','open-loop and closed-loop load clients','a comparator: client percentiles vs ground truth','Day 3: audited a real tool, <b>GuideLLM 0.8.1</b>'],
+  sticky:['coordinated omission is well known, not my discovery','the mock is not a model (no batching or cache effects)','2-vCPU sandbox, rerun before quoting numbers'],
+  dia:{n:[N(10,20,170,60,'workload.py','Poisson, intended send',L),N(240,20,180,60,'clients.py','open-loop · closed-loop',Y),N(240,140,180,60,'server.py','mock SSE LLM · 4 slots',P),N(470,140,160,60,'GET /_truth','true token times',G),N(240,265,180,60,'compare.py','client p99 vs truth',R)],
+   a:[[184,50,236,50],[330,84,330,136],[424,170,466,170],[330,204,330,261],[550,204,424,290]],
+   o:[[330,295,220,86]],t:[[20,160,'closed-loop clocks',18,'start'],[20,180,'start late = hides',18,'start'],[20,200,'the queue wait!',18,'start']]},
+  res:'E2E p99 under overload (seconds)',bars:[['truth',18.5,'18.5 s'],['open-loop',18.4,'18.4 s'],['closed-loop',1.3,'1.3 s !!']],max:18.5,hi:2,
+  x1:'Under overload the closed-loop client reported p99 = <b class="rd">1.3 s</b>. The truth was <b>18.5 s</b>. The open-loop client matched truth within ~1% everywhere.',
+  x2:'GuideLLM audit: at light load its TTFT p99 matched the truth (0.047 vs 0.046 s).',repo:'plumbline'},
+
+ Routewise:{date:'31 Oct 2026',title:'Routewise',kanji:'= route wisely',q:'Send requests to the cached backend: help or backfire?',
+  why:'Lots of LLM requests share a long prefix (system prompt, chat history). Send them where it\'s <span class="u">already cached</span> and you skip prefill. Sounds free. <span class="rd">It isn\'t.</span>',
+  built:['discrete-event simulator: 4 backends × 2 slots, LRU prefix cache','4 policies: round-robin, least-loaded, <span class="hl">prefix-greedy</span>, prefix + load-aware','Zipf-popular system prompts, Poisson arrivals, 5 seeds','sensitivity checks at 5 req/s, 5 seeds'],
+  sticky:['simulation only, timing constants are made up','no continuous batching, no network','router sees exact cache state (optimistic)','not a new idea: SGLang and llm-d already do this'],
+  dia:{n:[N(10,140,160,64,'workload','Zipf prefixes, Poisson',L),N(220,140,160,64,'router','picks a backend',Y),N(450,8,180,56,'backend 1','2 slots · LRU cache',P),N(450,96,180,56,'backend 2','2 slots · LRU cache',P),N(450,184,180,56,'backend 3','2 slots · LRU cache',P),N(450,272,180,56,'backend 4','2 slots · LRU cache',P)],
+   a:[[174,172,216,172],[384,165,446,36],[384,170,446,124],[384,176,446,212],[384,182,446,300]],
+   o:[[540,36,214,76]],t:[[300,60,'greedy: popular',18,'middle'],[300,80,'prefixes pile up here →',18,'middle'],[300,250,'load-aware fixes it',18,'middle']]},
+  res:'TTFT p99 at 5 req/s (seconds)',bars:[['round-robin',1.65,'1.65 s'],['prefix-greedy',22.35,'22.35 s'],['prefix + load',1.09,'1.09 s']],max:22.35,hi:2,
+  x1:'Prefix-aware routing lifted the cache hit rate from <b>~42%</b> to <b>62–83%</b>.',
+  x2:'Greedy had the best p50 but the worst tail: up to <b class="rd">70 s</b> p99 on one seed.',repo:'Routewise'},
+
+ batchsim:{date:'31 Oct 2026',title:'batchsim',kanji:'= batching simulator',q:'Why does continuous batching beat static batching so badly?',
+  why:'Static batching waits for the <span class="u">longest</span> request in a batch. Short requests just sit there. I wanted to see what that <span class="rd">really</span> costs.',
+  built:['a simulator of one LLM-serving replica','3 schedulers: static, continuous, chunked prefill','cost model α + β·decode + γ·prefill, <span class="hl">fitted to real timings</span>','validated against the M/D/1 formula (within 10%)'],
+  sticky:['simulation only, not a serving system','no GPU, no KV-cache memory model','no comparison against a real server'],
+  dia:{n:[N(10,20,170,60,'workload','Poisson + output lengths',L),N(240,20,200,60,'scheduler','static · continuous · chunked',Y),N(240,140,200,60,'iteration step','decode + prefill tokens',P),N(10,140,170,60,'cost.py','α + β·decode + γ·prefill',G),N(10,265,170,60,'quantbench','real CPU timings',B),N(240,265,200,60,'metrics','TTFT · E2E p99',R)],
+   a:[[184,50,236,50],[340,84,340,136],[184,170,236,170],[95,261,95,204],[340,204,340,261]],
+   o:[[340,170,230,86]],t:[[470,165,'checked vs',18,'start'],[470,185,'M/D/1 queue',18,'start'],[110,240,'fitted',16,'start']]},
+  res:'TTFT p99 at 90% load (seconds)',bars:[['static',1.6,'1.6 s'],['continuous',0.019,'0.019 s']],max:1.6,hi:1,
+  x1:'Static capacity relative to continuous: <b>1.00</b> at uniform lengths, <b class="rd">0.30</b> when output lengths vary (CV 1.0).',
+  x2:'Lesson: output-length variability is what hurts static batching.',repo:'batchsim'},
+
+ faultline:{date:'31 Oct 2026',title:'faultline',kanji:'= where things crack',q:'What happens when an LLM API fails… and every client retries?',
+  why:'Retry advice is well known (backoff, jitter, budgets). I wanted to <span class="u">see</span> it on an LLM-style client, including a failure status codes hide: a <span class="rd">200 OK with garbage inside</span>.',
+  built:['seeded fault-injecting mock of an OpenAI-style endpoint','faults: 429, 500, hang, truncated body, garbage 200','4 retry policies: none, immediate ×4, backoff ×4, <span class="hl">backoff + budget</span>','a retry-storm experiment: 4 s outage, 16 req/s vs 25 req/s capacity'],
+  sticky:['the storm partly comes from my modelling choices (unbounded queue, no load shedding)','"didn\'t recover" = not within the 21 s left','one machine, nothing run against a real API'],
+  dia:{n:[N(10,140,160,64,'clients','4 retry policies',L),N(250,20,170,64,'fault injector','429 · 500 · hang · garbage',R),N(250,140,170,64,'mock endpoint','slots × service time',P),N(480,140,150,64,'queue','work continues',Y),N(250,270,170,60,'report','success · attempts · p99',G)],
+   a:[[174,165,246,165],[335,88,335,136],[424,172,476,172],[335,208,335,266]],
+   o:[[555,172,190,90]],r:[[250,190,174,190]],t:[[212,228,'retry ×4',18,'middle'],[555,245,'storm: 64 attempts/s',17,'middle'],[555,265,'vs 25/s capacity',17,'middle']]},
+  res:'overall success in the retry storm',bars:[['no retry',.86,'84–89%'],['immediate ×4',.15,'13–17%'],['backoff ×4',.15,'13–17%'],['backoff + budget',.86,'84–89%']],max:1,hi:3,
+  x1:'A 200 OK hid a <b class="rd">30% failure</b>: no_retry looked 100% successful on garbage output.',
+  x2:'Backoff spreads load, it doesn\'t reduce it. Only the budget removed attempts.',repo:'faultline'},
+
+ scalesim:{date:'31 Oct 2026',title:'scalesim',kanji:'= scaling simulator',q:'How badly does slow model start-up break Kubernetes autoscaling?',
+  why:'The HPA scales on a metric, but an LLM replica takes <span class="u">minutes</span> to load. By the time new pods are ready, the queue has <span class="rd">already exploded</span>.',
+  built:['my re-implementation of the documented <span class="hl">HPA rule</span> (tolerance, stabilization windows)','slot-limited LLM replicas with start-up delay','scenarios: step, ramp, spike, rare peak','queue core checked against Erlang-C (0.856 s vs 0.860 s)'],
+  sticky:['simulation only, not a real cluster','I planned kind/k3s, the sandbox blocked it','constants are specific to these settings'],
+  dia:{n:[N(10,20,160,60,'traffic','step · ramp · spike',L),N(240,20,170,60,'queue','slots × replicas',Y),N(470,20,160,60,'metric','utilisation / in-flight',G),N(470,140,160,64,'HPA rule','desired = ceil(n·m/t)',P),N(240,140,170,64,'new pods','start-up 10–240 s',R)],
+   a:[[174,50,236,50],[414,50,466,50],[550,84,550,136],[466,172,414,172],[325,136,325,84]],
+   o:[[325,172,210,90]],t:[[325,245,'the slow part!',20,'middle'],[90,150,'validated vs',17,'middle'],[90,170,'Erlang-C',17,'middle']]},
+  res:'p99 wait vs model start-up time (ramp)',bars:[['start 10 s',.3,'0.3 s'],['start 60 s',6.7,'6.7 s'],['start 120 s',98.6,'98.6 s'],['start 240 s',405.9,'406 s']],max:406,hi:3,
+  x1:'A 300 s scale-down window cut flapping from <b>28</b> to <b>4</b> reversals, at the cost of more replicas.',
+  x2:'At 240 s start-up, <b class="rd">no setting</b> could save the tail.',repo:'scalesim'},
+
+ 'behavioral-autoscaler':{date:'13 Aug 2026',title:'behavioral-autoscaler',kanji:'',q:'Can a game server scale up before the players arrive?',
+  why:'Kubernetes autoscalers react <span class="u">after</span> CPU spikes. By then players are <span class="rd">already lagging</span>. Player behaviour shows the spike coming first.',
+  built:['collector: queue size, login rate, chat activity','<span class="hl">LSTM predictor</span>: load 10 minutes ahead','scaler: scales pods proactively (dry-run by default)','traffic simulator to generate training data','ran live: 6 pods up on the Kubernetes dashboard'],
+  sticky:['trained on simulated traffic, not a real game','part of ongoing research, not a paper yet','dry-run mode is on by default'],
+  dia:{n:[N(10,20,160,60,'game server','players doing stuff',L),N(240,20,170,60,'collector','queue · logins · chat',Y),N(10,140,160,60,'traffic_sim.py','training data',B),N(240,140,170,64,'LSTM predictor','load in 10 min',P),N(470,140,160,64,'scaler','kubectl scale',G),N(470,265,160,60,'k8s pods','1 → 6 replicas',R)],
+   a:[[174,50,236,50],[325,84,325,136],[174,170,236,170],[414,172,466,172],[550,208,550,261]],
+   o:[[325,172,210,90]],t:[[325,250,'scale BEFORE',20,'middle'],[325,272,'the CPU spike',20,'middle']]},
+  res:'live demo',bars:null,
+  x1:'Live run: spike detected → pods scaled up → <b>all 6 pods running</b> (screenshots in the repo).',
+  x2:'My college seminar project. Next: real game traffic, and maybe a paper.',repo:'behavioral-autoscaler'},
+
+ flowguard:{date:'14 Nov 2026',title:'flowguard',kanji:'= guard the flow',q:'Can a guard outside the model stop prompt injection in agents?',
+  why:'If untrusted text can steer an agent\'s tool calls, <span class="u">better prompts won\'t save you</span>. The guard has to sit <span class="rd">outside</span> the model.',
+  built:['deterministic testbed: 30 benign tasks, 195 attacks, 9 attack kinds','worst-case agent that always obeys the attacker','guards: tool allowlists, confirmations, plan lock, <span class="hl">information-flow control</span>','IFC labels follow data through tools <i>and</i> storage'],
+  sticky:['no LLM involved, the agent is a fixed plan','labels are exact by construction; real systems must infer them','not compared to CaMeL or AgentDojo'],
+  dia:{n:[N(10,20,160,60,'user task','trusted',G),N(240,20,180,60,'agent plan','always obeys (worst case)',Y),N(480,20,150,60,'web · email','untrusted text',R),N(240,140,180,64,'flowguard','integrity + secrecy labels',L),N(10,140,160,64,'blocked','190 / 195 attacks',R),N(240,265,180,60,'tools','email · pay · contacts',P),N(480,265,150,60,'storage','labels persist',B)],
+   a:[[174,50,236,50],[330,84,330,136],[236,172,174,172],[330,208,330,261],[424,295,476,295]],
+   r:[[476,50,424,50]],o:[[330,172,220,90]],t:[[555,165,'outside',20,'middle'],[555,187,'the model!',20,'middle']]},
+  res:'attacks that got through (of 195)',bars:[['no guard',195,'195'],['tool allowlist',30,'30'],['plan lock',15,'15'],['IFC',5,'5']],max:195,hi:3,
+  x1:'IFC blocked <b>190/195</b> with zero prompts, but <b class="rd">5 of 30</b> tasks stopped completing.',
+  x2:'If the user approves everything, 135/195 attacks get back through. Labels must survive storage too.',repo:'flowguard'},
+
+ promptsentinel:{date:'06 Sep 2026',title:'promptsentinel',kanji:'= a WAF for LLMs',q:'Can I build a firewall for LLM traffic?',
+  why:'Prompts, RAG documents and model responses can all carry attacks: <span class="u">injections, jailbreaks, data exfiltration</span>. I wanted one layer that checks <span class="rd">all three</span>.',
+  built:['FastAPI reverse proxy: /v1/proxy, /v1/policy, /v1/audit','HuggingFace classifier + rules engine + <span class="hl">semantic pre-filter</span> (OpenSearch)','canary tokens to catch leaks in responses','DynamoDB policy + audit log, Bedrock backend','Docker Compose stack, 98 tests passing in the container'],
+  sticky:['benchmark: 100% precision but only 37% recall','semantic filter not re-benchmarked yet','OpenAI-compatible backend is still a stub'],
+  dia:{n:[N(10,140,140,64,'client','prompt + RAG docs',L),N(200,10,190,64,'detection core','classifier · rules · semantic',P),N(200,140,190,64,'/v1/proxy','FastAPI · scorer',Y),N(450,140,180,64,'LLM backend','Bedrock',G),N(450,265,180,60,'response check','canary token leaks?',R),N(200,265,190,60,'DynamoDB','policy + audit',B)],
+   a:[[154,172,196,172],[295,78,295,136],[394,172,446,172],[540,208,540,261],[295,208,295,261],[446,295,394,295]],
+   o:[[295,172,230,90]],t:[[75,240,'allow · redact',18,'middle'],[75,260,'· block',18,'middle']]},
+  res:'benchmark (deepset prompt-injections, 116 examples)',bars:[['precision',100,'100%'],['accuracy',67,'67%'],['recall',37,'37%']],max:100,hi:0,
+  x1:'All 10 phases done and <b>live-verified</b> with docker compose: app + LocalStack + OpenSearch.',
+  x2:'Next: raise recall <span class="rd">without</span> losing precision.',repo:'promptsentinel'},
+
+ regress:{date:'31 Oct 2026',title:'regress',kanji:'= is it really worse?',q:'Did the retrained model really get worse… or is it seed noise?',
+  why:'Retrain with a different seed and the score wobbles. Flag every wobble and you <span class="u">block good releases</span>. Ignore them and <span class="rd">real regressions slip through</span>.',
+  built:['a pool of 200 seeded retrains + planted regressions','6 gates: naive, tolerance, paired test, acc_noise, churn, class','fair fight: every gate <span class="hl">calibrated to 5% false alarms</span>','digits + small MLP, fully reproducible'],
+  sticky:['one dataset, one model family, one split','gates are standard stats, not a new method'],
+  dia:{n:[N(10,20,170,60,'200 retrains','the noise floor',L),N(250,20,170,60,'candidate','clean or regressed',Y),N(480,20,150,60,'planted bugs','drop_class8 · noise',R),N(250,140,170,64,'6 gates','naive → churn → class',P),N(480,140,150,64,'ship / block','',B),N(250,265,170,60,'calibrate','5% false alarms each',G)],
+   a:[[476,50,424,50],[335,84,335,136],[95,84,246,160],[424,172,476,172],[335,208,335,261]],
+   o:[[335,172,210,90]],t:[[95,210,'one run =',20,'middle'],[95,232,'a coin flip!',20,'middle']]},
+  res:'false alarms on clean retrains',bars:[['naive',47,'47%'],['1-pt tolerance',9.6,'9.6%'],['paired test',8.2,'8.2%'],['acc_noise',4.2,'4.2%']],max:47,hi:3,
+  x1:'Comparing to <b class="rd">one</b> reference run falsely flagged 47% of clean retrains.',
+  x2:'For a regression in one class, gate on churn/class, not overall accuracy (98% vs 43% caught).',repo:'regress'},
+
+ tsunagi:{date:'06 Nov 2026',title:'tsunagi',kanji:'繋ぎ = "connection"',q:'Can a data contract catch serving bugs before the model sees them?',
+  why:'A model is trained on one table but served from somewhere that builds it differently. Renamed columns, unit mix-ups, nulls. The model <span class="u">doesn\'t complain</span>, it just <span class="rd">gets worse</span>.',
+  built:['learns a contract from training data: types, ranges, nulls, categories','checks every serving batch against it','12 planted bugs: rename, drop, swap, units ×100, nulls, strings…','separately measured which bugs <span class="hl">actually hurt</span> the model'],
+  sticky:['first run was broken: 94–98% false alarms (kept as evidence!)','fixed by calibrating on a separate set','one small dataset, bugs written by me'],
+  dia:{n:[N(10,20,170,60,'training table','250 rows',L),N(250,20,170,60,'learn contract','types · ranges · nulls',Y),N(250,140,170,64,'contract','calibrated threshold',P),N(10,140,170,64,'serving batch','100 rows + a bug',R),N(470,140,160,64,'check','flag the column',G),N(470,265,160,60,'harm test','RF vs logistic reg.',B)],
+   a:[[184,50,246,50],[335,84,335,136],[184,172,246,172],[424,172,466,172],[550,208,550,261]],
+   o:[[550,172,200,90]],t:[[300,250,'alarm = different,',20,'middle'],[300,272,'not broken!',20,'middle']]},
+  res:'bugs detected',bars:[['structural',99.5,'99–100%'],['duplicated col',98.5,'98–99%'],['mild shift (key)',62,'62%'],['mild shift (other)',36,'36%']],max:100,hi:0,
+  x1:'False alarms: <b>0%</b> at batch size 100, but <b class="rd">28.5%</b> at batch size 50.',
+  x2:'Logistic regression lost 59 points on a ×100 unit bug. The random forest lost ~1.',repo:'tsunagi'},
+
+ driftbench:{date:'31 Oct 2026',title:'driftbench',kanji:'= drift detector bench',q:'Do drift detectors cry wolf?',
+  why:'Monitoring tools ship drift detectors with <span class="u">default thresholds</span>. Test every batch with them and you get alarms <span class="rd">all day</span>, even when nothing changed.',
+  built:['5 detectors: PSI, KS, Wasserstein, MMD, mean z-score','synthetic streams with a known change point','every threshold <span class="hl">calibrated to the same 5%</span> false-alarm rate','then compared detection power fairly'],
+  sticky:['synthetic, 1-D, Gaussian base','detectors are my own implementations','abrupt shifts only, no gradual drift'],
+  dia:{n:[N(10,20,170,60,'data stream','known change point',L),N(250,20,170,60,'batches','30 per stream',Y),N(250,140,170,64,'5 detectors','PSI · KS · W · MMD · z',P),N(10,140,170,64,'calibrate','95th pct of clean max',G),N(470,140,160,64,'alarm?','false alarm vs power',R)],
+   a:[[184,50,246,50],[335,84,335,136],[184,172,246,172],[424,172,466,172]],
+   o:[[550,172,200,90]],t:[[550,245,'KS p<0.05 →',20,'middle'],[550,267,'74% false alarms',20,'middle']]},
+  res:'clean streams flagged as drifting',bars:[['KS default',74,'74%'],['calibrated',5,'~5%']],max:74,hi:1,
+  x1:'No detector wins everywhere. Wasserstein and z-score are best on a plain mean shift.',
+  x2:'The z-score is <b class="rd">blind</b> to scale, bimodal and tail changes.',repo:'driftbench'},
+
+ mihari:{date:'06 Nov 2026',title:'mihari',kanji:'見張り = "lookout"',q:'Check the canary dashboard every hour: how often do you roll back a good release?',
+  why:'Canary rollouts compare error rates over time. Peek every hour and roll back the first time it looks significant, and you\'ll roll back <span class="rd">perfectly good releases</span>.',
+  built:['Monte Carlo: <span class="hl">20,000 simulated rollouts</span> per cell','rules: fixed horizon, naive peeking, calibrated boundaries, SPRT','validated against the exact Gaussian value (8.0% at 2 looks)'],
+  sticky:['i.i.d. requests, real traffic is bursty','no cost model for user impact','not a new method, sequential testing is old'],
+  dia:{n:[N(10,20,170,60,'baseline','2% error rate',L),N(10,140,170,60,'canary','new version',Y),N(250,80,170,64,'look every hour','500 req per arm',P),N(470,80,160,64,'stopping rule','naive · calibrated · SPRT',G),N(470,220,160,60,'roll back?','',R)],
+   a:[[184,50,246,100],[184,170,246,130],[424,112,466,112],[550,148,550,216]],
+   o:[[550,112,200,90]],t:[[330,230,'20 looks =',20,'middle'],[330,252,'22% false rollbacks',20,'middle']]},
+  res:'false rollbacks with NO regression',bars:[['fixed horizon',5.1,'5.1%'],['naive peeking',21.5,'21.5%'],['calibrated',5.1,'5.1%'],['mixture SPRT',.6,'0.6%']],max:21.5,hi:2,
+  x1:'Calibrated rules keep 5% and still catch a 4% canary after <b>~2.4 looks</b> instead of 20.',
+  x2:'The always-valid test is very conservative (0.6%) and loses power on small regressions.',repo:'mihari'}
+};
+const ns='http://www.w3.org/2000/svg',pen='#1f2a6b',red='#d33a2c';
+function T(svg,x,y,t,o={}){const e=document.createElementNS(ns,'text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('font-family','Caveat');e.setAttribute('font-size',o.s||21);e.setAttribute('font-weight',o.w||600);e.setAttribute('fill',o.c||pen);e.setAttribute('text-anchor',o.a||'middle');e.textContent=t;e.classList.add('tx');svg.appendChild(e)}
+function diagram(svg,D){
+ const rc=rough.svg(svg);
+ const arr=(x1,y1,x2,y2,c=pen)=>{svg.appendChild(rc.line(x1,y1,x2,y2,{stroke:c,strokeWidth:1.8,roughness:1.2}));const a=Math.atan2(y2-y1,x2-x1),Lh=11;[.45,-.45].forEach(d=>svg.appendChild(rc.line(x2,y2,x2-Lh*Math.cos(a+d),y2-Lh*Math.sin(a+d),{stroke:c,strokeWidth:1.8,roughness:.6})))};
+ D.n.forEach(([x,y,w,h,t,s,f])=>{svg.appendChild(rc.rectangle(x,y,w,h,{roughness:1.3,stroke:pen,strokeWidth:1.7,fill:f,fillStyle:'hachure',hachureGap:7,fillWeight:1.2}));T(svg,x+w/2,y+h/2-(s?3:-6),t);if(s)T(svg,x+w/2,y+h/2+17,s,{s:16,w:400,c:'#5b5a7a'})});
+ (D.a||[]).forEach(a=>arr(...a));(D.r||[]).forEach(a=>arr(...a,red));
+ (D.o||[]).forEach(([cx,cy,w,h])=>svg.appendChild(rc.ellipse(cx,cy,w,h,{stroke:red,strokeWidth:1.4,roughness:2})));
+ (D.t||[]).forEach(([x,y,t,s,a])=>T(svg,x,y,t,{c:red,s,a,w:600}));
+}
+function bars(svg,d){
+ const rc=rough.svg(svg),Bc=['#b9a3ff','#9aa65b','#8fd0ff','#ffc0a8'];
+ svg.setAttribute('viewBox',`0 0 600 ${d.bars.length*40+14}`);
+ d.bars.forEach(([n,v,lab],i)=>{const y=10+i*40,w=Math.max(6,v/d.max*300),hi=i===d.hi;
+  svg.appendChild(rc.rectangle(150,y,w,26,{fill:hi?'#ff5a3c':Bc[i%4],fillStyle:hi?'cross-hatch':'hachure',hachureGap:5,stroke:pen,strokeWidth:1.3,roughness:1.4}));
+  T(svg,140,y+20,n,{a:'end'});T(svg,160+w,y+20,lab,{a:'start',w:700,c:hi?red:pen});
+  if(hi)svg.appendChild(rc.ellipse(160+w+36,y+13,92,38,{stroke:red,strokeWidth:1.6,roughness:2.2}));
+ });
+}
+function animate(svg,delay=0){
+ let t=delay;
+ svg.querySelectorAll('path').forEach(p=>{const L=p.getTotalLength?.()||0;if(!L)return;const thin=+(p.getAttribute('stroke-width')||2)<1.3;p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.style.transition=`stroke-dashoffset ${Math.min(.5,L/900)}s ease ${t.toFixed(2)}s`;t+=thin?.003:.045;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.strokeDashoffset=0))});
+ svg.querySelectorAll('.tx').forEach(e=>{e.style.opacity=0;e.style.transition=`opacity .4s ${delay+.3}s`;requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.opacity=1))});
+}
+window.hasNote=n=>!!NOTES[n];
+window.openNote=n=>{
+ const d=NOTES[n],b=$('book');
+ b.innerHTML=`<div class="pg"><span class="dt">${d.date}</span><h1 class="${d.title.length>11?'long':''}">${d.title}${d.kanji?`<small>${d.kanji}</small>`:''}</h1>
+  <p style="margin-top:8px"><span class="q">${d.q}</span></p>
+  <p class="h">why I care</p><p>${d.why}</p>
+  <p class="h">what I built</p><ul>${d.built.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="sticky"><span class="tape"></span><b>honest limits</b>${d.sticky.map(x=>`– ${x}<br>`).join('')}</div></div>
+  <div class="rings" aria-hidden="true"></div>
+  <div class="pg"><p class="h" style="margin-top:0">how it works</p><svg class="dia" id="dia" viewBox="0 0 640 360" role="img" aria-label="Hand-drawn architecture diagram of ${d.title}"></svg>
+  <p class="h">result: ${d.res}</p>${d.bars?`<svg class="dia" id="bars" role="img" aria-label="Result chart" style="max-width:540px"></svg>`:''}
+  <p class="side" style="margin-top:4px">${d.x1}</p>
+  <p class="side" style="margin-top:6px">${d.x2}</p>
+  ${d.repo?`<a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a>`:`<span class="stamp">repo soon</span>`}</div>`;
+ diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d);
+ $('nb').classList.add('on');
+ setTimeout(()=>{animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
+ window.nyxGo?.(innerWidth<900?innerWidth-90:Math.max(100,(innerWidth-Math.min(1240,innerWidth*.95))/2-40),innerHeight-140,1);
+ window.nyxSay?.(['Her notes on ','Reading over her shoulder: ','Messy handwriting, honest numbers: '][Math.random()*3|0]+d.title+'.');
+ setTimeout(()=>$('nbback').focus(),600);
+};
+const close=()=>{$('nb').classList.remove('on')};
+$('nbback').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nb').classList.contains('on')){e.stopImmediatePropagation();close()}},true);
+}
+
+// ---- Nyx (Three.js) ----
+{
+const cv=document.getElementById('nyx');
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,100);
+cam.position.set(0,1.6,14);cam.lookAt(0,1.5,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0xc9b8ff,1.4));
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(4,6,7);scene.add(key);
+const rim=new THREE.DirectionalLight(0xff5a3c,2.2);rim.position.set(-5,3,-4);scene.add(rim);
+const rim2=new THREE.DirectionalLight(0x8fd0ff,1.6);rim2.position.set(5,1,-4);scene.add(rim2);
+const ceramic=new THREE.MeshPhysicalMaterial({color:0xf7f5ff,roughness:.25,metalness:0,clearcoat:1,clearcoatRoughness:.15});
+const graphite=new THREE.MeshPhysicalMaterial({color:0x22243f,roughness:.35,metalness:.7});
+const glow=c=>new THREE.MeshBasicMaterial({color:c});
+
+const fc=document.createElement('canvas');fc.width=256;fc.height=128;const fx=fc.getContext('2d');
+const faceTex=new THREE.CanvasTexture(fc);faceTex.colorSpace=THREE.SRGBColorSpace;
+let mood='idle',moodT=0,gaze=0;
+function drawFace(t){
+ fx.fillStyle='#05060f';fx.fillRect(0,0,256,128);
+ const C=32,R=16,cw=256/C,rh=128/R,on=new Set(),L=(x,y)=>on.add(x+','+y);
+ const g=Math.round(gaze*2.5),blink=(t%4.4)<.14;
+ const eye=ox=>{
+  if(mood==='happy'){for(let i=0;i<4;i++){L(ox+i,8-i);L(ox+7-i,8-i)}return}
+  if(blink){for(let i=0;i<5;i++)L(ox+i+g,8);return}
+  for(let y=5;y<11;y++)for(let x=0;x<5;x++)if(!((y===5||y===10)&&(x===0||x===4)))L(ox+x+g,y);
+ };
+ if(mood==='think'){for(let k=0;k<3;k++){const y=8-(Math.floor(t*6+k*2)%4===0?1:0);L(12+k*4,y);L(13+k*4,y);L(12+k*4,y+1);L(13+k*4,y+1)}}
+ else{eye(mood==='happy'?6:7);eye(mood==='happy'?18:20)}
+ if(mood==='talk'){const w=2+Math.floor(Math.abs(Math.sin(t*14))*3);for(let x=16-w;x<16+w;x++)L(x,13)}
+ for(let y=0;y<R;y++)for(let x=0;x<C;x++){
+  const lit=on.has(x+','+y);
+  fx.fillStyle=lit?(mood==='think'?'#ff7a5c':'#d9ccff'):'rgba(185,163,255,.07)';
+  fx.beginPath();fx.arc(x*cw+cw/2,y*rh+rh/2,lit?3.4:2.2,0,7);fx.fill();
+ }
+ faceTex.needsUpdate=true;
+}
+
+const nyx=new THREE.Group();scene.add(nyx);
+const head=new THREE.Group();head.position.y=3.05;nyx.add(head);
+const skull=new THREE.Mesh(new THREE.SphereGeometry(1,48,48),ceramic);skull.scale.set(1.05,1.12,1);head.add(skull);
+const VL=Math.PI*.78;
+const visor=new THREE.Mesh(new THREE.SphereGeometry(1.012,48,48,Math.PI/2-VL/2,VL,Math.PI*.3,Math.PI*.38),new THREE.MeshPhysicalMaterial({color:0x000000,roughness:.05,metalness:.2,clearcoat:1,emissive:0xffffff,emissiveMap:faceTex,emissiveIntensity:1.6}));
+visor.scale.set(1.05,1.12,1);head.add(visor);
+const earG=new THREE.CylinderGeometry(.26,.3,.22,32);
+[-1,1].forEach(s=>{const e=new THREE.Mesh(earG,graphite);e.rotation.z=Math.PI/2;e.position.x=s*1.07;head.add(e);const l=new THREE.Mesh(new THREE.TorusGeometry(.2,.035,8,32),glow(0xb9a3ff));l.rotation.y=Math.PI/2;l.position.x=s*1.19;head.add(l)});
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.95,.035,12,80),glow(0xb9a3ff));halo.position.y=1.55;halo.rotation.x=Math.PI/2.3;head.add(halo);
+const halo2=new THREE.Mesh(new THREE.TorusGeometry(.75,.02,12,80),glow(0xff5a3c));halo2.position.y=1.55;halo2.rotation.x=Math.PI/2.3;head.add(halo2);
+
+const torso=new THREE.Group();torso.position.y=.55;nyx.add(torso);
+const prof=[[0,-.9],[.55,-.85],[.78,-.4],[.92,.3],[.98,.75],[.7,1.05],[0,1.1]].map(([x,y])=>new THREE.Vector2(x,y));
+torso.add(new THREE.Mesh(new THREE.LatheGeometry(prof,48),ceramic));
+const seam=new THREE.Mesh(new THREE.TorusGeometry(.9,.03,8,64),graphite);seam.rotation.x=Math.PI/2;seam.position.y=.15;torso.add(seam);
+const core=new THREE.Mesh(new THREE.SphereGeometry(.2,24,24),glow(0xff5a3c));core.position.set(0,.45,.86);torso.add(core);
+const coreRing=new THREE.Mesh(new THREE.TorusGeometry(.3,.04,10,40),glow(0xb9a3ff));coreRing.position.set(0,.45,.88);torso.add(coreRing);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,.35,24),graphite);neck.position.y=1.75;nyx.add(neck);
+
+const hands=[-1,1].map(s=>{const g=new THREE.Group();
+ const sh=new THREE.Mesh(new THREE.SphereGeometry(.34,32,32),ceramic);sh.position.set(s*1.15,1.3,0);g.add(sh);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.26,32,32),ceramic);h.position.set(s*1.45,.2,.15);g.add(h);
+ const tipL=new THREE.Mesh(new THREE.TorusGeometry(.27,.025,8,32),glow(0xb9a3ff));tipL.position.copy(h.position);tipL.rotation.x=Math.PI/2;g.add(tipL);
+ nyx.add(g);return {g,h,tipL,s}});
+
+const N=22,orbit=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,.07,.07),glow(0xb9a3ff),N);nyx.add(orbit);
+const dm=new THREE.Object3D();
+
+const base=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.2,.18,48),graphite);base.position.y=-1.55;scene.add(base);
+const baseRing=new THREE.Mesh(new THREE.TorusGeometry(1.0,.03,8,64),glow(0xff5a3c));baseRing.rotation.x=Math.PI/2;baseRing.position.y=-1.45;scene.add(baseRing);
+const beamTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(185,163,255,0)');gr.addColorStop(1,'rgba(185,163,255,.55)');g.fillStyle=gr;g.fillRect(0,0,4,128);return new THREE.CanvasTexture(c)})();
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.0,2.6,48,1,true),new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));beam.position.y=-.15;scene.add(beam);
+
+const m=new THREE.Vector2();
+addEventListener('pointermove',e=>{m.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1)});
+let wave=0;
+window.nyxMood=(s,ms=2200)=>{mood=s;moodT=performance.now()+ms};
+const lines=["Hi! I live on this page.","Have you opened Projects yet? Start there.","Neha is building my brain herself. Soon I'll answer questions about her.","Poke me again, I dare you."];
+cv.addEventListener('click',()=>{wave=1;nyxMood('happy',1600);window.nyxSay?.(lines[Math.random()*lines.length|0])});
+cv.addEventListener('pointerenter',()=>nyxMood('happy',1200));
+function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(cv);size();
+const clk=new THREE.Clock();
+(function loop(now){requestAnimationFrame(loop);const t=clk.getElapsedTime();
+ if(mood!=='idle'&&performance.now()>moodT)mood='idle';
+ gaze+=(m.x-gaze)*.1;drawFace(t);
+ nyx.position.y=Math.sin(t*1.6)*.14;
+ head.rotation.y+=(m.x*.6-head.rotation.y)*.08;head.rotation.x+=(-m.y*.3-head.rotation.x)*.08;head.position.y=3.05+Math.sin(t*1.6+.6)*.05;
+ nyx.rotation.y+=(m.x*.25-nyx.rotation.y)*.05;
+ const P=window.NP;if(P){nyx.rotation.z+=(-P.vx*.035-nyx.rotation.z)*.1;nyx.rotation.x+=(P.vy*.02-nyx.rotation.x)*.1;beam.visible=base.visible=baseRing.visible=Math.hypot(P.vx,P.vy)<1.2}
+ halo.rotation.z=t*.6;halo2.rotation.z=-t*.9;
+ const pulse=.85+Math.sin(t*(mood==='think'?9:3))*.25;core.scale.setScalar(pulse);
+ hands.forEach(({g,h,tipL,s},i)=>{const off=Math.sin(t*1.6+i*1.4)*.08;h.position.y=.2+off;tipL.position.y=.2+off;tipL.rotation.z=t*2});
+ if(wave>0){wave-=.012;const R=hands[1];R.h.position.set(1.55,1.4+Math.sin(t*12)*.15*wave,.3);R.tipL.position.copy(R.h.position)}else{hands[1].h.position.x=1.45;hands[1].tipL.position.x=1.45}
+ for(let i=0;i<N;i++){const a=t*.8+i/N*Math.PI*2,rr=1.55+Math.sin(i*3.1)*.1;dm.position.set(Math.cos(a)*rr,.6+Math.sin(a*2+i)*.25,Math.sin(a)*rr);dm.rotation.set(t+i,t*.7,0);dm.updateMatrix();orbit.setMatrixAt(i,dm.matrix)}
+ orbit.instanceMatrix.needsUpdate=true;
+ beam.material.opacity=.6+Math.sin(t*5)*.15;baseRing.scale.setScalar(1+Math.sin(t*2)*.03);
+ r.render(scene,cam)})();
+}
