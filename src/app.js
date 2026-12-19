@@ -346,7 +346,7 @@ function resume(){
  <dt>trained on</dt><dd>47 public repos, a lot of late nights, and two open-source codebases (KServe and llm-d)</dd>
  <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
  <dt>deployed at</dt><dd>AWS Student Builder Group leader (1600+ members) · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
- <dt>known limitations</dt><dd>Runs on chai. Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
+ <dt>known limitations</dt><dd>Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
  <div class="card spec">
   <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9</em><span>as of 2nd year</span><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
   <div class="blk"><p class="lbl">open source</p><a href="https://github.com/kserve/kserve/issues/6713" target="_blank" rel="noopener"><b>KServe #6713 ↗</b></a><span>one place for external image versions</span><a href="https://github.com/llm-d/llm-d-router/issues/5131" target="_blank" rel="noopener"><b>llm-d router #5131 ↗</b></a><span>health filter ejects healthy endpoints on 503</span></div>
