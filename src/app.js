@@ -122,7 +122,7 @@ function moveNyx(t){
  const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight;
  NP.sc+=((NP.pin===2?.6:1)-NP.sc)*.12;nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
  const left=NP.x>innerWidth*.6,hs=NP.sc;
- say.style.left=(left?NP.x-w*.35-240:NP.x+w*.3)+'px';say.style.top=(NP.y-h*.55)+'px';
+ say.style.left=Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-w*.35-240:NP.x+w*.3))+'px';say.style.top=(NP.y-h*.55)+'px';
  say.style.borderRadius=left?'16px 16px 4px 16px':'16px 16px 16px 4px';
 }
 $('ctrs').addEventListener('pointerover',e=>{const b=e.target.closest('.ctr');if(!b)return;const r=b.getBoundingClientRect();goTo(r.left-80,r.top+r.height/2,1)});
