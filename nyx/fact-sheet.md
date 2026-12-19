@@ -88,6 +88,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - The site is called pod/neha. It's built like an MLOps system: every section is a container in a pod.
 - It's built with Vite and TypeScript, uses Three.js for Nyx and Rough.js for the notebook diagrams, and is hosted on GitHub Pages.
 - It has no backend, no database, no login, no cookies and no analytics.
+- Every night a pipeline pulls Neha's latest GitHub repos and Medium posts, checks them, and redeploys the site, so it stays up to date by itself.
 - It has a strict Content Security Policy, and no scripts load from other websites.
 - Night mode spreads out from the moon button, and turning it off pulls the night back in.
 - The Security page lists what's protected and what's still open. Security bugs can be reported by email with "Security report" in the subject.

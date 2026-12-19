@@ -1,8 +1,13 @@
 name: Deploy to GitHub Pages
 
+# Runs on every push, every night, and on demand.
+# Nightly runs pull fresh data (GitHub repos, Medium posts, talks.json),
+# check it against the data contract, then rebuild and redeploy the site.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 21 * * *" # 02:53 IST every night
   workflow_dispatch:
 
 permissions:
@@ -24,6 +29,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Test the data contract
+        run: npm test
+      - name: Ingest + validate (GitHub, Medium, talks)
+        run: npm run ingest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Typecheck
         run: npm run typecheck
       - name: Build

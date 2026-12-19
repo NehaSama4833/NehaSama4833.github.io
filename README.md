@@ -22,9 +22,22 @@ npm run build    # typecheck + production build into dist/
 
 Needs Node 22 or newer.
 
-## How it goes live
+## How it goes live (and keeps itself updated)
 
-Every push to `main` runs a GitHub Actions workflow (`.github/workflows/deploy.yml`) that installs exact dependency versions, typechecks, builds with Vite and deploys `dist/` to GitHub Pages. If the typecheck or the build fails, nothing goes live.
+The site has no server. Instead, a pipeline in GitHub Actions (`.github/workflows/deploy.yml`) runs on every push and **every night at 02:53 IST**:
+
+1. **Ingest** (`scripts/ingest.ts`): pulls my public repos from the GitHub API, my posts from Medium's RSS feed, and my talks from `content/talks.json`.
+2. **Validate** (`scripts/contract.ts`): a data contract. Repo counts and dates must make sense, links must match an allow-list, and text is cleaned. If anything fails, the run stops and the old site stays up.
+3. **Build + deploy**: typecheck, Vite build, GitHub Pages.
+
+So new repos, new posts and the repo count update by themselves. To show a new project on the Projects page, add the `portfolio` topic to its GitHub repo. To add a talk, add one entry to `content/talks.json`.
+
+```bash
+npm test                 # data contract tests
+npm run ingest:fixtures  # run the pipeline on sample data, offline
+```
+
+GitHub pauses scheduled runs if a repo has no activity for 60 days. If the nightly update stops, re-enable it from the Actions tab.
 
 ## Security
 
@@ -37,4 +50,4 @@ The full threat model, including what's still open, is on the site's Security pa
 
 ## Where it's at
 
-Most of the site's behaviour still lives in `src/app.js`, moved over from the original single-file version. Next up: splitting it into typed TypeScript modules (swarm, pod, views, notebooks, Nyx) and adding tests. After that, Nyx gets her own brain: a tiny language model I'm training from scratch.
+Most of the site's behaviour still lives in `src/app.js`, moved over from the original single-file version. The pipeline and its tests are TypeScript already. Next up: splitting `app.js` into typed modules (swarm, pod, views, notebooks, Nyx) and testing those too. After that, Nyx gets her own brain: a tiny language model I'm training from scratch.
