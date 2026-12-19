@@ -73,7 +73,8 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Her stack: Python, PyTorch, Kubernetes, AWS, Terraform, TypeScript, Java, C and C++, JavaScript, Android and Git.
 
 ## writing
-- Neha hasn't published articles yet. She has drafts in progress, and the first one is coming soon.
+- Neha has started publishing on Medium. Her first article is "The LLM Call Is the Easy Part", and more are in progress.
+- Her latest articles show up on the Writing page automatically.
 - Her Medium is https://medium.com/@neharakeshsharma2207
 
 ## contact and links
