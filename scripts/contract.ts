@@ -1,0 +1,85 @@
+// The data contract: everything the nightly pipeline pulls in must pass these checks
+// before it can reach the site. If anything fails, the build stops and the old site stays up.
+
+export const GH_USER = 'NehaSama4833';
+export const MEDIUM_USER = 'neharakeshsharma2207';
+
+export type Repo = { name: string; description: string; language: string; url: string; updated: string; topics: string[] };
+export type Article = { title: string; url: string; date: string };
+export type Talk = { title: string; where: string; when: string; status: 'given' | 'upcoming' };
+export type Live = {
+  syncedAt: string;
+  github: { publicRepos: number; createdDates: string[]; portfolio: Repo[] };
+  medium: { ok: boolean; articles: Article[] };
+  talks: Talk[];
+};
+
+export class ContractError extends Error {}
+const fail = (msg: string): never => { throw new ContractError(msg); };
+
+// Strip control characters and cap the length. Escaping happens again in the page itself.
+export const cleanText = (v: unknown, max = 200): string =>
+  typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+
+const REPO_URL = new RegExp(`^https://github\\.com/${GH_USER}/[A-Za-z0-9._-]+$`);
+const MEDIUM_URL = /^https:\/\/medium\.com\/[^\s"'<>]+$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const WHEN = /^(\d{4}(-\d{2})?)?$/; // empty = date not shown
+
+const notFuture = (iso: string, what: string): string => {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) fail(`${what}: not a date (${iso})`);
+  if (t > Date.now() + 86_400_000) fail(`${what}: date is in the future (${iso})`);
+  return iso;
+};
+
+export function checkRepoUrl(url: string): string {
+  if (!REPO_URL.test(url)) fail(`repo link not allowed: ${url}`);
+  return url;
+}
+
+export function checkMediumUrl(url: string): string {
+  if (!MEDIUM_URL.test(url)) fail(`article link not allowed: ${url}`);
+  return url;
+}
+
+export function checkTalks(raw: unknown): Talk[] {
+  if (!Array.isArray(raw) || raw.length === 0) fail('talks.json must be a non-empty list');
+  return (raw as unknown[]).map((t, i) => {
+    const o = t as Record<string, unknown>;
+    const title = cleanText(o.title), where = cleanText(o.where), when = cleanText(o.when, 7), status = o.status;
+    if (!title) fail(`talk ${i + 1}: title is missing`);
+    if (!where) fail(`talk ${i + 1}: where is missing`);
+    if (!WHEN.test(when)) fail(`talk ${i + 1}: when must look like 2027, 2027-02, or be empty (got "${when}")`);
+    if (status !== 'given' && status !== 'upcoming') fail(`talk ${i + 1}: status must be "given" or "upcoming"`);
+    return { title, where, when, status: status as Talk['status'] };
+  });
+}
+
+export function checkLive(live: Live): Live {
+  const g = live.github;
+  if (!Number.isInteger(g.publicRepos) || g.publicRepos < 1 || g.publicRepos > 10_000) fail(`public repo count looks wrong: ${g.publicRepos}`);
+  if (g.createdDates.length === 0) fail('no repo creation dates came back');
+  if (g.createdDates.length > g.publicRepos) fail('more repo dates than public repos');
+  g.createdDates.forEach((d) => { if (!DAY.test(d)) fail(`bad repo date: ${d}`); notFuture(d, 'repo date'); });
+  g.portfolio.forEach((r) => { if (!r.name) fail('portfolio repo without a name'); checkRepoUrl(r.url); notFuture(r.updated, `repo ${r.name}`); });
+  live.medium.articles.forEach((a) => { if (!a.title) fail('article without a title'); checkMediumUrl(a.url); notFuture(a.date, `article ${a.title}`); });
+  checkTalks(live.talks);
+  notFuture(live.syncedAt, 'syncedAt');
+  return live;
+}
+
+// Tiny RSS reader for Medium's feed: only pulls title, link and date from each <item>.
+export function parseMediumRss(xml: string): Article[] {
+  const out: Article[] = [];
+  const unwrap = (s: string) => s.replace(/^<!\[CDATA\[/, '').replace(/\]\]>$/, '').trim();
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const item = m[1] ?? '';
+    const pick = (tag: string) => unwrap((item.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`)) ?? [])[1] ?? '');
+    const title = cleanText(pick('title'));
+    const url = pick('link').split('?')[0] ?? '';
+    const date = new Date(pick('pubDate')).toISOString();
+    if (title && url) out.push({ title, url, date });
+  }
+  return out.slice(0, 10);
+}

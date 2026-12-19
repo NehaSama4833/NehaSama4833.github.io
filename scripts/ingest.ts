@@ -1,0 +1,67 @@
+// Nightly ingest: GitHub + Medium + talks.json -> data contract -> src/data/live.json
+// Run: node scripts/ingest.ts            (real data, used by GitHub Actions)
+//      node scripts/ingest.ts --fixtures (sample data from tests/fixtures, for local testing)
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { GH_USER, MEDIUM_USER, cleanText, checkLive, checkTalks, parseMediumRss, ContractError } from './contract.ts';
+import type { Live, Repo } from './contract.ts';
+
+const FIXTURES = process.argv.includes('--fixtures');
+const OUT = new URL('../src/data/live.json', import.meta.url);
+
+async function get(url: string, kind: 'json' | 'text'): Promise<unknown> {
+  if (FIXTURES) {
+    const name = url.includes('/repos') ? 'repos.json' : url.includes('api.github.com') ? 'user.json' : 'medium.xml';
+    const body = await readFile(new URL(`../tests/fixtures/${name}`, import.meta.url), 'utf8');
+    return kind === 'json' ? JSON.parse(body) : body;
+  }
+  const headers: Record<string, string> = { 'User-Agent': 'pod-neha-ingest', Accept: kind === 'json' ? 'application/vnd.github+json' : 'application/rss+xml' };
+  if (url.startsWith('https://api.github.com') && process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+  return kind === 'json' ? res.json() : res.text();
+}
+
+type GhRepo = { name: string; description: string | null; language: string | null; html_url: string; pushed_at: string; created_at: string; topics?: string[]; fork: boolean; archived: boolean };
+
+async function main() {
+  // GitHub is a hard source: if it fails, the whole run fails.
+  const user = (await get(`https://api.github.com/users/${GH_USER}`, 'json')) as { public_repos: number };
+  const repos: GhRepo[] = [];
+  for (let page = 1; page <= 3; page++) {
+    const batch = (await get(`https://api.github.com/users/${GH_USER}/repos?type=owner&sort=created&per_page=100&page=${page}`, 'json')) as GhRepo[];
+    repos.push(...batch);
+    if (batch.length < 100 || FIXTURES) break;
+  }
+  const own = repos.filter((r) => !r.fork);
+  const portfolio: Repo[] = own
+    .filter((r) => !r.archived && (r.topics ?? []).includes('portfolio'))
+    .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))
+    .slice(0, 12)
+    .map((r) => ({ name: cleanText(r.name, 80), description: cleanText(r.description ?? ''), language: cleanText(r.language ?? '', 30), url: r.html_url, updated: r.pushed_at, topics: (r.topics ?? []).map((t) => cleanText(t, 40)).slice(0, 8) }));
+
+  // Medium is a soft source: if it fails, the site keeps working and just shows no articles.
+  let medium: Live['medium'] = { ok: false, articles: [] };
+  try {
+    medium = { ok: true, articles: parseMediumRss((await get(`https://medium.com/feed/@${MEDIUM_USER}`, 'text')) as string) };
+  } catch (e) {
+    console.warn(`medium: skipped (${(e as Error).message})`);
+  }
+
+  const talks = checkTalks(JSON.parse(await readFile(new URL('../content/talks.json', import.meta.url), 'utf8')));
+
+  const live = checkLive({
+    syncedAt: new Date().toISOString(),
+    github: { publicRepos: user.public_repos, createdDates: own.map((r) => r.created_at.slice(0, 10)), portfolio },
+    medium,
+    talks,
+  });
+
+  await mkdir(new URL('../src/data/', import.meta.url), { recursive: true });
+  await writeFile(OUT, JSON.stringify(live, null, 2) + '\n');
+  console.log(`ingest ok: ${live.github.publicRepos} public repos, ${portfolio.length} tagged portfolio, ${medium.articles.length} articles (medium ${medium.ok ? 'ok' : 'skipped'}), ${talks.length} talks`);
+}
+
+main().catch((e) => {
+  console.error(e instanceof ContractError ? `data contract failed: ${e.message}` : `ingest failed: ${(e as Error).message}`);
+  process.exit(1);
+});
