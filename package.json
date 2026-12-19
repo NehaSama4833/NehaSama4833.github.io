@@ -1,0 +1,30 @@
+{
+  "name": "pod-neha",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Neha Sharma's portfolio, built like an MLOps system.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/geist": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/kalam": "5.3.1",
+    "roughjs": "4.6.6",
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.160.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}
