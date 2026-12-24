@@ -9,6 +9,7 @@ I didn't want a site that only lists what I built. So this one is a project too:
 - **Home:** about 1,500 words that swarm into shapes. Move your cursor through them.
 - **The pod:** 8 containers (Projects, Socials, Research, Writing, Résumé, Contact, Community, Security). Each one opens as a pipeline stage.
 - **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click to let her roam again.
+- **Links:** every section, notebook and research brief has its own address, like [/#research](https://nehasama4833.github.io/#research) or [/#projects/plumbline](https://nehasama4833.github.io/#projects/plumbline). Back closes whatever is open.
 - **Notebooks:** one per project, with diagrams drawn using Rough.js. Every number in them comes from the project's own repo.
 - **Night mode:** the darkness spreads out from the moon button.
 
@@ -33,7 +34,7 @@ The site has no server. Instead, a pipeline in GitHub Actions (`.github/workflow
 So new repos, new posts and the repo count update by themselves. To show a new project on the Projects page, add the `portfolio` topic to its GitHub repo. To add a talk, add one entry to `content/talks.json`.
 
 ```bash
-npm test                 # data contract tests
+npm test                 # data contract, links and layout tests
 npm run ingest:fixtures  # run the pipeline on sample data, offline
 ```
 
@@ -50,4 +51,4 @@ The full threat model, including what's still open, is on the site's Security pa
 
 ## Where it's at
 
-Most of the site's behaviour still lives in `src/app.js`, moved over from the original single-file version. The pipeline and its tests are TypeScript already. Next up: splitting `app.js` into typed modules (swarm, pod, views, notebooks, Nyx) and testing those too. After that, Nyx gets her own brain: a tiny language model I'm training from scratch.
+Most of the site's behaviour still lives in `src/app.js`, moved over from the original single-file version. The pipeline and its tests are TypeScript already, and so are the first pieces taken out of it: links (`route.ts`), where Nyx stands (`nyx-spot.ts`) and the spacing of the project bubbles (`spread.ts`). Next up: splitting the rest of `app.js` into typed modules (swarm, pod, views, notebooks, Nyx) and testing those too. After that, Nyx gets her own brain: a tiny language model I'm training from scratch.
