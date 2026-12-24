@@ -3,7 +3,12 @@
 html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;background:#f4efff}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--poppy);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+/* these draw themselves in, so without motion they need their finished look; the drifting jokes would pile up at the left edge */
+#graph svg path,#loss path{stroke-dashoffset:0!important}#loss g{opacity:1!important}.br i{width:var(--w)!important}
+#memes,.vfx span{display:none}
+}
 
 #bg{position:fixed;inset:0;z-index:0;background:
 radial-gradient(45vmax 45vmax at 20% 15%,#cdb9ff 0,transparent 70%),
@@ -43,11 +48,16 @@ header p b{color:var(--ink);font-weight:500}
 .ctr .dot{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
 .ctr .nm{font-weight:500}
 .ctr .nm small{display:block;font:400 11px "JetBrains Mono",monospace;color:var(--dim)}
+.nojs{margin:4px 8px 8px;font-size:15px}.nojs a{color:inherit}
 .ctr .tag{font:400 11px "JetBrains Mono",monospace;color:var(--dim)}
 @media (min-width:821px) and (max-height:900px){.ctr{min-height:48px;padding:8px 14px;margin-top:6px}#pod{margin-top:2vh}}
 #pod .foot{margin:12px 4px 0;font:400 11px "JetBrains Mono",monospace;color:var(--dim)}
 
-#nyx{position:fixed;left:0;top:0;width:200px;height:250px;z-index:6;cursor:grab;will-change:transform;touch-action:none}
+#nyx{position:fixed;left:0;top:0;width:200px;height:250px;z-index:6;cursor:grab;will-change:transform;pointer-events:none}
+@media (max-height:780px){#nyx{width:160px;height:200px}}
+#nyx canvas{display:block;width:100%;height:100%}
+#nyxhit{position:absolute;inset:2% 24% 5%;padding:0;border:0;border-radius:48px;background:none;cursor:inherit;pointer-events:auto;touch-action:none}
+.no-nyx #nyx,.no-nyx #say,.no-nyx #park{display:none}
 #nyx.grab{cursor:grabbing}
 #say{position:fixed;left:0;top:0;z-index:7;max-width:230px;padding:10px 14px;border-radius:16px 16px 4px 16px;background:var(--ink);color:#fff;font-size:14px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}
 #say.on{opacity:1;transform:none}
@@ -55,10 +65,10 @@ header p b{color:var(--ink);font-weight:500}
 main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 #pod{padding:10px}#pod .top,#pod .foot{display:none}
 #ctrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ctr{margin:0;grid-template-columns:auto minmax(0,1fr);padding:8px 10px;min-height:44px}.ctr .tag,.ctr .nm small{display:none}.ctr:hover,.ctr.on{transform:none}
-#nyx{width:140px;height:175px}
+.ctr{margin:0;grid-template-columns:auto minmax(0,1fr);gap:clamp(5px,1.8vw,8px);padding:8px clamp(7px,2.4vw,10px);min-height:44px;font-size:clamp(11px,3.5vw,16px)}.ctr .dot{width:clamp(7px,2.4vw,12px);height:clamp(7px,2.4vw,12px);box-shadow:none}.ctr .tag,.ctr .nm small{display:none}.ctr:hover,.ctr.on{transform:none}
 #cap{display:none}
 }
+@media (max-width:820px),(max-height:560px){#nyx{width:140px;height:175px}}
 
 #ctl{position:fixed;right:clamp(10px,1.6vw,20px);bottom:clamp(10px,1.6vw,18px);z-index:9;display:flex;gap:8px}
 #ctl button{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(21,23,58,.15);background:rgba(255,255,255,.72);backdrop-filter:blur(12px);color:var(--ink);cursor:pointer;font:500 12px "JetBrains Mono",monospace}
@@ -110,7 +120,7 @@ html.dark .nd.hub{color:#15173a}
 html.dark .src em,html.dark [style*="#4d5a12"]{color:#cfdc80!important}
 html.dark .ctr[data-id="contact"]{--c:#efeaff!important}
 html.dark .stp{box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
-.rbp{padding-bottom:84px!important}
+.rbp{padding-bottom:84px!important}@media (max-width:820px){.rbp{padding-bottom:124px!important}}
 html.dark #graph svg path,html.dark .wire{stroke:rgba(239,234,255,.34)}
 html.dark .vfx span{color:rgba(239,234,255,.2)}
 html.dark .vfx .big{color:rgba(239,234,255,.05)}
@@ -152,7 +162,7 @@ a.btn,button.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padd
 a.btn.ghost,button.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(21,23,58,.2)}
 .card{background:rgba(255,255,255,.78);border:1px solid rgba(21,23,58,.1);border-radius:16px}
 .sample{font-size:12px;color:var(--dim);margin-top:10px}
-@media (max-width:820px){.vbody{overflow:auto}}
+@media (max-width:820px){.vbody{overflow:auto;padding-bottom:124px}}
 
 #graph{position:absolute;inset:0}
 #graph svg{position:absolute;inset:0;width:100%;height:100%}
@@ -167,6 +177,16 @@ a.btn.ghost,button.btn.ghost{background:transparent;color:var(--ink);border:1px 
 @keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
 @keyframes bob{50%{margin-top:-6px}}
 .ghint{position:absolute;left:clamp(16px,3vw,36px);bottom:12px;font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
+.ghint{pointer-events:none}
+#graph.list{position:static;display:grid;gap:18px;justify-items:start;padding-top:4px}
+#graph.list svg{display:none}
+#graph.list .nd{position:static;transform:none;animation:none}
+#graph.list .hub{padding:8px 22px}
+.branch{position:relative;display:flex;flex-wrap:wrap;gap:8px;padding-left:26px}
+.branch::before{content:"";position:absolute;left:10px;top:-20px;bottom:0;border-left:2px solid var(--poppy);opacity:.5}
+.branch:last-child::before{bottom:50%;border-left-style:dashed}
+.branch .cl{flex:none;margin-right:100%;display:flex;align-items:center;min-height:36px;padding-block:6px}
+#vbody:has(#graph.list){display:flex;flex-direction:column}#graph.list~.ghint{order:-1;position:static;margin:0 0 14px}
 #pv{position:absolute;inset:0;z-index:4;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:4px clamp(16px,3vw,36px) clamp(16px,2.4vw,28px);background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 55%,#fff) 0%,#fbf9ff 45%,color-mix(in srgb,var(--pc) 35%,#fff) 100%);opacity:0;transform:translateY(40px);pointer-events:none;transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1);overflow:auto}
 #pv.on{opacity:1;transform:none;pointer-events:auto}
 .pvh{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:end}
@@ -326,7 +346,7 @@ html.dark .spec .tags span{background:rgba(255,255,255,.05);border-color:rgba(25
 .say{display:flex;gap:8px;padding:10px 14px 6px}
 .say input{flex:1;min-height:46px;padding:0 14px;border-radius:999px;border:1px solid rgba(21,23,58,.18);font:400 16px Geist,sans-serif;background:#fff;color:var(--ink)}
 .chat .err{padding:0 18px 10px;color:#c2361d;font-size:13px;min-height:22px}
-@media (max-width:820px){.cx{grid-template-columns:minmax(0,1fr);align-items:start}.chat{height:480px}}
+@media (max-width:820px){.cx{grid-template-columns:minmax(0,1fr);align-items:start;height:auto}.chat{height:480px}}
 .ep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;height:100%;min-height:0;align-content:start}
 .ep .card{padding:18px 20px}
 .ep .meth{display:flex;gap:8px;align-items:center;font:500 14px "JetBrains Mono",monospace;margin-bottom:14px;flex-wrap:wrap}
@@ -372,12 +392,12 @@ html.dark .spec .tags span{background:rgba(255,255,255,.05);border-color:rgba(25
 .stamp{position:absolute;right:28px;top:20px;display:inline-flex;align-items:center;gap:8px;margin-top:6px;height:48px;padding:0 20px;border:2.5px solid #d33a2c;border-radius:10px;color:#d33a2c;font:700 24px Caveat;text-decoration:none;transform:rotate(-3deg);background:rgba(255,255,255,.4)}
 .stamp:hover{background:#d33a2c;color:#fff}
 .side{font:400 18px/26px Kalam,cursive;color:#5b5a7a}
-@media (max-width:860px){.stamp{position:static;margin-top:10px}.book{grid-template-columns:minmax(0,1fr);height:88vh;overflow:auto;transform:none}.rings{display:none}.pg{overflow:visible}.pg:first-child,.pg:last-child{border-radius:14px}.sticky{position:relative;right:auto;bottom:auto;width:auto;margin-top:16px}}
+@media (max-width:860px){.stamp{position:static;margin-top:10px}.book{grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;height:calc(100dvh - 76px);margin-top:66px;overflow:auto;transform:none;filter:none;border-radius:14px 14px 0 0}.rings,.pg::after{display:none}.pg{overflow:visible!important;padding:26px 20px 26px 52px}.pg:first-child::before{left:36px}.pg:last-child{padding:26px 18px 130px 22px}.pg h1 small{display:block;margin:4px 0 0;white-space:normal}.pg:first-child,.pg:last-child{border-radius:14px}.sticky{position:relative;right:auto;bottom:auto;width:auto;margin-top:16px}}
 
 .full{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;height:100%;min-height:0}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .kpis .card{padding:12px 16px;display:flex;align-items:baseline;gap:10px}
-.kpis b{font:400 34px/1 "Instrument Serif",serif}
+.kpis b{flex:none;font:400 34px/1 "Instrument Serif",serif}
 .kpis span{font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
 .full .ing{height:auto;min-height:0;align-items:stretch}
 .full .srcs{grid-template-rows:repeat(6,minmax(0,1fr));gap:8px}
@@ -453,6 +473,8 @@ a.run:hover{transform:translateY(-3px);border-color:var(--ink)}
 .ser{display:grid;grid-template-columns:minmax(0,1fr) 34% 20px;gap:8px;align-items:center;font-size:14px;margin:0 0 12px}
 .ser i{display:block;height:10px;border-radius:9px}
 .ser b{font:500 13px "JetBrains Mono",monospace}
+.latest{position:absolute;left:clamp(16px,3vw,36px);bottom:6px}
+@media (max-width:820px){.latest{position:static;margin:14px 0 0;font-size:14px}}
 .cloud{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-family:"Instrument Serif",serif;color:var(--ink)}
 .cgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;min-height:0}
 .nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
@@ -485,4 +507,19 @@ a.run:hover{transform:translateY(-3px);border-color:var(--ink)}
 .fresh a b{font-weight:500;font-size:14px}.fresh a span{font-size:12.5px;color:var(--dim);line-height:1.35}.fresh a small{font-size:10.5px;color:var(--dim)}
 .fresh .note{margin:0;font-size:10.5px;color:var(--dim)}
 html.dark .fresh a{background:rgba(255,255,255,.05)}
-@media (max-width:820px){.fresh{position:static;width:auto;margin:8px 0}}
+#graph.list~.fresh{position:static;width:auto;margin:8px 0}
+
+/* short windows: a 1366x768 laptop leaves about 640px once the browser's own bars are there.
+   The pod packs tighter, and a section that doesn't fit scrolls instead of squashing its cards. */
+@media (min-width:821px) and (max-height:780px){
+#pod{margin-top:12px;padding-block:12px}
+.ctr{min-height:clamp(36px,calc(12.5vh - 40px),56px);margin-top:5px;padding-block:0}.ctr .nm{line-height:1.2}
+.vbody{overflow:auto}
+.full,.cx,.mc{height:auto;min-height:100%}
+.full .ds{contain:size}
+}
+/* a phone held sideways */
+@media (min-width:821px) and (max-height:560px){
+#ctrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ctr{margin:0;grid-template-columns:auto minmax(0,1fr)}.ctr .tag,.ctr .nm small,#pod .top,#pod .foot,#cap{display:none}
+}

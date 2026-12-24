@@ -1,0 +1,17 @@
+@import '@fontsource/instrument-serif/latin-400.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
+@import '@fontsource/geist/latin-400.css';
+@import '@fontsource/geist/latin-500.css';
+
+:root{color-scheme:light;--ink:#15173a;--dim:#5b5a7a;--poppy:#ff5a3c;--page:#f4efff;--chip:rgba(255,255,255,.75);--line:rgba(21,23,58,.16);--a:#cdb9ff;--b:#ffc9b8;--c:#dfe89b}
+html.dark{color-scheme:dark;--ink:#efeaff;--dim:#a9a6cc;--page:#06071a;--chip:rgba(255,255,255,.06);--line:rgba(255,255,255,.18);--a:#33206f;--b:#55190f;--c:#1f2a0c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;color:var(--ink);font:17px/1.55 Geist,system-ui,sans-serif;background:radial-gradient(45vmax 45vmax at 15% 10%,var(--a),transparent 70%),radial-gradient(40vmax 40vmax at 90% 20%,var(--b),transparent 70%),radial-gradient(45vmax 45vmax at 55% 100%,var(--c),transparent 70%),var(--page) fixed}
+main{max-width:620px}
+h1{margin:18px 0 12px;font:400 clamp(44px,11vw,84px)/1 "Instrument Serif",serif;letter-spacing:-.01em}
+h1 em{color:var(--poppy)}
+p{margin:0 0 22px;color:var(--dim);max-width:48ch}
+nav{display:flex;flex-wrap:wrap;gap:10px}
+a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:var(--ink);font-weight:500;font-size:15px;text-decoration:none}
+a:hover,.home{background:var(--ink);color:var(--page);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--poppy);outline-offset:3px}

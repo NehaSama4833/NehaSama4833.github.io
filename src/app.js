@@ -4,6 +4,9 @@ import rough from 'roughjs';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import TALKS_SRC from '../content/talks.json';
+import { parseRoute, routeHash } from './route.ts';
+import { pickSpot } from './nyx-spot.ts';
+import { spread } from './spread.ts';
 
 // Filled in every night by scripts/ingest.ts (GitHub + Medium), after the data contract passes.
 // Missing locally if you haven't run `npm run ingest`; the site then falls back to built-in data.
@@ -12,6 +15,8 @@ const REPO_N=LIVE?String(LIVE.github.publicRepos):'50+';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtWhen=w=>!w?'':w.length===7?`${MON[+w.slice(5)-1]} ${w.slice(0,4)}`:w;
 const fmtDay=iso=>{const d=new Date(iso);return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`};
+// Phones, upright or sideways: Nyx stays small and docked, and Projects is a list instead of a graph.
+const SMALL=matchMedia('(max-width:820px),(max-height:560px)');
 const TALK_GIVEN=TALKS_SRC.filter(t=>t.status==='given').length,TALK_UP=TALKS_SRC.length-TALK_GIVEN;
 
 {
@@ -105,13 +110,40 @@ function draw(t){
 morph('NEHA');requestAnimationFrame(draw);
 document.fonts?.ready.then(()=>{if(!locked)morph(shape)});
 
-$('ctrs').addEventListener('click',e=>{const b=e.target.closest('.ctr');if(!b)return;window.openView(b.dataset.id,b);NP.hold=0;goTo(['projects','resume'].includes(b.dataset.id)?110:b.dataset.id==='contact'?innerWidth*.47:innerWidth-110,innerHeight-140,1);nyxSay({projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'}[b.dataset.id])});
+$('ctrs').addEventListener('click',e=>{const b=e.target.closest('.ctr');if(b)window.go(b.dataset.id)});
+const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'};
+window.nyxGreet=id=>nyxSay(GREET[id]);
 
 const nyxEl=$('nyx');
 if(LIVE){const f=document.querySelector('#pod .foot');if(f)f.textContent=`8/8 containers ready · synced ${fmtDay(LIVE.syncedAt)}`}
 const NP={sc:1,x:innerWidth+160,y:innerHeight*.35,vx:0,vy:0,tx:innerWidth*.55,ty:innerHeight*.3,last:0,hold:0};window.NP=NP;
 function goTo(x,y,hold=0,force){if(NP.pin&&!force)return;NP.tx=Math.max(70,Math.min(innerWidth-70,x));NP.ty=Math.max(110,Math.min(innerHeight-110,y));NP.last=performance.now();NP.hold=hold}
-window.nyxGo=(x,y,h)=>goTo(x,y,h);
+// The corner she parks in: beside the round buttons, or just above the pod on a phone's home page.
+function corner(){
+ if(innerWidth<=820&&!window.viewOpen)return [innerWidth-46,$('pod').getBoundingClientRect().top-54];
+ return [innerWidth-116-nyxEl.offsetWidth*.26,innerHeight-10-nyxEl.offsetHeight*.3];
+}
+// While something is open she stands off the buttons and over as little text as possible.
+const visible=r=>r.width>0&&r.bottom>0&&r.top<innerHeight;
+function textBoxes(el){
+ const out=[],range=document.createRange(),walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ while(walk.nextNode())if(walk.currentNode.data.trim()){range.selectNodeContents(walk.currentNode);out.push(...range.getClientRects())}
+ return out.filter(visible);
+}
+function settle(){
+ NP.tuck=!!window.viewOpen&&SMALL.matches;
+ if(NP.pin===2||(NP.tuck&&!NP.pin))[NP.tx,NP.ty]=corner();
+ if(!window.viewOpen||NP.tuck||NP.pin)return;
+ const layer=$('nb').classList.contains('on')?$('nb'):$('rb')&&!$('rb').hidden?$('rbp'):$('view'),hit=$('nyxhit');
+ const buttons=[...layer.querySelectorAll('button,a,input'),...document.querySelectorAll('#ctl button')].map(b=>b.getBoundingClientRect()).filter(visible);
+ const text=[...layer.children].filter(c=>c.id!=='vfx').flatMap(textBoxes);
+ const xs=[80,innerWidth-80,innerWidth*.47,...Array.from({length:9},(_,i)=>80+i*(innerWidth-160)/8)],ys=[innerHeight-140,innerHeight*.62,innerHeight*.45,innerHeight*.3];
+ const spot=pickSpot(ys.flatMap(y=>xs.map(x=>({x,y}))),hit.offsetWidth,hit.offsetHeight,buttons,text);
+ goTo(spot.x,spot.y,1);
+}
+window.nyxSettle=settle;
+let settleT;const resettle=()=>{clearTimeout(settleT);settleT=setTimeout(settle,200)};
+addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
 function moveNyx(t){
  if(window.viewOpen&&!NP.hold){NP.hold=1}
  if(!window.viewOpen&&NP.hold===1&&!document.querySelector('.ctr:hover'))NP.hold=0;
@@ -120,7 +152,7 @@ function moveNyx(t){
  const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
  NP.x+=NP.vx;NP.y+=NP.vy+Math.sin(t/500)*.15;
  const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight;
- NP.sc+=((NP.pin===2?.6:1)-NP.sc)*.12;nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
+ NP.sc+=((NP.pin===2||NP.tuck?.6:1)-NP.sc)*.12;nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
  const left=NP.x>innerWidth*.6,hs=NP.sc;
  say.style.left=Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-w*.35-240:NP.x+w*.3))+'px';say.style.top=(NP.y-h*.55)+'px';
  say.style.borderRadius=left?'16px 16px 4px 16px':'16px 16px 16px 4px';
@@ -140,7 +172,7 @@ nyxEl.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag
 const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;nyxEl.classList.remove('grab');if(m){eatClick=true;setTimeout(()=>eatClick=false,50);nyxSay('Okay, I\'ll stay here. Double-click me when you want me to wander again.')}};
 nyxEl.addEventListener('pointerup',endDrag);nyxEl.addEventListener('pointercancel',endDrag);
 nyxEl.addEventListener('click',e=>{if(eatClick){e.stopImmediatePropagation();eatClick=false}},true);
-nyxEl.addEventListener('dblclick',()=>{if(!NP.pin)return;NP.pin=0;window.nyxPinned?.(false);NP.last=0;nyxSay('Yay, free again!')});
+nyxEl.addEventListener('dblclick',()=>{if(!NP.pin)return;NP.pin=0;window.nyxPinned?.(false);NP.last=0;settle();nyxSay('Yay, free again!')});
 let DK=document.documentElement.classList.contains('dark');
 const thBtn=$('theme'),pkBtn=$('park');
 const setTheme=d=>{DK=d;document.documentElement.classList.toggle('dark',d);thBtn.setAttribute('aria-pressed',d);thBtn.setAttribute('aria-label',d?'Turn night off':'Turn night on');thBtn.title=d?'Day':'Night';try{localStorage.setItem('theme',d?'dark':'light')}catch{};window.onTheme?.(d)};
@@ -164,9 +196,9 @@ thBtn.onclick=()=>{
 };
 window.nyxPinned=on=>pkBtn.setAttribute('aria-pressed',on);
 pkBtn.onclick=()=>window.nyxPark(!NP.pin);
-window.nyxPark=on=>{if(on){NP.pin=2;NP.tx=innerWidth-(innerWidth<600?46:70);NP.ty=innerHeight-(innerWidth<600?130:150);nyxSay('I\'ll sit in the corner. Drag me back whenever you want.')}else{NP.pin=0;NP.hold=0;NP.last=0;nyxSay('Yay, free again!')}window.nyxPinned?.(!!on)};
-setTimeout(()=>nyxSay("Hi, I'm Nyx! Pick anything from the pod on the right and I'll show you around."),1800);
-setTimeout(()=>{if(!NP.pin)nyxSay('Psst, if I\'m ever in your way, just drag me somewhere else.')},9000);
+window.nyxPark=on=>{if(on){NP.pin=2;settle();nyxSay('I\'ll sit in the corner. Drag me back whenever you want.')}else{NP.pin=0;NP.hold=0;NP.last=0;settle();nyxSay('Yay, free again!')}window.nyxPinned?.(!!on)};
+setTimeout(()=>{if(!window.viewOpen)nyxSay(`Hi, I'm Nyx! Pick anything from the pod ${innerWidth<=820?'below':'on the right'} and I'll show you around.`)},1800);
+setTimeout(()=>{if(!NP.pin&&!NP.tuck)nyxSay('Psst, if I\'m ever in your way, just drag me somewhere else.')},9000);
 }
 // ---- section ----
 {
@@ -196,7 +228,7 @@ const STAGES={
  socials:{t:'Socials',e:'data ingestion',st:'stage 01 · ingest',bg:'radial-gradient(45vmax 45vmax at 90% 85%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffe78a,transparent 70%),radial-gradient(35vmax 35vmax at 55% 40%,#ffc9e4,transparent 70%),#f5f9ff',fx:['{"source":"github","ok":true}','INSERT INTO neha_public','schema: v1 ✓','rows/s: 0.7','{"type":"post","tag":"mlops"}','dedupe: 0 collisions','watermark: now()','null_rate: 0.00'],big:'INGEST'},
  research:{t:'Research',e:'experiment tracking',st:'stage 02 · experiment',bg:'radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 0%,#d8e78a,transparent 70%),radial-gradient(30vmax 30vmax at 70% 75%,#ffc0a8,transparent 70%),#f8f6ff',fx:['run_id=7f2c status=FINISHED','p = 0.031','n_seeds = 200','loss 0.412 → 0.408','hypothesis: rejected','ci95 [0.02, 0.07]','mlflow.log_metric("p99")','param batch_size=8'],big:'H₀'},
  writing:{t:'Writing',e:'observability',st:'stage 06 · monitor',bg:'radial-gradient(45vmax 45vmax at 100% 100%,#d8e78a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 50% 50%,#bfe4ff,transparent 70%),#fbfaf2',fx:['level=info msg="draft saved"','alert: writer_block firing','trace_id=9d1e span=intro','scrape_interval: 15s','up{job="blog"} 1','latency_ms=420','level=warn msg="too many em dashes"','rate(words[5m])'],big:'LOGS'},
- resume:{t:'Résumé',e:'model card',st:'stage 04 · register',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#ffe27a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 45% 55%,#ffc0a8,transparent 70%),#fdfaf2',fx:['model_type: human','license: open to internships','weights: 0.73 -0.12 0.98','epochs: 2025 → 2026','optimizer: curiosity','lr: warmup → steady','eval: 12 studies','dtype: bf16 (brain float)'],big:'v2026'},
+ resume:{t:'Résumé',e:'model card',st:'stage 04 · register',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#ffe27a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 45% 55%,#ffc0a8,transparent 70%),#fdfaf2',fx:['model_type: human','license: open to internships','weights: 0.73 -0.12 0.98','epochs: 2025 → 2026','optimizer: curiosity','lr: warmup → steady','eval: 7 studies','dtype: bf16 (brain float)'],big:'v2026'},
  community:{t:'Community',e:'cluster',st:'stage 07 · scale out',bg:'radial-gradient(45vmax 45vmax at 10% 10%,#ffb8a3,transparent 70%),radial-gradient(45vmax 45vmax at 95% 90%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 60% 40%,#dfe89b,transparent 70%),#fbf7ff',fx:['kubectl get nodes','node/sbg-nmiet Ready','members: 1600+','talks: 3','role=leader','replicas: growing','taint: none','join token: say hi'],big:'NODES'},
  security:{t:'Security',e:'threat model',st:'stage 08 · harden',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#c9b8ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#9fd6ff,transparent 70%),radial-gradient(30vmax 30vmax at 55% 50%,#ffc0a8,transparent 70%),#f6f4ff',fx:['Content-Security-Policy ✓','script-src self ✓','rel="noopener" ✓','escape(input) ✓','cookies: 0','servers: 0','threat: prompt injection','report: mailto','<img onerror> → blocked','base-uri none'],big:'CSP'},
  contact:{t:'Contact',e:'inference endpoint',st:'stage 05 · serve',bg:'radial-gradient(45vmax 45vmax at 0% 0%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 100%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 60% 30%,#d9ccff,transparent 70%),#f6f7ff',fx:['HTTP/1.1 200 OK','content-type: text/human','x-reply-p99: 24h','retry-after: never','POST /v1/neha','x-powered-by: curiosity','connection: keep-alive','x-nyx: online'],big:'PING'}
@@ -207,28 +239,34 @@ const clear=()=>{timers.forEach(clearInterval);timers=[]};
 const EXTRA={'plumbline':['How wrong are client-side LLM latency benchmarks?','Mock server and a synthetic Poisson workload. Audits GuideLLM only, not vllm bench, AIPerf, k6 or Locust yet.'],'Routewise':['When does sending a request to the backend that already cached its prefix actually help?','Simulation with a simple timing model. No real model, network or continuous batching.'],'batchsim':['How much does the batching scheduler matter at the same offered load?','Simulation of one replica. No GPU and no KV-cache memory model.'],'faultline':['What do faults and retry policies really do to an LLM client?','Mock server on one 2-vCPU machine. Nothing was run against a real LLM API.'],'scalesim':['How do HPA signals, scale-down windows and model start-up time interact?','Simulation only. A real kind/k3s cluster was planned but blocked in the sandbox.'],'behavioral-autoscaler':['Can player behaviour predict server load before the CPU spikes?','Trained on simulated game traffic. Dry-run mode is on by default.'],'flowguard':['Can a guard that sits outside the model stop prompt injection in tool-using agents?','No language model involved: a scripted worst-case agent. IFC breaks tasks whose arguments come from outside data (0/5).'],'promptsentinel':['Can a proxy catch injection and data exfiltration before the LLM ever sees it?','Classifier benchmarked on 116 examples from deepset/prompt-injections.'],'fuuin':['Can you catch malicious model files without ever loading them?','Small hand-made corpus, and the scanner was fixed against its own misses.'],'regress':['Is a retrained model\'s score drop a real regression or just seed noise?','One dataset (digits), one model family (MLP), one fixed split.'],'tsunagi':['Can a data contract learned from training data catch training–serving bugs?','One small dataset, and the bugs were written by the same author as the checks.'],'driftbench':['Do default drift-detection rules raise false alarms on clean data?','Synthetic 1-D Gaussian streams with abrupt shifts only.'],'mihari':['Does checking a canary dashboard every hour cause false rollbacks?','Simulated i.i.d. traffic; real traffic is bursty and correlated.']};
 function projects(){
  const fresh=(LIVE?.github.portfolio||[]).filter(r=>!window.hasNote?.(r.name)&&r.name.toLowerCase()!=='nehasama4833.github.io'&&r.url.startsWith('https://github.com/NehaSama4833/')).slice(0,4);
- vb.innerHTML='<div id="graph"><svg aria-hidden="true"></svg></div><p class="ghint">Click any bubble to open my notes on it.</p>'+(fresh.length?`<aside class="fresh card" aria-label="New projects from GitHub"><p class="lbl">fresh from GitHub · added automatically</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?`<span>${escHTML(r.description)}</span>`:''}<small class="mono">${escHTML([r.language,'updated '+fmtDay(r.updated)].filter(Boolean).join(' · '))}</small></a>`).join('')}<p class="mono note">notebook coming when it's ready</p></aside>`:'');
+ vb.innerHTML='<div id="graph"><svg aria-hidden="true"></svg></div><p class="ghint">Pick any bubble to open my notes on it.</p>'+(fresh.length?`<aside class="fresh card" aria-label="New projects from GitHub"><p class="lbl">fresh from GitHub · added automatically</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?`<span>${escHTML(r.description)}</span>`:''}<small class="mono">${escHTML([r.language,'updated '+fmtDay(r.updated)].filter(Boolean).join(' · '))}</small></a>`).join('')}<p class="mono note">notebook coming when it's ready</p></aside>`:'');
  const g=$('graph'),svg=g.querySelector('svg');
- const nodes=[];let html='<button class="nd hub" tabindex="-1" style="left:50%;top:50%">neha</button>';
- g.insertAdjacentHTML('beforeend',html);
+ g.insertAdjacentHTML('beforeend','<button class="nd hub" tabindex="-1" style="left:50%;top:50%">neha</button>');
  function layout(){
-  g.querySelectorAll('.nd:not(.hub)').forEach(n=>n.remove());
+  g.querySelectorAll('.nd:not(.hub),.branch').forEach(n=>n.remove());
+  const list=SMALL.matches;g.classList.toggle('list',list);
+  if(list){ // no room to scatter 13 bubbles on a phone, so each group becomes a branch you can scroll
+   svg.innerHTML='';
+   g.insertAdjacentHTML('beforeend',PROJ.map(cl=>`<div class="branch" style="--cc:${cl.cc}"><span class="nd cl">${cl.c}</span>${cl.items.map(it=>`<button class="nd" data-r="${it[0]}">${it[0]}</button>`).join('')}</div>`).join('')+'<div class="branch"><button class="nd self" data-r="pod-neha">pod/neha<small>this website · you are here</small></button></div>');
+   return;
+  }
   const W=g.clientWidth,H=g.clientHeight,cx=W*.47,cy=H*.5,R=Math.min(W*.27,H*.3),r=Math.min(W*.17,H*.27);
-  const ang=[Math.PI*1.03,-Math.PI*.3,Math.PI*.32];let paths='';
+  const ang=[Math.PI*1.03,-Math.PI*.3,Math.PI*.32],nodes=[];
+  const add=(x,y,html,line)=>{g.insertAdjacentHTML('beforeend',html);const n={x,y,line,el:g.lastElementChild};nodes.push(n);return n};
   PROJ.forEach((cl,ci)=>{
    const a=ang[ci],x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
-   paths+=`<path class="c" d="M${cx},${cy} Q${(cx+x)/2},${(cy+y)/2-30} ${x},${y}"/>`;
-   g.insertAdjacentHTML('beforeend',`<span class="nd cl" style="left:${x}px;top:${y}px;--cc:${cl.cc};animation-delay:${.15+ci*.1}s,${ci}s">${cl.c}</span>`);
+   const group=add(x,y,`<span class="nd cl" style="--cc:${cl.cc};animation-delay:${.15+ci*.1}s,${ci}s">${cl.c}</span>`,n=>`<path class="c" d="M${cx},${cy} Q${(cx+n.x)/2},${(cy+n.y)/2-30} ${n.x},${n.y}"/>`);
    const n=cl.items.length,spread=Math.PI*(n>4?1.25:.95);
    cl.items.forEach((it,i)=>{
     const b=a-spread/2+spread*(n===1?.5:i/(n-1)),px=Math.max(70,Math.min(W-70,x+Math.cos(b)*r)),py=Math.max(30,Math.min(H-30,y+Math.sin(b)*r*.9));
-    paths+=`<path d="M${x},${y} L${px},${py}" style="animation-delay:${.4+i*.08}s"/>`;
-    g.insertAdjacentHTML('beforeend',`<button class="nd" data-c="${ci}" data-i="${i}" style="left:${px}px;top:${py}px;animation-delay:${.5+ci*.15+i*.06}s,${(i+ci)*.7}s">${it[0]}<small>${cl.c.toLowerCase()}</small></button>`);
+    add(px,py,`<button class="nd" data-r="${it[0]}" style="animation-delay:${.5+ci*.15+i*.06}s,${(i+ci)*.7}s">${it[0]}<small>${cl.c.toLowerCase()}</small></button>`,n=>`<path d="M${group.x},${group.y} L${n.x},${n.y}" style="animation-delay:${.4+i*.08}s"/>`);
    });
   });
-  {const sx=Math.min(W-100,W*.88),sy=H*.5;paths+=`<path class="self" d="M${cx},${cy} Q${(cx+sx)/2},${cy+40} ${sx},${sy}"/>`;
-   g.insertAdjacentHTML('beforeend',`<button class="nd self" data-self="1" style="left:${sx}px;top:${sy}px;animation-delay:.9s,1.4s">pod/neha<small>this website · you are here</small></button>`)}
-  svg.innerHTML=paths;
+  add(Math.min(W-100,W*.88),H*.5,'<button class="nd self" data-r="pod-neha" style="animation-delay:.9s,1.4s">pod/neha<small>this website · you are here</small></button>',n=>`<path class="self" d="M${cx},${cy} Q${(cx+n.x)/2},${cy+40} ${n.x},${n.y}"/>`);
+  // on smaller windows some would overlap: nudge those apart, around the hub and the GitHub card
+  const o=g.getBoundingClientRect(),still=[g.querySelector('.hub'),vb.querySelector('.fresh')].filter(Boolean).map(el=>{const q=el.getBoundingClientRect();return {x:(q.left+q.right)/2-o.left,y:(q.top+q.bottom)/2-o.top,w:el.offsetWidth,h:el.offsetHeight,fixed:true}});
+  spread([...nodes.map(n=>({x:n.x,y:n.y,w:n.el.offsetWidth,h:n.el.offsetHeight})),...still],W,H).slice(0,nodes.length).forEach(({x,y},i)=>{const n=nodes[i];n.x=x;n.y=y;n.el.style.left=x+'px';n.el.style.top=y+'px'});
+  svg.innerHTML=nodes.map(n=>n.line(n)).join('');
  }
  layout();const ro=new ResizeObserver(layout);ro.observe(g);timers.push({ro});
  const FLAT=PROJ.flatMap((cl,ci)=>cl.items.map((it,i)=>({ci,i,cl,it})));
@@ -255,8 +293,8 @@ function projects(){
   $('pvn').onclick=()=>{ro.disconnect();openProj((k+1)%FLAT.length)};
   window.nyxSay?.({plumbline:'The flagship. Benchmarks lie; this proves it.',flowguard:'My bodyguard, basically.',fuuin:'Never unpickle strangers.',regress:'Seed noise is not a regression.'}[name]||name+'. One of my favourites.');
  }
- g.addEventListener('click',e=>{if(e.target.closest('.nd.self')){window.openNote?.('pod-neha');return}const n=e.target.closest('.nd[data-c]');if(!n)return;
-  {const nm=PROJ[n.dataset.c].items[n.dataset.i][0];if(window.hasNote?.(nm)){window.openNote(nm);return}}openProj(FLAT.findIndex(f=>f.ci==n.dataset.c&&f.i==n.dataset.i))});
+ g.addEventListener('click',e=>{const n=e.target.closest('.nd[data-r]');if(!n)return;
+  window.hasNote(n.dataset.r)?window.go('projects',n.dataset.r):openProj(FLAT.findIndex(f=>f.it[0]===n.dataset.r))});
 }
 
 const DATES=['2025-11-01','2026-01-12','2026-01-12','2026-02-01','2026-02-08','2026-02-09','2026-02-19','2026-03-07','2026-03-17','2026-03-27','2026-03-27','2026-03-27','2026-04-20','2026-04-29','2026-05-15','2026-06-03','2026-07-23','2026-07-30','2026-08-01','2026-08-10','2026-08-13','2026-09-06','2026-10-14',...Array(11).fill('2026-10-31'),...Array(10).fill('2026-11-06'),'2026-11-13','2026-11-14','2026-12-18'];
@@ -281,8 +319,8 @@ function socials(){
  for(let i=0;i<7;i++)add();later(add,1400);
 }
 
+const RUNS=[['deadheat','run','Does request hedging bias which answers win in LLM serving?','in progress',null],['batch-leak','run','Can batch nondeterminism leak other users\' traffic?','in progress',null],['yuragi-','ok','Does batch size, threads or dtype change predictions?','bf16 flipped 1–2 / 1,797','yuragi-'],['kakunin-','ok','Does a transformer memory calculator match real RSS?','RSS 1.04–2.12× predicted','kakunin-'],['saigen','ok','"I set the seed": is training really reproducible?','unseeded: 6 runs, 6 results','saigen'],['osen','ok','Can detectors catch altered benchmark leaks?','13-gram misses 91%','osen'],['mekiki','ok','Can you estimate accuracy without labels after shift?','fails on blur + rotation','mekiki'],['kioku','ok','Can you cache predictions on approximate inputs?','LSH changes 34–47% of answers','kioku'],['sukima','ok','Workers × threads on a 2-core model server','oversubscribed: 10–50× slower','sukima']];
 function research(){
- const RUNS=[['deadheat','run','Does request hedging bias which answers win in LLM serving?','in progress',null],['batch-leak','run','Can batch nondeterminism leak other users\' traffic?','in progress',null],['yuragi-','ok','Does batch size, threads or dtype change predictions?','bf16 flipped 1–2 / 1,797','yuragi-'],['kakunin-','ok','Does a transformer memory calculator match real RSS?','RSS 1.04–2.12× predicted','kakunin-'],['saigen','ok','"I set the seed": is training really reproducible?','unseeded: 6 runs, 6 results','saigen'],['osen','ok','Can detectors catch altered benchmark leaks?','13-gram misses 91%','osen'],['mekiki','ok','Can you estimate accuracy without labels after shift?','fails on blur + rotation','mekiki'],['kioku','ok','Can you cache predictions on approximate inputs?','LSH changes 34–47% of answers','kioku'],['sukima','ok','Workers × threads on a 2-core model server','oversubscribed: 10–50× slower','sukima']];
  const B={
  'deadheat':{m:'dead heat · a tie at the finish',q:'Does request hedging bias which answers win in LLM serving?',why:'Request hedging sends the same request twice and keeps whichever response arrives first. It\'s supposed to reduce latency, especially for slower requests. But here\'s something I\'m curious about: does the first response always mean the better response? Or does this quietly favour shorter answers?',now:'I\'m measuring how often the winning answer is different from what a single, normal request would have given. I\'m also turning the checks into a small audit tool called hedgecheck, which I\'ll try on a simulated endpoint first.'},
  'batch-leak':{m:'working title',q:'Can batch nondeterminism leak other users\' traffic?',why:'An LLM\'s answer can shift a tiny bit depending on which other requests happen to share its batch. That got me wondering: if you watched those tiny shifts closely enough, could you learn something about what other people are sending? If yes, that\'s a side channel.',now:'It\'s running on my laptop right now. It grew out of yuragi-, where I measured how much batch size alone moves a model\'s outputs.'},
@@ -297,9 +335,9 @@ function research(){
  vb.innerHTML=`<div class="full">${kpis([['9','experiment runs'],['7','finished'],['2','running','#ff5a3c'],['7/7','with tests + honest limits']])}
  <div class="rgrid">${RUNS.map(([n,s,h,m],i)=>`<button type="button" class="run card" data-r="${n}" style="animation-delay:${i*.05}s"><div class="rt"><b class="mono">${n}</b><span class="pill ${s}">${s==='run'?'running':'finished'}</span></div><p>${h}</p><div class="rm">${m}</div>${spark(i+1,s==='run')}<span class="rl mono">read the brief →</span></button>`).join('')}</div></div>
  <div class="rb" id="rb" role="dialog" aria-modal="true" aria-labelledby="rbq" hidden><div class="rbs" id="rbs"></div><article class="rbp card" id="rbp"></article></div>`;
- const rb=$('rb'),rbp=$('rbp');let last=null;
- const shut=()=>{rb.classList.remove('on');setTimeout(()=>{rb.hidden=true},300);last?.focus()};
- const open=n=>{const r=RUNS.find(x=>x[0]===n),d=B[n],run=r[1]==='run',mx=d.bars?Math.max(...d.bars.map(b=>b[1]))||1:1;
+ const rb=$('rb'),rbp=$('rbp'),behind=[vb.firstElementChild,view.querySelector('.vtop')];
+ window.closeBrief=()=>{rb.classList.remove('on');behind.forEach(b=>b.inert=false);setTimeout(()=>{if(!rb.classList.contains('on'))rb.hidden=true},300)};
+ window.openBrief=n=>{const r=RUNS.find(x=>x[0]===n),d=B[n],run=r[1]==='run',mx=d.bars?Math.max(...d.bars.map(b=>b[1]))||1:1;
   rbp.innerHTML=`<header><div><b class="mono">${n}</b> <span class="mono k">${d.m}</span></div><button class="x" id="rbx" aria-label="Close brief">×</button></header>
   <span class="pill ${r[1]}">${run?'running · no public repo yet':'finished · '+d.run}</span>
   <h3 id="rbq">${d.q}</h3>
@@ -309,9 +347,10 @@ function research(){
   <p class="lbl">what I found</p><ol>${d.f.map(x=>`<li>${x}</li>`).join('')}</ol>
   <p class="lim"><b>Honest limits.</b> ${d.lim}</p>
   <a class="btn" href="${GH+r[4]}" target="_blank" rel="noopener">Open the repo ↗</a>`}`;
-  rb.hidden=false;requestAnimationFrame(()=>rb.classList.add('on'));if(innerWidth>700)window.nyxGo?.(innerWidth-Math.min(600,innerWidth)-110,innerHeight-170,1);$('rbx').onclick=shut;$('rbx').focus();window.nyxSay?.(run?'Still in progress! She only shares numbers once she trusts them.':'Every number here comes straight from her repo.')};
- vb.querySelector('.rgrid').addEventListener('click',e=>{const c=e.target.closest('.run');if(!c)return;last=c;open(c.dataset.r)});
- $('rbs').onclick=shut;rb.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut()}});
+  rb.hidden=false;rbp.scrollTop=0; // scrolling to the top also lays it out, so the slide-in has a starting point
+  rb.classList.add('on');behind.forEach(b=>b.inert=true);$('rbx').onclick=()=>window.up();window.nyxSay?.(run?'Still in progress! She only shares numbers once she trusts them.':'Every number here comes straight from her repo.')};
+ vb.querySelector('.rgrid').addEventListener('click',e=>{const c=e.target.closest('.run');if(c)window.go('research',c.dataset.r)});
+ $('rbs').onclick=()=>window.up();
 }
 
 function writing(){
@@ -328,7 +367,7 @@ function writing(){
  <div class="pan card chartp"><p class="lbl">ideas backlog · live</p><svg id="rchart" aria-hidden="true" preserveAspectRatio="none"></svg></div>
  <div class="pan card"><p class="lbl">series (planned)</p>${SER.map(([n,c,col])=>`<div class="ser"><span>${n}</span><i style="width:${c*22}%;background:${col}"></i><b>${c}</b></div>`).join('')}</div>
  <div class="pan card"><p class="lbl">labels</p><div class="cloud">${TAGS.map(([t,c])=>`<span style="font-size:${12+c*3}px;opacity:${.55+c*.09}">${t}</span>`).join('')}</div></div>
- </div><p class="sample" style="position:absolute;left:clamp(16px,3vw,36px);bottom:6px">${ARTS.length?`Latest: <a href="${escHTML(ARTS[0].url)}" target="_blank" rel="noopener" style="color:var(--ink)">${escHTML(ARTS[0].title)} ↗</a> · the rest are drafts I'm working on.`:"These are drafts I'm working on, not published posts yet. The first one is coming soon, I promise."}</p>`;
+ </div><p class="sample latest">${ARTS.length?`Latest: <a href="${escHTML(ARTS[0].url)}" target="_blank" rel="noopener" style="color:var(--ink)">${escHTML(ARTS[0].title)} ↗</a> · the rest are drafts I'm working on.`:"These are drafts I'm working on, not published posts yet. The first one is coming soon, I promise."}</p>`;
  let k=0;const lg=$('logs');const ts=()=>new Date().toLocaleTimeString('en-IN',{hour12:false});
  const add=()=>{const [l,s,t]=L[k++%L.length],d=document.createElement('div');d.innerHTML=`<span class="mono" style="color:var(--dim)">${ts()}</span> <span class="lv ${l}">${l==='i'?'INFO':l==='w'?'WARN':'ERROR'}</span> <b>${s}</b> ${t}`;lg.prepend(d);while(lg.children.length>30)lg.lastChild.remove()};
  for(let i=0;i<26;i++)add();later(add,1800);
@@ -354,7 +393,7 @@ hertechera   Ready   volunteer</pre></div></div>
 }
 
 function resume(){
- const M=[['2025-11-01','Sarthi','first Android app'],['2026-01-12','AWS','first cloud deploys'],['2026-07-30','MLOps','first pipeline'],['2026-08-13','autoscaler','LSTM scales k8s'],['2026-09-06','promptsentinel','WAF for LLMs'],['2026-10-31','serving sims','plumbline · batchsim · routewise'],['2026-11-06','studies','8 honest experiments'],['2026-11-14','flowguard','IFC vs injection'],['2026-12-11','open source','KServe + llm-d']];
+ const M=[['2025-11-01','Sarthi','first Android app'],['2026-01-12','AWS','first cloud deploys'],['2026-07-30','MLOps','first pipeline'],['2026-08-13','autoscaler','LSTM scales k8s'],['2026-09-06','promptsentinel','WAF for LLMs'],['2026-10-31','serving sims','plumbline · batchsim · routewise'],['2026-11-06','studies','7 honest experiments'],['2026-11-14','flowguard','IFC vs injection'],['2026-12-11','open source','KServe + llm-d']];
  const STACK=['Python','PyTorch','Kubernetes','AWS','Terraform','TypeScript','Java','C / C++','JavaScript','Android','Git'];
  vb.innerHTML=`<div class="mc"><div class="mcl">
  <div class="card"><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span>
@@ -378,9 +417,9 @@ function resume(){
   let p='',pts=[];for(let i=0;i<=120;i++){const x=18+i/120*(W-36),f=i/120,y=34+(H-96)*Math.pow(f,.55)+Math.sin(i*1.9)*7*(1-f)+Math.sin(i*.7)*3;pts.push([x,Math.max(14,Math.min(H-34,y))])}
   const yAt=x=>{const i=Math.max(0,Math.min(120,Math.round((x-18)/(W-36)*120)));return pts[i][1]};
   p='M'+pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' L');
-  const len=W*2.2,anc=x=>x>W-80?'end':x<80?'start':'middle';
+  const len=W*2.2;
   sv.innerHTML=`<path d="${p}" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-dasharray="${len}" stroke-dashoffset="${len}" style="animation:draw 2.4s ease forwards"/><defs><linearGradient id="lg"><stop offset="0" stop-color="#b9a3ff"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>`+
-  M.map(([d,n,l],i)=>{const x=X(d),y=yAt(x),up=i%2===0,ly=up?y-24:y+28;const dt=new Date(d).toLocaleDateString('en-US',{month:'short',year:'2-digit'});return `<g style="opacity:0;animation:fadein .5s ${(0.4+i*.22).toFixed(2)}s forwards"><title>${n}: ${l}</title><line x1="${x}" y1="${y}" x2="${x}" y2="${up?y-12:y+12}" style="stroke:var(--dim)" stroke-opacity=".5"/><circle cx="${x}" cy="${y}" r="5" style="fill:var(--card)" stroke="#ff5a3c" stroke-width="2"/><text x="${x}" y="${ly}" text-anchor="${anc(x)}" font-family="Geist" font-size="12" font-weight="500" style="fill:var(--ink)">${n}</text><text x="${x}" y="${ly+13}" text-anchor="${anc(x)}" font-family="JetBrains Mono" font-size="10" style="fill:var(--dim)">${dt}</text></g>`}).join('')+
+  M.map(([d,n,l],i)=>{const x=X(d),y=yAt(x),last=i===M.length-1,up=i%2===0&&!last,ly=up?y-16:y+24,lx=last?x+34:up?x+7:x-7,an=last?'end':up?'start':'end';const dt=new Date(d).toLocaleDateString('en-US',{month:'short',year:'2-digit'});return `<g style="opacity:0;animation:fadein .5s ${(0.4+i*.22).toFixed(2)}s forwards"><title>${n}: ${l}</title><circle cx="${x}" cy="${y}" r="5" style="fill:var(--card)" stroke="#ff5a3c" stroke-width="2"/><text x="${lx}" y="${ly}" text-anchor="${an}" font-family="Geist" font-size="12" font-weight="500" style="fill:var(--ink)">${n}</text><text x="${lx}" y="${ly+13}" text-anchor="${an}" font-family="JetBrains Mono" font-size="10" style="fill:var(--dim)">${dt}</text></g>`}).join('')+
   `<text x="18" y="${H-8}" font-family="JetBrains Mono" font-size="10" style="fill:var(--dim)">Nov 2025</text><text x="${W-18}" y="${H-8}" text-anchor="end" font-family="JetBrains Mono" font-size="10" style="fill:var(--dim)">Dec 2026</text>`};
  const ro=new ResizeObserver(draw);ro.observe(sv);
 }
@@ -388,7 +427,7 @@ function resume(){
 function security(){
  const OK=[['Strict Content Security Policy','Scripts can only come from this site itself, and inline scripts are blocked completely. Forms can\'t post anywhere.'],
   ['No CDN, no third-party scripts','three.js and rough.js are bundled into the site when it\'s built, pinned to exact versions. There\'s no outside server that could swap them.'],
-  ['No server, no database, no login','The whole site is one static file. There\'s nothing on a backend to break into, because there is no backend.'],
+  ['No server, no database, no login','The whole site is static files. There\'s nothing on a backend to break into, because there is no backend.'],
   ['The contact chat stays in your browser','Everything you type is escaped before it\'s shown, and your message never gets sent anywhere. I tried script injection on it myself, and nothing ran.'],
   ['Safe outside links','Every link that opens a new tab uses rel="noopener", so other sites can\'t take control of this tab.'],
   ['No cookies, no analytics','I don\'t track you. Your light or dark choice is saved in your own browser, and that\'s it.'],
@@ -414,7 +453,7 @@ function contact(){
   <h3>Say hi!<br><em>Let's talk tech.</em></h3>
   <p class="lede">Open to internships, research collaborations, talks, or just a good conversation about tech. Bonus points if you have strong opinions about p99. I'll get back to you within a day.</p>
   <button class="mail" id="mailcp" aria-label="Copy email address">nehasharma.byte@gmail.com<span id="mailst">copy ↗</span></button>
-  <div class="socs"><a href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Nehaa_4833" target="_blank" rel="noopener">X</a></div>
+  <div class="socs"><a href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Nehaa_4833" target="_blank" rel="noopener">X</a><a href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div>
   <div class="slo"><div><b>~24h</b><span>reply p99</span></div><div><b>IST</b><span>UTC+5:30</span></div><div><b>0</b><span>ghosting incidents</span></div></div>
  </div>
  <div class="chat card"><div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· routes messages to Neha · <span id="tps">0</span> tok/s</span></div>
@@ -426,10 +465,10 @@ function contact(){
  let st={step:0,reason:'',name:'',msg:''},busy=false;
  const bub=(who,html)=>{const d=document.createElement('div');d.className='b '+who;d.innerHTML=html;log.append(d);log.scrollTop=log.scrollHeight;return d};
  function nyx(text,after){busy=true;const d=bub('n','<span class="typing"><i></i><i></i><i></i></span>');window.nyxMood?.('think',900);
-  setTimeout(()=>{d.textContent='';const words=text.split(' ');let i=0,t0=performance.now();window.nyxMood?.('talk',words.length*70+400);
-   const tick=()=>{d.textContent+=(i?' ':'')+words[i++];log.scrollTop=log.scrollHeight;$('tps').textContent=Math.round(i/((performance.now()-t0)/1000+.01));
+  setTimeout(()=>{if(!d.isConnected)return;d.textContent='';const words=text.split(' ');let i=0,t0=performance.now();window.nyxMood?.('talk',words.length*70+400);
+   const tick=()=>{if(!d.isConnected)return;d.textContent+=(i?' ':'')+words[i++];log.scrollTop=log.scrollHeight;$('tps').textContent=Math.round(i/((performance.now()-t0)/1000+.01));
     if(i<words.length)setTimeout(tick,45+Math.random()*50);else{busy=false;after&&after()}};tick()},650)}
- const setChips=a=>{chips.innerHTML=a.map(c=>`<button type="button" class="chip">${c}</button>`).join('')};
+ const setChips=a=>{chips.innerHTML=a.map(c=>`<button type="button" class="chip">${c}</button>`).join('');window.nyxSettle()};
  const reasons=['Hiring an intern','Research collab','Speaking invite','Just saying hi'];
  nyx("Hi! I'm Nyx, I help Neha with her messages. What brings you here?",()=>setChips(reasons));
  function handle(t){
@@ -440,9 +479,10 @@ function contact(){
   else if(st.step===1){st.name=t;st.step=2;nyx(`Nice to meet you, ${t}! What would you like to tell her?`)}
   else if(st.step===2){st.msg=t;st.step=3;
    nyx('Got it! Here\'s your message, all packed up.',()=>{
-    const card=bub('n req',`<div class="mono" style="font-size:12px;margin-bottom:6px"><span style="color:#4d5a12">200 OK</span> · routed_to_human</div><b>To:</b> nehasharma.byte@gmail.com<br><b>From:</b> ${esc(st.name)} <span style="color:var(--dim)">(${esc(st.reason)})</span><br><b>Message:</b> ${esc(st.msg)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" type="button" id="cpall">Copy for email</button><a class="btn ghost" href="mailto:nehasharma.byte@gmail.com">Open mail app</a></div>`);
-    $('cpall').onclick=async()=>{try{await navigator.clipboard.writeText(`To: nehasharma.byte@gmail.com\nSubject: ${st.reason} — from ${st.name}\n\n${st.msg}`);$('cpall').textContent='Copied ✓'}catch{$('cpall').textContent='Email: nehasharma.byte@gmail.com'}};
-    nyx("I can't send emails from this website, so just copy this into an email and she'll take it from there.",()=>setChips(['Start over']));});
+    const subject=`${st.reason} — from ${st.name}`,mail=`mailto:nehasharma.byte@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(st.msg)}`;
+    const card=bub('n req',`<div class="mono" style="font-size:12px;margin-bottom:6px"><span style="color:#4d5a12">200 OK</span> · routed_to_human</div><b>To:</b> nehasharma.byte@gmail.com<br><b>From:</b> ${esc(st.name)} <span style="color:var(--dim)">(${esc(st.reason)})</span><br><b>Message:</b> ${esc(st.msg)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" type="button" id="cpall">Copy for email</button><a class="btn ghost" href="${mail}">Open mail app</a></div>`);
+    $('cpall').onclick=async()=>{try{await navigator.clipboard.writeText(`To: nehasharma.byte@gmail.com\nSubject: ${subject}\n\n${st.msg}`);$('cpall').textContent='Copied ✓'}catch{$('cpall').textContent='Email: nehasharma.byte@gmail.com'}};
+    nyx("I can't send emails from this website, but \"Open mail app\" has it all filled in, so you just press send. Or copy it into any email.",()=>setChips(['Start over']));});
   }else{st={step:0,reason:'',name:'',msg:''};nyx('Let\'s start fresh. What brings you here?',()=>setChips(reasons))}
  }
  chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)handle(c.textContent)});
@@ -457,18 +497,19 @@ const escHTML=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const vbg=b=>document.documentElement.classList.contains('dark')?b.replace(/(#[0-9a-f]{6}),transparent/gi,'$140,transparent').replace(/,#[0-9a-f]{6}$/i,',#06071a'):b;
 window.onTheme=()=>{if(curId&&view.classList.contains('on'))view.style.setProperty('--vbg',vbg(STAGES[curId].bg))};
 const R={projects,socials,research,writing,resume,contact,community,security};
-window.openView=(id,btn)=>{
- const s=STAGES[id],r=btn?.getBoundingClientRect();
- if(r){view.style.setProperty('--ox',(r.left+r.width/2)+'px');view.style.setProperty('--oy',(r.top+r.height/2)+'px')}
+window.SECTIONS={...Object.fromEntries(Object.keys(R).map(id=>[id,[]])),projects:[...PROJ.flatMap(c=>c.items.map(it=>it[0])),'pod-neha'],research:RUNS.map(r=>r[0])};
+window.openView=id=>{
+ const s=STAGES[id],r=document.querySelector(`.ctr[data-id="${id}"]`).getBoundingClientRect();
+ view.style.setProperty('--ox',(r.left+r.width/2)+'px');view.style.setProperty('--oy',(r.top+r.height/2)+'px');
  curId=id;view.style.setProperty('--vbg',vbg(s.bg));
  $('vtitle').innerHTML=`${s.t} <em>/ ${s.e}</em>`;$('vstage').innerHTML=`<b>${s.st}</b> · pod/neha`;
- clear();R[id]();
+ clear();R[id]();vb.scrollTop=0;
  const fx=$('vfx');fx.innerHTML=`<span class="big">${escHTML(s.big)}</span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('')+Array.from({length:30},(_,i)=>`<span style="top:${(2+i*3.3)%97}%;font-size:${10+(i*7)%8}px;animation-duration:${50+(i*13)%60}s;animation-delay:${-(i*17)%90}s">${escHTML(s.fx[i%s.fx.length])}</span>`).join('');
  view.classList.add('on');window.viewOpen=true;
- setTimeout(()=>$('vback').focus(),500);
+ window.nyxGreet(id);window.nyxSettle();setTimeout(window.nyxSettle,900);
 };
-const close=()=>{view.classList.remove('on');window.viewOpen=false;setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},800)};
-$('vback').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&view.classList.contains('on'))close()});
+window.closeView=()=>{view.classList.remove('on');window.viewOpen=false;setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},800)};
+$('vback').onclick=()=>window.up();
 }
 // ---- section ----
 {
@@ -479,11 +520,11 @@ const NOTES={
  'pod-neha':{date:'Dec 2026',title:'pod/neha',kanji:'= this website',q:'Can my portfolio be a project, not just a page about projects?',
   why:'I didn\'t want a site that only <span class="u">lists</span> what I built. I wanted the site itself to be built like an <span class="hl">MLOps system</span>, tested like one, and <span class="rd">secured</span> like one.',
   built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 8 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her anywhere!','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
-  sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx is scripted for now. Her real brain is in training','tests only cover the data contract so far'],
+  sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx is scripted for now. Her real brain is in training','tests cover the data, the links and the layout maths. Not the rest yet'],
   dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','8 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
    a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
    o:[[548,80,190,82]],t:[[548,138,'pinned, no CDN ✓',18,'middle'],[440,295,'no backend =',17,'start'],[440,315,'nothing to hack',17,'start']]},
-  res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',172,'~172 KB'],['fonts',112,'~112 KB'],['CSS',10,'~10 KB']],max:172,hi:0,
+  res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',174,'~174 KB'],['fonts',112,'~112 KB'],['CSS',11,'~11 KB']],max:174,hi:0,
   x1:'Things that broke while I built it: a grey blank page, a word swarm nobody could read, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
   x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model on the Security page.',repo:'NehaSama4833.github.io'},
 
@@ -669,20 +710,53 @@ window.openNote=n=>{
   <p class="side" style="margin-top:6px">${d.x2}</p>
   ${d.repo?`<a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a>`:`<span class="stamp">repo soon</span>`}</div>`;
  diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d);
- $('nb').classList.add('on');
+ $('nb').classList.add('on');b.scrollTop=0;
  setTimeout(()=>{animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
- window.nyxGo?.(innerWidth<900?innerWidth-90:Math.max(100,(innerWidth-Math.min(1240,innerWidth*.95))/2-40),innerHeight-140,1);
+ window.nyxSettle();setTimeout(window.nyxSettle,1000);
  window.nyxSay?.(['Her notes on ','Reading over her shoulder: ','Messy handwriting, honest numbers: '][Math.random()*3|0]+d.title+'.');
- setTimeout(()=>$('nbback').focus(),600);
 };
-const close=()=>{$('nb').classList.remove('on')};
-$('nbback').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nb').classList.contains('on')){e.stopImmediatePropagation();close()}},true);
+window.closeNote=()=>{$('nb').classList.remove('on')};
+$('nbback').onclick=()=>window.up();
+}
+
+// ---- addresses: every section, notebook and brief has its own link, and Back closes what's open ----
+{
+const $=id=>document.getElementById(id),home=document.querySelector('main'),HOME_TITLE=document.title;
+let at=null,leaving=false;
+function sync(){
+ const landing=!at,from=at||{view:null,item:null},to=parseRoute(location.hash,window.SECTIONS),moved=to.view!==from.view,item=moved||to.item!==from.item;
+ at=to;leaving=false;
+ if(item&&from.item)from.view==='projects'?window.closeNote():window.closeBrief();
+ // whatever is covered up can't be tabbed into or read out
+ const note=to.view==='projects'&&!!to.item;
+ home.inert=!!to.view;$('view').inert=!to.view||note;$('nb').inert=!note;
+ if(moved)to.view?window.openView(to.view):window.closeView();
+ if(item&&to.item)note?window.openNote(to.item):window.openBrief(to.item);
+ window.nyxSettle();
+ document.title=to.view?`${to.item||$('vtitle').firstChild.data.trim()} · Neha Sharma`:HOME_TITLE;
+ // the keyboard follows: into what just opened, or back to what opened the thing that just closed
+ if(landing||!item)return;
+ if(!to.view)home.querySelector(`[data-id="${from.view}"]`).focus();
+ else if(!moved&&!to.item)$('view').querySelector(`[data-r="${from.item}"]`)?.focus({preventScroll:true});
+ else setTimeout(()=>$(note?'nbback':to.item?'rbx':'vback')?.focus(),550);
+}
+window.go=(view,item=null)=>{history.pushState({inside:true},'',routeHash({view,item}));sync()};
+// Close the top layer. If this site opened it, that's the same as pressing Back; if someone arrived on a direct link, step up instead.
+window.up=()=>{
+ if(leaving)return;
+ if(history.state?.inside){leaving=true;history.back();return}
+ history.replaceState(null,'',routeHash({view:at.item?at.view:null,item:null})||location.pathname);sync();
+};
+addEventListener('popstate',sync);addEventListener('hashchange',sync);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&at.view)window.up()});
+sync();
 }
 
 // ---- Nyx (Three.js) ----
-{
-const cv=document.getElementById('nyx');
-const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+nyx3d:{
+const cv=document.getElementById('nyxcv'),box=document.getElementById('nyx');
+let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch{}
+if(!r){document.documentElement.classList.add('no-nyx');break nyx3d} // locked-down or old browser: everything else still works
 r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,100);
 cam.position.set(0,1.6,14);cam.lookAt(0,1.5,0);
@@ -775,8 +849,8 @@ addEventListener('pointermove',e=>{m.set(e.clientX/innerWidth*2-1,-(e.clientY/in
 let wave=0;
 window.nyxMood=(s,ms=2200)=>{mood=s;moodT=performance.now()+ms};
 const lines=["Hi! I live on this page.","Have you opened Projects yet? Start there.","Neha is building my brain herself. Soon I'll answer questions about her.","Poke me again, I dare you."];
-cv.addEventListener('click',()=>{wave=1;nyxMood('happy',1600);window.nyxSay?.(lines[Math.random()*lines.length|0])});
-cv.addEventListener('pointerenter',()=>nyxMood('happy',1200));
+box.addEventListener('click',()=>{wave=1;nyxMood('happy',1600);window.nyxSay?.(lines[Math.random()*lines.length|0])});
+box.addEventListener('pointerenter',()=>nyxMood('happy',1200));
 function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(cv);size();
 const clk=new THREE.Clock();

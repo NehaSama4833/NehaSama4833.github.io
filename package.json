@@ -8,7 +8,7 @@
     "dev": "vite",
     "ingest": "node scripts/ingest.ts",
     "ingest:fixtures": "node scripts/ingest.ts --fixtures",
-    "test": "node --test tests/contract.test.ts",
+    "test": "node --test \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
