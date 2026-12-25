@@ -7,6 +7,8 @@ import { ITEMS, pageOf } from './pages.ts';
 import { pickSpot } from './nyx-spot.ts';
 import { spread } from './spread.ts';
 import { NOTES } from './notes.ts';
+import { overload } from './overload.ts';
+import { rollbacks } from './peeking.ts';
 import { PROJ, EXTRA, HOOK, START, RUNS, BRIEFS as B } from './catalog.ts';
 import { nyxChat } from './nyx-chat.ts';
 import { lookInside } from './nyx-look.ts';
@@ -548,6 +550,7 @@ const $=id=>document.getElementById(id);
 const ns='http://www.w3.org/2000/svg',pen='#1f2a6b',red='#d33a2c';
 function T(svg,x,y,t,o={}){const e=document.createElementNS(ns,'text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('font-family','Caveat');e.setAttribute('font-size',o.s||21);e.setAttribute('font-weight',o.w||600);e.setAttribute('fill',o.c||pen);e.setAttribute('text-anchor',o.a||'middle');e.textContent=t;e.classList.add('tx');svg.appendChild(e)}
 function diagram(svg,D){
+ svg.setAttribute('viewBox',`0 0 640 ${Math.min(360,14+Math.max(...D.n.map(b=>b[1]+b[3]),...(D.o||[]).map(o=>o[1]+o[3]/2),...(D.t||[]).map(t=>t[1]+4)))}`); // no empty paper under a small drawing
  const rc=rough.svg(svg);
  const arr=(x1,y1,x2,y2,c=pen)=>{svg.appendChild(rc.line(x1,y1,x2,y2,{stroke:c,strokeWidth:1.8,roughness:1.2}));const a=Math.atan2(y2-y1,x2-x1),Lh=11;[.45,-.45].forEach(d=>svg.appendChild(rc.line(x2,y2,x2-Lh*Math.cos(a+d),y2-Lh*Math.sin(a+d),{stroke:c,strokeWidth:1.8,roughness:.6})))};
  D.n.forEach(([x,y,w,h,t,s,f])=>{svg.appendChild(rc.rectangle(x,y,w,h,{roughness:1.3,stroke:pen,strokeWidth:1.7,fill:f,fillStyle:'hachure',hachureGap:7,fillWeight:1.2}));T(svg,x+w/2,y+h/2-(s?3:-6),t);if(s)T(svg,x+w/2,y+h/2+17,s,{s:16,w:400,c:'#5b5a7a'})});
@@ -556,13 +559,32 @@ function diagram(svg,D){
  (D.t||[]).forEach(([x,y,t,s,a])=>T(svg,x,y,t,{c:red,s,a,w:600}));
 }
 function bars(svg,d){
- const rc=rough.svg(svg),Bc=['#b9a3ff','#9aa65b','#8fd0ff','#ffc0a8'];
+ const rc=rough.svg(svg,{options:{seed:d.seed||0}}),Bc=['#b9a3ff','#9aa65b','#8fd0ff','#ffc0a8'];
  svg.setAttribute('viewBox',`0 0 600 ${d.bars.length*40+14}`);
  d.bars.forEach(([n,v,lab],i)=>{const y=10+i*40,w=Math.max(6,v/d.max*300),hi=i===d.hi;
   svg.appendChild(rc.rectangle(150,y,w,26,{fill:hi?'#ff5a3c':Bc[i%4],fillStyle:hi?'cross-hatch':'hachure',hachureGap:5,stroke:pen,strokeWidth:1.3,roughness:1.4}));
   T(svg,140,y+20,n,{a:'end'});T(svg,160+w,y+20,lab,{a:'start',w:700,c:hi?red:pen});
   if(hi)svg.appendChild(rc.ellipse(160+w+36,y+13,92,38,{stroke:red,strokeWidth:1.6,roughness:2.2}));
  });
+}
+// Two notebooks have a slider that runs the experiment again. The first bars are the real measurement, everything after the first touch is worked out here
+let peeks=null;const one=x=>x.toFixed(1),per=x=>`${one(100*x)}%`;
+const TOYS={
+ plumbline:{after:' requests a second',min:1,max:14,at:12,first:'That was my real run. Drag it: the same rules, running in your browser.',run(r){
+  const {truth,open,closed}=overload(r),off=truth/closed,sec=x=>`${one(x)} s`;
+  return {hi:off>1.5?2:-1,bars:[['truth',truth,sec(truth)],['open-loop',open,sec(open)],['closed-loop',closed,sec(closed)]],
+   say:off<1.2?'Plenty of room, so both agree. This is why nobody notices.':off<2.6?'4 slots can do about 4.6 a second. The queue starts here, and so does the lie.':`The benchmark is off by ${Math.round(off)} times. It waits for an answer before it asks again, so it never sees the queue.`}}},
+ mihari:{after:n=>n===1?' look at the dashboard':' looks at the dashboard',min:1,max:20,at:20,first:'That was my real run. Drag it: 12,000 rollouts of a perfectly good release, in your browser.',run(n){
+  peeks??=rollbacks();const p=peeks[n-1];
+  return {hi:n>1?1:-1,bars:[['fixed horizon',100*p.once,per(p.once)],['naive peeking',100*p.naive,per(p.naive)],['calibrated',100*p.calibrated,per(p.calibrated)],['mixture SPRT',100*p.mixture,per(p.mixture)]],
+   say:n===1?'One look, one chance to be unlucky. About 5%, as promised.':`Stop at the first scare and you roll back ${Math.round(100*p.naive)} of 100 good releases. Every look is another chance to be unlucky.`}}},
+};
+const toyHTML=n=>{const t=TOYS[n];return `<div class="toy"><label for="toyr">try it: <b id="toyn">${t.at}</b><span id="toyu">${typeof t.after==='string'?t.after:t.after(t.at)}</span></label><input id="toyr" type="range" min="${t.min}" max="${t.max}" step="1" value="${t.at}"><p class="side" id="toyt" aria-live="polite">${t.first}</p></div>`};
+function toy(n,d){
+ const s=$('toyr'),svg=$('bars'),t=TOYS[n];
+ s.oninput=()=>{const v=+s.value,{hi,bars:list,say}=t.run(v),unit=typeof t.after==='string'?t.after:t.after(v);
+  $('toyn').textContent=v;$('toyu').textContent=unit;$('toyt').textContent=say;svg.textContent='';bars(svg,{...d,seed:7,hi,bars:list});
+  svg.setAttribute('aria-label',`${v}${unit}: ${list.map(([l,,x])=>`${l} ${x}`).join(', ')}`);s.setAttribute('aria-valuetext',v+unit)};
 }
 function animate(svg,delay=0){
  let t=delay;
@@ -617,11 +639,11 @@ window.openNote=n=>{
   <div class="sticky"><span class="tape"></span><b>honest limits</b>${d.sticky.map(x=>`– ${x}<br>`).join('')}</div></div>
   <div class="rings" aria-hidden="true"></div>
   <div class="pg"><p class="h" style="margin-top:0">how it works</p><svg class="dia" id="dia" viewBox="0 0 640 360" role="img" aria-label="Hand-drawn architecture diagram of ${d.title}"></svg>
-  <p class="h">result: ${d.res}</p>${d.bars?`<svg class="dia" id="bars" role="img" aria-label="Result chart" style="max-width:540px"></svg>`:''}
+  <p class="h">result: ${d.res}</p>${d.bars?`<svg class="dia" id="bars" role="img" aria-label="${d.res}: ${d.bars.map(([l,,t])=>`${l} ${t}`).join(', ')}" style="max-width:540px"></svg>${d.toy?toyHTML(n):''}`:''}
   <p class="side" style="margin-top:4px">${d.x1}</p>
   <p class="side" style="margin-top:6px">${d.x2}</p>${proof(n)}
   ${d.repo?`<a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a>`:`<span class="stamp">repo soon</span>`}</div>`;
- if(d.lab){learning($('learn'));versionBars($('vers'));stopLooking=lookInside($('look'),odds)}else{diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d)}
+ if(d.lab){learning($('learn'));versionBars($('vers'));stopLooking=lookInside($('look'),odds)}else{diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d);if(d.toy)toy(n,d)}
  $('nb').classList.add('on');b.scrollTop=0;
  setTimeout(()=>{if(d.lab){animate($('learn'),.1);animate($('vers'),1.2);return}animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
  window.nyxSettle();setTimeout(window.nyxSettle,1000);

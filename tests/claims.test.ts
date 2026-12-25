@@ -35,3 +35,9 @@ test('ranges, shares and averages are worked out from the raw runs', () => {
   assert.equal(check(claim('flowguard', '190/195'), '| information-flow control (block) | 25/30 | 0.00 | 5/195 (3%) |'), null);
   assert.equal(check(claim('sukima', '262'), '## transformer\n| 1x1 | 16 | 260 / 263 | 60.4 |'), null);
 });
+
+test('the site and the readme say how many numbers are checked, and they count right', async () => {
+  const { readFileSync } = await import('node:fs'), readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.ok(pages.get('pod-neha')?.includes(`${CLAIMS.length} of my own numbers`));
+  assert.ok(readme.includes(`${CLAIMS.length} numbers, ${new Set(CLAIMS.map((c) => repoOf(c.on))).size} repos`));
+});
