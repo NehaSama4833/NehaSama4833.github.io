@@ -19,7 +19,7 @@ const sentence = (line: string, ...words: string[]): string | undefined => line.
 // ---------- finding names in a message ----------
 // "go", "r" and "spring" are tools, but also ordinary words. They only count in a place where a tool would stand.
 const ALSO_WORDS = /^(go|c|r|ray|swift|unity|spring|excel|dart|julia|assembly|spark|helm|node|torch|containers|rails|react)$/;
-const BEFORE_TOOL = /(^|[,/+&:;|()\n•·*\0]|(^|\s)[-–]|\b(and|or|know|knows|knowing|in|with|using|uses|use|need|needs|like|write|writes|learn|code|plus|vs|language|languages|skills|stack|is|our|strong|good|solid|requirements|required|tools|tech))[ \t]*$/;
+const BEFORE_TOOL = /(^|[,/+&:;|()\n•·*\0]|(^|\s)[-–]|\b(and|or|know|knows|knowing|in|with|using|uses|use|need|needs|like|write|writes|learn|code|plus|vs|language|languages|skills|stack|is|our|strong|good|solid|great|excellent|advanced|basic|expert|proficient|requirements|required|tools|tech))[ \t]*$/;
 const AFTER_TOOL = /^[a-z+#]+(\s*[,/&]?\s*\0|-(based|powered|driven|native|heavy|first)\b|\s+(language|developer|dev|engineer|programmer|programming|microservices?|backend|codebase|framework|scripts?|skills|sheets?)\b)/;
 const NEXT_TO_TOOL = /\0[\s,/&+]*((and|or|plus)\s+)?$/;
 const NEVER_A_TOOL = /^\S+\s+(to|ahead|live|back|home|through|over|beyond|away|further|there|quickly|fast|well|semester|term|break|season|20\d\d)\b|^excel in\b|^go\/no\b|^[a-z]+-(?!based|powered|driven|native|style|heavy|first|only)[a-z]/;
@@ -60,11 +60,16 @@ function today(now: Date): { year: number; month: number; day: number } {
 type Month = { month: number; year: number; before: string; at: number };
 const MONTH = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?,?(?:\s*(?:\d{1,2}(?:st|nd|rd|th)?,?\s+)?(20\d\d)|\s?'(\d\d)\b)?/g;
 function months(text: string): Month[] {
-  return [...text.toLowerCase().matchAll(MONTH)].flatMap((m) => {
+  const all = [...text.toLowerCase().matchAll(MONTH)].flatMap((m): Month[] => {
     const before = text.slice(0, m.index).toLowerCase(), after = text.slice(m.index + m[0].length).toLowerCase(), year = Number(m[2] ?? (m[3] ? `20${m[3]}` : 0));
     if (m[1] === 'may' && !year && !/(\b(from|in|starts?|starting|begins?|beginning|by|since|mid|early|late|end of|of|this|next|until|till|to|between|\d{1,2}(st|nd|rd|th)?)|[-–/])\s*$/.test(before) && !/^\s*(or june|to\b|june|-|–|\/|\d)/.test(after)) return [];
     return [{ month: MONTHS.findIndex((x) => x.toLowerCase().startsWith(m[1]!.slice(0, 3))), year, before, at: m.index }];
   });
+  for (let i = all.length - 2; i >= 0; i--) { // "Jan-June 2028" and "May or June 2027": the year is said only once
+    const a = all[i]!, b = all[i + 1]!;
+    if (!a.year && b.year && /^[a-z]+\.?\s*(to|till|until|through|or|and|[-–/,&])\s*$/.test(b.before.slice(a.at))) a.year = b.year - (b.month < a.month ? 1 : 0);
+  }
+  return all;
 }
 
 // The next date in these lines. One with a month beats a year alone. If all of them are over, the last one.
@@ -215,7 +220,7 @@ export function sum(items: { name: string; line: string; sum: Sum }[]): Worked |
 export type Sheet = { stack: string | null; used: Map<string, string>; window: string | null; student: string | null; classOf: string | null; cgpa: string | null; tools: Names; places: Places };
 export const stackOf = (line: string | null): string[] => (line ?? '').replace(/^Her stack: /, '').replace(/\.$/, '').replace(/ and /g, ', ').toLowerCase().split(', ').filter(Boolean);
 // What people ask for that the sheet says nothing about.
-const ASK_HER: [RegExp, string][] = [[/\b(salary|stipend|ctc|lpa|pay(?! attention)|compensation|paid|\d+k|per hour)\b|[$€£₹]\s?\d|\/h(ou)?r\b/, 'pay'], [/\brelocat\w*\b/, 'moving'], [/\b(wfo|work from office|on[\s-]?site|in[\s-]office|in[\s-]person|hybrid(?! cloud| search| retrieval))\b/, 'working on site'], [/\b(visas?|work permit|sponsorship)\b/, 'a visa'], [/\bnotice period\b/, 'a notice period'], [/\b(full[\s-]?time|permanent)\b/, 'working full time'], [/\bbacklogs?\b/, 'backlogs']];
+const ASK_HER: [RegExp, string][] = [[/\b(salary|stipend|ctc|lpa|pay(?! attention)|compensation|paid|\d+k|per hour)\b|[$€£₹]\s?\d|\/h(ou)?r\b/, 'pay'], [/\brelocat\w*\b/, 'moving'], [/\b(wfo|work from office|on[\s-]?site|in[\s-]office|in[\s-]person|hybrid(?! cloud| search| retrieval))\b/, 'working on site'], [/\b(visas?|work permit|sponsorship)\b/, 'a visa'], [/\bnotice period\b/, 'a notice period'], [/\b(full[\s-]?time|permanent)\b/, 'working full time'], [/\bpart[\s-]?time\b/, 'working part time'], [/\bbacklogs?\b/, 'backlogs']];
 const num = (s: string): number => (NUMBERS.includes(s) ? NUMBERS.indexOf(s) : Number(s));
 
 // From when. "Apply by 15 January" and "graduating in June 2028" are not when the job starts.
@@ -273,7 +278,7 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
     let first = i;
     while (first > 0 && /^\s*,\s*$/.test(text.slice(hits[first - 1]!.end, hits[first]!.at))) first--;
     const list = hits.slice(first, i + 2).map((x) => x.name);
-    if (list.some((x) => yes.includes(x))) list.filter((x) => !yes.includes(x)).forEach((x) => either.add(x));
+    if (list.some((x) => yes.includes(x))) list.filter((x) => !yes.includes(x) && !sheet.used.has(x)).forEach((x) => either.add(x));
   });
   const enough = tools.filter((x) => either.has(x)), used = tools.filter((x) => !yes.includes(x) && !either.has(x) && sheet.used.has(x)), no = tools.filter((x) => !yes.includes(x) && !either.has(x) && !used.includes(x));
   const shows = (x: string) => `it shows up in ${sheet.used.get(x)}`;
@@ -319,7 +324,7 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
     if (need <= 10) check(sheet.cgpa, `${scale ? 'GPA' : 'CGPA'} ${need}`, scale ? null : enough, scale ? `hers is ${hers}, on another scale` : `hers is ${hers}`, scale ? `Her CGPA is ${hers}, which is another scale.` : `Her CGPA is ${hers}, ${enough ? `and you asked for ${need}` : `but you asked for ${need}`}.`);
   }
   if (sheet.student) {
-    const degree = /\b(bachelor|b\.?\s?tech|b\.?\s?e\b|b\.?\s?sc|undergrad\w*|degree)\b/.test(text);
+    const degree = /\b(bachelor|b\.?\s?tech|b\.e\b|be\s?\/|b\.?\s?sc|undergrad\w*|degree)/.test(text);
     if (!degree && /\b(ph\.?\s?d|doctora\w+|master's|masters|m\.?\s?tech|m\.?\s?sc|post-?\s?graduates?|mba)\b/.test(text)) check(sheet.student, "a master's or PhD", null, still, `You asked for a master's or PhD. ${start(still)}.`);
     else if ((degree && ok) || /\b(pursuing|enrolled|currently studying|undergrad\w*|final.year|pre-?final|students?)\b/.test(text)) check(sheet.student, 'a student', true, `computer engineering${sheet.classOf ? `, class of ${sheet.classOf}` : ''}`);
     else if (degree) check(sheet.student, 'a degree', null, still);
