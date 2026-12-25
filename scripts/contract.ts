@@ -3,15 +3,20 @@
 
 export const GH_USER = 'NehaSama4833';
 export const MEDIUM_USER = 'neharakeshsharma2207';
+export const RUNS_URL = `https://api.github.com/repos/${GH_USER}/${GH_USER}.github.io/actions/workflows/deploy.yml/runs?status=completed&per_page=40`;
 
 export type Repo = { name: string; description: string; language: string; url: string; updated: string; topics: string[] };
 export type Article = { title: string; url: string; date: string };
 export type Talk = { title: string; where: string; when: string; status: 'given' | 'upcoming' };
+export type Run = { at: string; trigger: 'nightly' | 'push' | 'manual'; result: 'passed' | 'failed' | 'cancelled'; seconds: number };
+export type LogLine = { at: string; level: 'info' | 'warn'; text: string };
 export type Live = {
   syncedAt: string;
   github: { publicRepos: number; createdDates: string[]; portfolio: Repo[] };
   medium: { ok: boolean; articles: Article[] };
   talks: Talk[];
+  pipeline: { ok: boolean; runs: Run[] }; // this site's own deploys, oldest first
+  log: LogLine[];                         // what this ingest did, as it happened
 };
 
 export class ContractError extends Error {}
@@ -56,6 +61,20 @@ export function checkTalks(raw: unknown): Talk[] {
   });
 }
 
+// GitHub's list of workflow runs -> the last 30 finished ones. Anything half-finished or unknown is left out.
+export function readRuns(raw: unknown): Run[] {
+  const list = (raw as { workflow_runs?: unknown } | null)?.workflow_runs;
+  if (!Array.isArray(list)) fail('pipeline runs: no list came back');
+  const TRIGGER: Record<string, Run['trigger']> = { schedule: 'nightly', push: 'push', workflow_dispatch: 'manual' };
+  const RESULT: Record<string, Run['result']> = { success: 'passed', failure: 'failed', timed_out: 'failed', startup_failure: 'failed', cancelled: 'cancelled' };
+  const runs = (list as Record<string, unknown>[]).flatMap((r) => {
+    const trigger = TRIGGER[String(r.event)], result = RESULT[String(r.conclusion)], began = Date.parse(String(r.run_started_at)), ended = Date.parse(String(r.updated_at));
+    const seconds = Math.round((ended - began) / 1000);
+    return trigger && result && seconds > 0 && seconds < 3600 ? [{ at: new Date(began).toISOString(), trigger, result, seconds }] : [];
+  });
+  return runs.sort((a, b) => a.at.localeCompare(b.at)).slice(-30);
+}
+
 export function checkLive(live: Live): Live {
   const g = live.github;
   if (!Number.isInteger(g.publicRepos) || g.publicRepos < 1 || g.publicRepos > 10_000) fail(`public repo count looks wrong: ${g.publicRepos}`);
@@ -65,6 +84,8 @@ export function checkLive(live: Live): Live {
   g.portfolio.forEach((r) => { if (!r.name) fail('portfolio repo without a name'); checkRepoUrl(r.url); notFuture(r.updated, `repo ${r.name}`); });
   live.medium.articles.forEach((a) => { if (!a.title) fail('article without a title'); checkMediumUrl(a.url); notFuture(a.date, `article ${a.title}`); });
   checkTalks(live.talks);
+  live.pipeline.runs.forEach((r) => { notFuture(r.at, 'pipeline run'); if (!Number.isInteger(r.seconds) || r.seconds < 1) fail(`pipeline run ${r.at}: bad duration`); });
+  live.log.forEach((l) => { if (!cleanText(l.text)) fail('empty line in the ingest log'); notFuture(l.at, 'log line'); });
   notFuture(live.syncedAt, 'syncedAt');
   return live;
 }
