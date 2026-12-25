@@ -8,6 +8,7 @@ import { parseRoute, routeHash } from './route.ts';
 import { pickSpot } from './nyx-spot.ts';
 import { spread } from './spread.ts';
 import { nyxChat } from './nyx-chat.ts';
+import { REASONS, addTo, asksWhy, letter, letterBody, readName, readReason, saysNothing, wantsNoName } from './letter.ts';
 
 // Filled in every night by scripts/ingest.ts (GitHub + Medium), after the data contract passes.
 // Missing locally if you haven't run `npm run ingest`; the site then falls back to built-in data.
@@ -144,7 +145,7 @@ function settle(){
  goTo(spot.x,spot.y,1);
 }
 window.nyxSettle=settle;
-const chat=nyxChat({go:(view,item)=>window.go(view,item),mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>{say.classList.remove('on');NP.hold=0;settle()}});
+const chat=nyxChat({go:(view,item)=>window.go(view,item),write:text=>{window.letterStart=text;window.go('contact')},mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>{say.classList.remove('on');NP.hold=0;settle()}});
 window.nyxChat=chat.open;$('askbtn').addEventListener('click',e=>chat.open(e.currentTarget));
 let settleT;const resettle=()=>{clearTimeout(settleT);settleT=setTimeout(settle,200)};
 addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
@@ -460,35 +461,60 @@ function contact(){
   <div class="socs"><a href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Nehaa_4833" target="_blank" rel="noopener">X</a><a href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div>
   <div class="slo"><div><b>~24h</b><span>reply p99</span></div><div><b>IST</b><span>UTC+5:30</span></div><div><b>0</b><span>ghosting incidents</span></div></div>
  </div>
- <div class="chat card"><div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· routes messages to Neha · <span id="tps">0</span> tok/s</span></div>
+ <div class="chat card"><div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· writes your letter to Neha</span></div>
   <div class="log" id="clog" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
-  <form class="say" id="cform"><input id="cin" placeholder="Type to Nyx…" autocomplete="off" aria-label="Message to Nyx"><button class="btn" type="submit">Send</button></form>
+  <form class="say" id="cform"><input id="cin" placeholder="Type to Nyx…" autocomplete="off" maxlength="2000" aria-label="Message to Nyx"><button class="btn" type="submit">Send</button></form>
   <div class="err" id="cerr"></div></div></div>`;
- const log=$('clog'),chips=$('chips'),esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let st={step:0,reason:'',name:'',msg:''},busy=false;
- const bub=(who,html)=>{const d=document.createElement('div');d.className='b '+who;d.innerHTML=html;log.append(d);log.scrollTop=log.scrollHeight;return d};
- function nyx(text,after){busy=true;const d=bub('n','<span class="typing"><i></i><i></i><i></i></span>');window.nyxMood?.('think',900);
-  setTimeout(()=>{if(!d.isConnected)return;d.textContent='';const words=text.split(' ');let i=0,t0=performance.now();window.nyxMood?.('talk',words.length*70+400);
-   const tick=()=>{if(!d.isConnected)return;d.textContent+=(i?' ':'')+words[i++];log.scrollTop=log.scrollHeight;$('tps').textContent=Math.round(i/((performance.now()-t0)/1000+.01));
+ const log=$('clog'),chips=$('chips'),MAIL='nehasharma.byte@gmail.com';
+ const fresh=()=>({reason:'',name:'',org:'',named:false,msgs:[],again:false,box:null,sync:null});let st=fresh(),busy=false;
+ const bub=(who,text='')=>{const d=document.createElement('div');d.className='b '+who;d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight;return d}; // plain text, never HTML
+ function nyx(text,after){busy=true;const d=bub('n');d.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';window.nyxMood?.('think',900);
+  setTimeout(()=>{if(!d.isConnected)return;d.textContent='';const words=text.split(' ');let i=0;window.nyxMood?.('talk',words.length*70+400);
+   const tick=()=>{if(!d.isConnected)return;d.textContent+=(i?' ':'')+words[i++];log.scrollTop=log.scrollHeight;
     if(i<words.length)setTimeout(tick,45+Math.random()*50);else{busy=false;after&&after()}};tick()},650)}
- const setChips=a=>{chips.innerHTML=a.map(c=>`<button type="button" class="chip">${c}</button>`).join('');window.nyxSettle()};
- const reasons=['Hiring an intern','Research collab','Speaking invite','Just saying hi'];
- nyx("Hi! I'm Nyx, I help Neha with her messages. What brings you here?",()=>setChips(reasons));
+ const setChips=a=>{chips.innerHTML=a.map(c=>`<button type="button" class="chip">${c}</button>`).join('');log.scrollTop=log.scrollHeight;window.nyxSettle()};
+ const CHEER={'Hiring an intern':'Oh nice! She works on ML infrastructure, LLM serving and AI security, so she\'d love to hear about it.','Research collab':'Ooh, she\'ll be excited. She loves a good open question.','Speaking invite':'Yay! She\'s spoken at a school and a university already, and DevConf is coming up next.','Just saying hi':'Hi back! Honestly, those are the best messages.'};
+ const ASK={'Hiring an intern':'What\'s the role, and when would it start?','Research collab':'What are you working on?','Speaking invite':'What\'s the event, and when is it?'};
+ // whatever is still missing comes next: a name, then the message, then the finished letter
+ const next=before=>{
+  if(!st.named)return nyx(before+(st.msgs.length?' Who should I sign it from?':' What\'s your name?'));
+  if(!st.msgs.length)return nyx(before+' '+(ASK[st.reason]||'What would you like to tell her?'));
+  nyx(before+' Here\'s your letter. Change anything you like.',showLetter)};
+ const called=n=>/&|^(dr|prof|mr|mrs|ms)\b/i.test(n)?n:n.split(' ')[0];
+ function showLetter(){
+  const {subject,text}=letter(st.reason,st.name,st.org,st.msgs),card=bub('n req'),phone=matchMedia('(pointer:coarse)').matches;
+  card.innerHTML=`<div class="mono lt">202 Accepted · press send to deliver</div><b>To:</b> ${MAIL}<br><b>Subject:</b> <span></span><textarea aria-label="Your letter to Neha. You can edit it."></textarea><div class="ltb"><a class="btn${phone?' ghost':''}" target="_blank" rel="noopener">Open in Gmail ↗</a><a class="btn${phone?'':' ghost'}">Mail app</a><button class="btn ghost" type="button">Copy</button></div>`;
+  card.querySelector('span').textContent=subject;
+  const box=card.querySelector('textarea'),[gmail,app]=card.querySelectorAll('a'),copy=card.querySelector('button');box.value=text;
+  const sync=()=>{const s=encodeURIComponent(subject),b=encodeURIComponent(box.value.replace(/\n/g,'\r\n'));app.href=`mailto:${MAIL}?subject=${s}&body=${b}`;gmail.href=`https://mail.google.com/mail/?view=cm&fs=1&to=${MAIL}&su=${s}&body=${b}`;copy.textContent='Copy';box.style.height='auto';box.style.height=Math.min(300,box.scrollHeight+2)+'px'};
+  box.oninput=sync;sync();log.scrollTop=log.scrollHeight;st.box=box;st.sync=sync;
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(`To: ${MAIL}\nSubject: ${subject}\n\n${box.value}`);copy.textContent='Copied ✓'}catch{box.focus();box.select();copy.textContent='Press Ctrl+C'}};
+  nyx('I can\'t send emails from this website, so pick one and press send yourself. Want to add something? Just type it.',()=>setChips(['Start over']))}
  function handle(t){
-  if(busy)return;chips.innerHTML='';bub('u',esc(t));
-  if(st.step===0){st.reason=t;st.step=1;
-   const r={'Hiring an intern':'Oh nice! She works on ML infrastructure, LLM serving and AI security, so she\'d love to hear about it.','Research collab':'Ooh, she\'ll be excited. She loves a good open question.','Speaking invite':'Yay! She\'s spoken at a school and a university already, and DevConf is coming up next.','Just saying hi':'Hi back! Honestly, those are the best messages.'}[t]||'Interesting! I like the unusual ones.';
-   nyx(r+" What's your name?")}
-  else if(st.step===1){st.name=t;st.step=2;nyx(`Nice to meet you, ${t}! What would you like to tell her?`)}
-  else if(st.step===2){st.msg=t;st.step=3;
-   nyx('Got it! Here\'s your message, all packed up.',()=>{
-    const subject=`${st.reason} — from ${st.name}`,mail=`mailto:nehasharma.byte@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(st.msg)}`;
-    const card=bub('n req',`<div class="mono" style="font-size:12px;margin-bottom:6px"><span style="color:#4d5a12">200 OK</span> · routed_to_human</div><b>To:</b> nehasharma.byte@gmail.com<br><b>From:</b> ${esc(st.name)} <span style="color:var(--dim)">(${esc(st.reason)})</span><br><b>Message:</b> ${esc(st.msg)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" type="button" id="cpall">Copy for email</button><a class="btn ghost" href="${mail}">Open mail app</a></div>`);
-    $('cpall').onclick=async()=>{try{await navigator.clipboard.writeText(`To: nehasharma.byte@gmail.com\nSubject: ${subject}\n\n${st.msg}`);$('cpall').textContent='Copied ✓'}catch{$('cpall').textContent='Email: nehasharma.byte@gmail.com'}};
-    nyx("I can't send emails from this website, but \"Open mail app\" has it all filled in, so you just press send. Or copy it into any email.",()=>setChips(['Start over']));});
-  }else{st={step:0,reason:'',name:'',msg:''};nyx('Let\'s start fresh. What brings you here?',()=>setChips(reasons))}
+  if(busy)return;chips.innerHTML='';bub('u',t);
+  if(/^(start over|restart|reset)$/i.test(t)){st=fresh();return nyx('Let\'s start fresh. What brings you here?',()=>setChips(REASONS))}
+  if(st.box){const was=st.box.value;st.box.value=addTo(was,t);st.sync();return nyx(st.box.value===was?'What should I add?':'Added it to your letter.',()=>setChips(['Start over']))}
+  if(!st.reason){
+   const known=REASONS.includes(t),who=!known&&/\b(i'?m|i am|my name is|this is)\b/i.test(t)?readName(t):null,said=who?who.rest:t;st.reason=known?t:readReason(t)||'Something else';
+   if(who){st.name=who.name;st.org=who.org;st.named=true}
+   if(!known&&said.split(' ').length>2&&letterBody(said))st.msgs.push(said);
+   return next(CHEER[st.reason]||(st.msgs.length?'Got it, I\'ll put that in a letter.':'Interesting! I like the unusual ones.'))}
+  if(!st.named){
+   const who=readName(t);
+   if(who){st.name=who.name;st.org=who.org;st.named=true;if(letterBody(who.rest))st.msgs.push(who.rest);return next(`${st.msgs.length?'Thanks':'Nice to meet you'}, ${called(st.name)}!`)}
+   if(wantsNoName(t)){st.named=true;return next('No problem, you can sign it yourself.')}
+   if(asksWhy(t))return nyx('Just to sign your letter, so she knows who wrote it. You can also say "skip".');
+   if(saysNothing(t))return nyx('Who should I sign it from? You can also say "skip".');
+   if(!letterBody(t))return nyx('Sure, I can draft it! First, who\'s it from?');
+   if(st.again&&t.split(' ').length<4){st.name=t.slice(0,40);st.named=true;return next(`Thanks, ${st.name}!`)} // asked twice, so it's probably just an unusual name
+   st.again=true;st.msgs.push(t);return nyx('On it, I\'ll turn that into a letter. Who should I sign it from?')}
+  if(!letterBody(t))return nyx('Sure! What should it say?');
+  st.msgs.push(t);next('Got it!')
  }
+ const asked=window.letterStart;window.letterStart=null; // someone already told the other Nyx what they want to say
+ if(asked){st.reason=readReason(asked)||'Something else';st.msgs.push(asked);st.again=true;bub('u',asked);nyx('Let\'s write it! Who should I sign it from?')}
+ else nyx('Hi! I\'m Nyx, I help Neha with her messages. What brings you here?',()=>setChips(REASONS));
  chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)handle(c.textContent)});
  $('cin').oninput=()=>$('cerr').textContent='';
  $('cform').onsubmit=e=>{e.preventDefault();const v=$('cin').value.trim();if(!v){$('cerr').textContent='Oops, you forgot to type something.';return}if(busy)return;$('cin').value='';handle(v)};
