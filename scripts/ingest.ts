@@ -4,6 +4,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { GH_USER, MEDIUM_USER, RUNS_URL, cleanText, checkLive, checkTalks, parseMediumRss, readRuns, ContractError } from './contract.ts';
 import type { Live, LogLine, Repo } from './contract.ts';
+import { checkAll } from './claims.ts';
 
 const FIXTURES = process.argv.includes('--fixtures');
 const OUT = new URL('../src/data/live.json', import.meta.url);
@@ -64,6 +65,13 @@ async function main() {
     note(`github actions: no run history tonight (${cleanText((e as Error).message, 60)})`, 'warn');
   }
 
+  // Every result on the site is compared with the file in the repo it came from. A repo that can't be reached is skipped tonight,
+  // but a number that isn't true any more stops everything (see checkLive).
+  const { missing, ...claims } = FIXTURES ? { checked: {}, wrong: [], missing: [] } : await checkAll((url) => get(url, 'text') as Promise<string>);
+  if (FIXTURES) note('claims: not checked, this is sample data', 'warn');
+  else note(`claims: ${many(Object.values(claims.checked).reduce((a, b) => a + b, 0), 'number')} checked in ${many(Object.keys(claims.checked).length, 'repo')}, ${claims.wrong.length ? `${claims.wrong.length} wrong` : 'all true'}`, claims.wrong.length ? 'warn' : 'info');
+  if (missing.length) note(`claims: couldn't open ${missing.join(', ')}`, 'warn');
+
   const talks = checkTalks(JSON.parse(await readFile(new URL('../content/talks.json', import.meta.url), 'utf8')));
   note(`talks.json: ${many(talks.length, 'talk')}, ${talks.filter((t) => t.status === 'upcoming').length} upcoming`);
 
@@ -73,6 +81,7 @@ async function main() {
     medium,
     talks,
     pipeline,
+    claims,
     log,
   });
   note('data contract: every check passed, on to the build');

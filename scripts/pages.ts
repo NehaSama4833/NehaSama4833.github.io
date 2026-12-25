@@ -27,9 +27,9 @@ function project(name: string): string {
   return `<p class="q">${note.q}</p><h2>Why I care</h2><p>${note.why}</p>${note.built ? `<h2>What I built</h2>${list(note.built)}` : ''}${parts.length ? `<h2>How it works</h2>${list(parts.map((p) => { const [a, b] = p.split('|'); return `<b>${esc(a!)}</b>${b ? `: ${esc(b)}` : ''}`; }), 'ol')}` : ''}${note.res ? `<h2>Result: ${esc(note.res)}</h2>` : ''}${note.bars ? table(note.bars.map(([label, , text]) => [label, text])) : ''}${[note.x1, note.x2].filter(Boolean).map((x) => `<p>${x}</p>`).join('')}<h2>Honest limits</h2>${list(note.sticky)}<p>${link(GH + note.repo, 'The code is on GitHub')}</p>`;
 }
 function study(name: string): string {
-  const b = BRIEFS[name]!, repo = RUNS.find(([n]) => n === name)![4];
+  const b = BRIEFS[name]!, [, , , finding, repo] = RUNS.find(([n]) => n === name)!;
   if (!b.f) return `<p class="q">${esc(b.q)}</p><h2>Why it matters</h2><p>${esc(b.why!)}</p><h2>Where it is now</h2><p>${esc(b.now!)}</p><p>I'll share the results once I trust them.</p>`;
-  return `<p class="q">${esc(b.q)}</p><h2>What I did</h2><p>${esc(b.set!)}</p><h2>Result: ${esc(b.ct!)}</h2>${table(b.bars!.map(([label, value]) => [label, `${value}${b.u}`]))}<h2>What I found</h2>${list(b.f.map(esc), 'ol')}<h2>Honest limits</h2><p>${esc(b.lim!)}</p><p>${link(GH + repo, 'The code is on GitHub')}</p>`;
+  return `<p class="q">${esc(b.q)}</p><p><b>${esc(finding)}</b></p><h2>What I did</h2><p>${esc(b.set!)}</p><h2>Result: ${esc(b.ct!)}</h2>${table(b.bars!.map(([label, value]) => [label, `${value}${b.u}`]))}<h2>What I found</h2>${list(b.f.map(esc), 'ol')}<h2>Honest limits</h2><p>${esc(b.lim!)}</p><p>${link(GH + repo, 'The code is on GitHub')}</p>`;
 }
 const MAIL = link('mailto:nehasharma.byte@gmail.com', 'nehasharma.byte@gmail.com'), PDF = link('/Neha-Sharma-Resume.pdf', 'one-page résumé (PDF)');
 const TEXT: Record<string, () => string> = {

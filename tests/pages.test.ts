@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { SITE, data, fill, preview } from '../scripts/pages.ts';
+import { MADE, made } from '../scripts/previews.ts';
 import { PAGES, pageOf } from '../src/pages.ts';
 import { NOTES } from '../src/notes.ts';
 import { RUNS } from '../src/catalog.ts';
@@ -49,8 +50,10 @@ test('the menu in the page and the list of pages agree', () => {
   for (const [, id, href] of menu) assert.equal(PAGES.find((p) => p.view === id && !p.item)?.path, href);
 });
 
-test('every page has a preview of the right size (make them with: npm run previews)', () => {
+test('every page has an up-to-date preview of the right size (make them with: npm run previews)', () => {
+  const log = JSON.parse(readFileSync(MADE, 'utf8')) as Record<string, string>;
   for (const page of PAGES) {
+    if (page.view) assert.equal(log[preview(page).slice(10, -4)], made(page), `${page.path}: something on the card changed`);
     const file = here(`public${preview(page)}`);
     assert.ok(existsSync(file), `${page.path} has no preview yet`);
     const jpg = readFileSync(file), at = jpg.findIndex((b, i) => b === 0xff && (jpg[i + 1] === 0xc0 || jpg[i + 1] === 0xc2)); // where a JPG says how big it is

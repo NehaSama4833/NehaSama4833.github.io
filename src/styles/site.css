@@ -593,3 +593,5 @@ html:not(.js) main{display:block;height:auto;max-width:760px;margin:0 auto;paddi
 @media (min-width:821px) and (max-height:620px){#graph:not(.list) .nd:not(.self) small{display:none}#cform{padding-right:168px}}
 /* copy the address of a notebook or a study */
 .nbbar .copylink{margin-left:8px}.rbp header .copylink{margin-left:auto;min-height:44px;padding:0 10px;border:0;background:none;color:var(--dim);font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.rbp header .copylink:hover{color:var(--ink)}
+/* the number of results that were checked against the repo last night */
+.pg .proof{margin:8px 0 0;font:700 21px/1.25 Caveat;color:#4c6212}.rbp .proof{margin:10px 0 14px;font:400 12px/1.5 "JetBrains Mono",monospace;color:#4c6212}html.dark .rbp .proof{color:#cfdc80}

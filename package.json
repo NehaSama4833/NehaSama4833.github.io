@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "exam": "node nyx/exam.ts",
     "resume": "node scripts/resume.ts",
-    "previews": "node scripts/previews.ts"
+    "previews": "node scripts/previews.ts",
+    "claims": "node scripts/claims.ts"
   },
   "engines": {
     "node": ">=22"
