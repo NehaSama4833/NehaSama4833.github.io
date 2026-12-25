@@ -106,6 +106,8 @@ test('months and start dates are compared with what she is looking for', () => {
   assert.deepEqual([marks('python, start in may'), marks('she may like python'), marks('python from january'), marks('python, summer internship'), marks('python asap'), marks('python, start July 2027')],
     [{ Python: true, 'May 2027': true }, { Python: true }, { Python: true, 'one day': null }, { Python: true, 'summer 2027': true }, { Python: true, 'right away': null }, { Python: true, 'July 2027': null }]);
   assert.deepEqual(marks('can she join next month'), { 'next month': null });
+  assert.equal(job('can she come from may to august')!.text, "May to August is about 4 months, which fits the 3 to 6 she's looking for. May 2027 is when she wants to start.");
+  assert.deepEqual([marks('python, June - December 2027'), marks('python, nov 2027 to feb 2028'), marks('python, graduating Dec 2027 - June 2028'), marks('python. interviews from january to march')], [{ Python: true, 'June to December': null, 'June 2027': true }, { Python: true, 'November to February': true, 'November 2027': null }, { Python: true, 'the 2027 to 2028 batch': true }, { Python: true }]);
   assert.match(job('12 month internship')!.text, /12 months is longer than the 3 to 6 she's looking for, so ask her\./);
   assert.match(job('python, 3+ years of experience')!.text, /You asked for 3 years of experience\. She is still a student, class of 2028\./);
 });
@@ -171,6 +173,7 @@ test('counting matches the projects on the site', () => {
   const listed = kinds.flatMap((l) => kind(l)!.projects), total = Number(/(\d+) projects/.exec(line('Neha has 15'))![1]);
   assert.equal(new Set(listed).size + 1, total, 'every project has a kind, except the site itself');
   assert.equal(count([line('AI security projects')], 15)!.text, '3 of her 15 projects are about AI security: flowguard, promptsentinel and fuuin.');
+  assert.match(count([line('AI security projects')], 15, 'what share of her work is security')!.text, /flowguard, promptsentinel and fuuin\. That's 20%\.$/);
   assert.equal(count(kinds, 15)!.text, 'LLM serving has the most, 6 projects. MLOps reliability has 5 and AI security has 3.');
   assert.equal(count([], 15), null);
 });

@@ -357,7 +357,7 @@ export class Nyx {
     if (skill === 'do:until') return until(about.map((i) => ({ name: this.topics[own]!.args?.[this.topics[i]!.id] ?? this.topics[i]!.label, lines: read(i) })), question, now);
     if (skill === 'do:sum') return sum(about.flatMap((i) => { const { label, sum: numbers } = this.topics[i]!, fact = read(i)[0]; return numbers && fact ? [{ name: label, line: fact, sum: numbers }] : []; }));
     const all = this.topics[about[0]!]?.id === 'projects', kinds = (all ? mine : about.flatMap(read)).filter((l) => kind(l));
-    return count(kinds, Number(/(\d+) projects/.exec(line(/\d+ projects/) ?? '')?.[1] ?? 0) || null);
+    return count(kinds, Number(/(\d+) projects/.exec(line(/\d+ projects/) ?? '')?.[1] ?? 0) || null, question);
   }
 
   // For her notebook: the same answer, with the steps in between.
