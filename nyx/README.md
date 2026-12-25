@@ -1,6 +1,6 @@
 # Nyx's brain
 
-Nyx is the robot on [pod/neha](https://nehavoc.dev). Click her and ask something about Neha, or [look inside her head](https://nehavoc.dev/#projects/nyx) while she thinks. Her brain is a language model with about one million weights, trained from random numbers on an ordinary 4-core CPU in about two hours. It runs inside the visitor's browser, so nothing anyone types is sent anywhere.
+Nyx is the robot on [pod/neha](https://nehavoc.dev). Click her and ask something about Neha, or [look inside her head](https://nehavoc.dev/#projects/nyx) while she thinks. Her brain is a language model with about one million weights, trained from random numbers on an ordinary 4-core CPU in about two and a half hours. It runs inside the visitor's browser, so nothing anyone types is sent anywhere.
 
 She is not trying to be ChatGPT. She has one job: answer questions about Neha **without making anything up**.
 
@@ -36,7 +36,7 @@ Her brain makes the plan, because messy questions are what a language model is g
 ## What keeps her honest
 
 - **Digits are locked.** While she writes, she can only pick a digit if it follows the same words on the fact sheet.
-- **Every sentence is checked.** It must be word for word from the fact sheet, or one she was taught in `lessons.txt`. She can't repeat herself either, and a question about two things has to get the main fact about each. If an answer fails, visitors get the fact-sheet lines instead.
+- **Every sentence is checked.** It must be word for word from the fact sheet, or one she was taught for that topic in `lessons.txt`. (That last part is new in v3. v2 sometimes mixed up her small talk, and the gate didn't look for it.) She can't repeat herself either, and a question about two things has to get the main fact about each. If an answer fails, visitors get the fact-sheet lines instead.
 - **She reads, she doesn't memorise.** In training, the numbers and some of the words on the sheet kept being swapped at random, so copying what's in front of her was the only thing that worked. That's why editing the sheet changes her answers without training again.
 - **Trick messages have nothing to grab.** She has no hidden instructions to leak, and she can't write a sentence that isn't on the sheet or in her lessons.
 
@@ -44,21 +44,23 @@ Her brain makes the plan, because messy questions are what a language model is g
 
 ## How well she does
 
-Graded with the exact code visitors run. A wrong topic means she gave a true answer to a different question.
+Graded with the exact code visitors run. A wrong topic means she gave a true answer to a different question. For a question that needs thinking, right means the right plan and the right answer.
 
 | Test | Right | Asked back | Wrong topic |
 | --- | --- | --- | --- |
 | Sealed final exam, first sitting (255 questions) | 89.0% | 5.5% | 5.5% |
 | The same exam after more lessons, taken by a copy that never studied it | 91.4% | 3.5% | 5.1% |
 | Fresh paper, v1 (231 questions, at most 20 of which came up word for word in training) | 89.2% | 2.6% | 8.2% |
-| The same fresh paper, v2, the Nyx on the site | 87.4% | 5.2% | 7.4% |
+| The same fresh paper, v2 | 87.4% | 5.2% | 7.4% |
+| The same fresh paper, v3, the Nyx on the site (none of it in her lessons) | 88.7% | 4.3% | 6.9% |
+| Thinking in steps, v3 (116 questions she never saw) | 93.1% | 2.6% | 4.3% |
 
 - **Strangers:** of 2,200 questions by other people that have nothing to do with Neha ([Natural Questions](https://github.com/google-research-datasets/natural-questions) and the held-out part of CLINC150), she turned down or asked back on 96%. For the other 4% she offered a fact about Neha that had nothing to do with it.
-- **Two questions in one:** 360 of 360 answers to things like "diploma and email", asked in the middle of a chat, had the main fact about both.
-- **Nothing invented:** a separate check of 927 answers found no sentence and no number that wasn't on the fact sheet or in her lessons.
+- **Two questions in one:** 316 of 316 answers to things like "diploma and email", asked in the middle of a chat, had the main fact about both.
+- **Nothing invented:** a separate check of 1085 answers found no sentence and no number that wasn't on the fact sheet, in her lessons for that topic, or in the steps she shows.
 - **Speed:** about 500 tokens a second and 0.15 seconds per answer on a cloud CPU. Not measured on a real phone yet.
 
-She was taught in four sessions: from scratch (40 minutes), with naturally worded questions (25), with unfamiliar words mixed in (18), and once more when Neha's open source work changed (16). Each one ended with a few minutes going over papers that had already been graded. The first version was the average of sessions two and three. `brain.bin` is four parts session four and one part that first version: more sure of the new facts, and steadier than session four alone.
+She was taught in five sessions: from scratch (40 minutes), with naturally worded questions (25), with unfamiliar words mixed in (18), once more when Neha's open source work changed (16), and then how to think in steps (about 50, in three rounds with better lessons each time). Each session ended with a few minutes going over papers that had already been graded. v1 was the average of sessions two and three. v2 was four parts session four and one part v1. v3 is two parts the end of session five and one part the moment before she went over the old papers.
 
 When the facts changed, the exam answers about them changed too (two questions on the fresh paper). All versions above are graded with the current answers.
 

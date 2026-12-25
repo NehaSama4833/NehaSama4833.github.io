@@ -10,9 +10,10 @@
 //
 // A question that needs thinking:  question -> pick a kind of step -> pick what it is about -> nyx-steps.ts works it out.
 // She only makes the plan. The sums are done by code, from the fact sheet, and every step is shown.
-import { type Check, type Places, type Sum, type Worked, count, find, fit, kind, sum, until, zone } from './nyx-steps.ts';
+import { TOTAL, type Check, type Places, type Sum, type Worked, count, find, fit, kind, sum, until, zone } from './nyx-steps.ts';
 
-type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; plain?: string; sum?: Sum; args?: Record<string, string> };
+type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; plain?: string; says?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
+// says: everything she may answer on a topic without facts. own: sentences she was taught for this topic, next to its facts. plain: what she says if there's nothing to work out
 type Header = {
   shape: { vocab: number; dim: number; layers: number; heads: number; hidden: number; context: number };
   unsure: number; special: string[]; chars: string[]; merges: [string, string][]; topics: Topic[];
@@ -43,6 +44,7 @@ export const GONE = "That's not on my sheet any more. Neha would know."; // when
 const LOOKS_LIKE_LINK = /https?:\/\/\S+/g;
 const LONGEST = 6000, JOB_WORDS = /\b(intern|internship|role|responsibilities|requirements?|required|qualifications?|hiring|position|candidate|stipend|salary|apply|skills|duration|eligibility|looking for|about us|about the job|job description)\b/g;
 const ABOUT = new Set(['do:until', 'do:count', 'do:sum']); // these need to know what they are about
+const pickOne = (lines: string[], random: () => number): string => lines[Math.floor(random() * lines.length)] ?? GONE;
 const TWO_THINGS = /\w (and|plus|also|&|\+) \w|\w ?[,;?] \w/;
 const PIECES = / ?[A-Za-z]+| ?[0-9]| ?[^\sA-Za-z0-9]|\s/gu;
 
@@ -268,7 +270,7 @@ export class Nyx {
 
     // 1. pick a topic
     const foreign = this.topics.findIndex((t) => t.id === 'hindi');
-    if (!/[a-z0-9]/.test(text) && /\p{L}/u.test(question)) return done({ topic: 'hindi', text: this.topics[foreign]!.plain!, topics: [guess(foreign, 1)], source: 'nyx' }); // a script she can't read
+    if (!/[a-z0-9]/.test(text) && /\p{L}/u.test(question)) return done({ topic: 'hindi', text: this.topics[foreign]!.says![0]!, topics: [guess(foreign, 1)], source: 'nyx' }); // a script she can't read
     const before = this.topics.findIndex((t) => t.id === earlier), words = [s['<q>']!, ...this.encode(text).slice(0, 72), s['<look>']!];
     // "cgpa and email" stands on its own, so what came before would only distract her
     feed(before >= 0 && !(TWO_THINGS.test(text) && this.asksTwoThings(words)) ? [s['<prev>']!, lo + before, ...words] : words);
@@ -314,7 +316,7 @@ export class Nyx {
     const read = plain.flatMap((l) => [s['<f>']!, ...this.encode(l)]);
     const about = chosen.map((i) => guess(i, odds[i]!)), topic = this.topics[first]!.id;
     const links = lines.flatMap((l) => [...l.matchAll(LOOKS_LIKE_LINK)].map(([url]) => ({ label: nameLink(url), url })));
-    const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || this.topics[first]!.plain || GONE;
+    const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || pickOne(this.topics[first]!.says ?? [GONE], random);
     if (missing || read.includes(s['<unk>']!)) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     feed([s['<facts>']!, ...read, s['<say>']!]);
 
@@ -333,7 +335,9 @@ export class Nyx {
       feed([id]);
     }
     const answer = said.map((i) => this.list[i]).join('').trim();
-    if (!finished || !this.honest(answer, plain) || !complete(answer, found.map(({ facts }) => facts))) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
+    const small = chosen.length === 1 ? this.topics[first]!.says : undefined; // small talk: only this topic's own lines, so nobody who says "yo" gets the message for someone who is hurting
+    if (small) return done({ topic, text: small.includes(answer) ? answer : pickOne(small, random), topics: about, source: 'nyx' }, links);
+    if (!finished || !this.honest(answer, plain, chosen) || !complete(answer, found.map(({ facts }) => facts))) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);
   }
 
@@ -357,7 +361,9 @@ export class Nyx {
     if (skill === 'do:zone') return zone(question, places, now, line(/time zone/i));
     if (skill === 'do:until') return until(about.map((i) => ({ name: this.topics[own]!.args?.[this.topics[i]!.id] ?? this.topics[i]!.label, lines: read(i) })), question, now);
     if (skill === 'do:sum') return sum(about.flatMap((i) => { const { label, sum: numbers } = this.topics[i]!, fact = read(i)[0]; return numbers && fact ? [{ name: label, line: fact, sum: numbers }] : []; }));
-    const all = this.topics[about[0]!]?.id === 'projects', kinds = (all ? mine : about.flatMap(read)).filter((l) => kind(l));
+    // "how many projects in total" is about all of them, unless one kind is named: "how many security projects in total"
+    const words = question.toLowerCase().split(/[^a-z]+/), named = about.some((i) => this.topics[i]!.label.toLowerCase().split(' ').some((w) => w !== 'projects' && words.includes(w)));
+    const all = this.topics[about[0]!]?.id === 'projects' || (TOTAL.test(question) && !named), kinds = (all ? mine : about.flatMap(read)).filter((l) => kind(l));
     return count(kinds, Number(/(\d+) projects/.exec(line(/\d+ projects/) ?? '')?.[1] ?? 0) || null, question);
   }
 
@@ -397,8 +403,9 @@ export class Nyx {
   }
 
   // Rule 2.
-  honest(answer: string, facts: string[]): boolean {
-    const allowed = [...facts.flatMap(sentences), ...this.header.said].sort((a, b) => b.length - a.length);
+  honest(answer: string, facts: string[], chosen: number[]): boolean {
+    const own = chosen.flatMap((i) => this.topics[i]!.own ?? this.topics[i]!.says?.flatMap(sentences) ?? []);
+    const allowed = [...facts.flatMap(sentences), ...this.header.said, ...own].sort((a, b) => b.length - a.length);
     let rest = answer;
     while (rest) {
       const next = allowed.find((s) => rest === s || rest.startsWith(`${s} `));

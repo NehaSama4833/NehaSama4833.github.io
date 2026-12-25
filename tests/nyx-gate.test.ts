@@ -21,7 +21,7 @@ test('the grades on file are real: some of them get marked again', () => {
 });
 
 test('what the site and the model card say about her is what the registry says', () => {
-  const { results, thinking = '', invented } = live[0]!, one = (r: string, c = 'r') => (100 * share(r, c)).toFixed(1), app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), card = readFileSync(new URL('../nyx/README.md', import.meta.url), 'utf8');
+  const { results, thinking = '', invented } = live[0]!, one = (r: string, c = 'r') => (100 * share(r, c)).toFixed(1), app = readFileSync(new URL('../src/catalog.ts', import.meta.url), 'utf8'), card = readFileSync(new URL('../nyx/README.md', import.meta.url), 'utf8');
   assert.ok(app.includes(`${Math.round(100 * share(results, 'r'))}% right on questions she had never seen, and ${invented.found} of ${invented.answers} answers made up.`));
   assert.ok(card.includes(`| ${one(results)}% | ${one(results, 'a')}% | ${one(results, 'w')}% |`), 'fresh paper');
   assert.ok(card.includes(`| ${one(thinking)}% | ${one(thinking, 'a')}% | ${one(thinking, 'w')}% |`), 'thinking paper');

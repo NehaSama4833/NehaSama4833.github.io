@@ -56,8 +56,16 @@ export function correct(reply: Reply, { want, words }: Pick<Question, 'want' | '
   return want.some((w) => w === plan.join(' ') || plan.includes(w)) && words.every((w) => reply.text.toLowerCase().includes(w.toLowerCase()));
 }
 
+// Each question is asked once, even if two checks need the answer.
+const asked = new WeakMap<Nyx, Map<string, Reply>>();
+function answer(nyx: Nyx, { q, earlier }: Pick<Question, 'q' | 'earlier'>): Reply {
+  const known = asked.get(nyx) ?? new Map<string, Reply>(), key = `${earlier ?? ''}|${q}`, reply = known.get(key) ?? nyx.ask(q, { earlier, now: EXAM_DAY });
+  asked.set(nyx, known.set(key, reply));
+  return reply;
+}
+
 export function mark(nyx: Nyx, question: Question): 'r' | 'a' | 'w' {
-  const reply = nyx.ask(question.q, { earlier: question.earlier, now: EXAM_DAY });
+  const reply = answer(nyx, question);
   return !reply.topic ? 'a' : correct(reply, question) ? 'r' : 'w';
 }
 
@@ -84,18 +92,31 @@ export function grounded(question: string, reply: Reply, nyx: Nyx): boolean {
   return (reply.text.match(/\d+(?:[.:]\d+)*/g) ?? []).every((n) => numbers.has(n)) && names.every((n) => from.includes(n.toLowerCase()));
 }
 
+// What she was taught to say about each topic, read from the lessons themselves.
+function taught(): Map<string, string> {
+  const own = new Map<string, string>();
+  let topic = 'any';
+  for (const l of text('lessons.txt').split('\n')) {
+    topic = /^\[([^[\]]+)\]/.exec(l)?.[1] ?? (l.startsWith('[[') ? 'any' : topic);
+    const line = /^(?:say|plain): (.+)/.exec(l)?.[1];
+    if (line) own.set(topic, `${own.get(topic) ?? ''} ${line.replace(/\{[\w.+]+\}/g, ' ')}`);
+  }
+  return own;
+}
+
 // Everything she says on all the papers, checked by code that shares nothing with the check inside nyx-brain.ts.
 export function invented(nyx: Nyx): { answers: number; found: number } {
-  const known = `${text('fact-sheet.md')} ${nyx.header.said.join(' ')} ${nyx.topics.map((t) => t.plain ?? '').join(' ')} ${GONE}`.replace(/\s+/g, ' '), workedOut = /^(It's \d{1,2}:\d\d for her right now\.|.+ (is|isn't) on her list\.)$/;
-  const number = (n: string) => new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?!\\d)`).test(known);
+  const own = taught(), sheet = text('fact-sheet.md'), workedOut = /^(It's \d{1,2}:\d\d for her right now\.|.+ (is|isn't) on her list\.)$/;
+  const number = (n: string, known: string) => new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?!\\d)`).test(known);
   let answers = 0, found = 0;
   for (const name of ['practice', 'final', 'fresh', 'steps'] as const) for (const { q, earlier } of paper(name)) {
-    const reply = nyx.ask(q, { earlier, now: EXAM_DAY });
+    const reply = answer(nyx, { q, earlier });
     if (!reply.topic) continue;
     answers++;
     if (reply.source === 'steps') { if (!grounded(q, reply, nyx)) found++; continue; }
     const said = reply.text.split(/(?<=[.?!]) /).filter((s) => !workedOut.test(s));
-    if (said.some((s) => !known.includes(s) || (s.match(/\d+(?:\.\d+)?/g) ?? []).some((n) => !number(n)))) found++;
+    const known = `${sheet} ${reply.topics.map((t) => own.get(t.id) ?? '').join(' ')} ${own.get('any')} ${GONE}`.replace(/\s+/g, ' '); // lines for another topic don't count
+    if (said.some((s) => !known.includes(s) || (s.match(/\d+(?:\.\d+)?/g) ?? []).some((n) => !number(n, known)))) found++;
   }
   return { answers, found };
 }
