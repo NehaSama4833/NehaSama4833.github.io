@@ -18,7 +18,7 @@ export const NOTES: Record<string, Note> = {
   dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','7 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
    a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
    o:[[548,80,190,82]],t:[[548,138,'pinned, no CDN ✓',18,'middle'],[440,295,'no backend =',17,'start'],[440,315,'nothing to hack',17,'start']]},
-  res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',175,'~175 KB'],['fonts',112,'~112 KB'],['CSS',11,'~11 KB']],max:175,hi:0,
+  res:'what your browser downloads (KB, gzipped)',bars:[['the page itself',63,'~63 KB'],['Nyx in 3D, loaded last',125,'~125 KB'],['fonts',112,'~112 KB'],['CSS',13,'~13 KB']],max:125,hi:0,
   x1:'Things that broke while I built it: a grey blank page, a word swarm nobody could read, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
   x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model: <a href="/security/">Security</a>.',repo:'NehaSama4833.github.io'},
 
