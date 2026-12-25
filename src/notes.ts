@@ -4,6 +4,7 @@ export type Note = {
   date: string; title: string; kanji: string; q: string; why: string; sticky: string[]; repo: string;
   built?: string[]; res?: string; bars?: [label: string, value: number, text: string][] | null; max?: number; hi?: number; x1?: string; x2?: string;
   dia?: { n: Box[]; a: number[][]; r?: number[][]; o?: number[][]; t?: [x: number, y: number, text: string, size: number, anchor: string][] };
+  toy?: true; // there's a slider: the experiment runs again in the browser (src/overload.ts, src/peeking.ts)
   lab?: true; // Nyx: her notebook has a live look inside her head instead of a diagram
 };
 
@@ -13,7 +14,7 @@ const N = (x: number, y: number, w: number, h: number, title: string, small: str
 export const NOTES: Record<string, Note> = {
  'pod-neha':{date:'Dec 2026',title:'pod/neha',kanji:'= this website',q:'Can my portfolio be a project, not just a page about projects?',
   why:'I didn\'t want a site that only <span class="u">lists</span> what I built. I wanted the site itself to be built like an <span class="hl">MLOps system</span>, tested like one, and <span class="rd">secured</span> like one.',
-  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 7 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her, or ask her about me. <a href="/projects/nyx/">Her brain has its own notebook</a>','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
+  built:['a home where ~1,500 words swarm into shapes','a pod with 7 containers, each one a pipeline stage','Nyx: a 3D robot. Drag her, ask her about me, or paste a job ad. <a href="/projects/nyx/">Her brain has its own notebook</a>','a hand-drawn notebook and a real address for every project','a nightly pipeline: ingest → validate → build → deploy','<span class="hl">97 of my own numbers</span>, checked against my repos every night. One wrong and nothing ships'],
   sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx\'s brain is tiny (1.1 MB, loaded only if you chat): one topic, English only','tests cover the data, the links, the layout maths and Nyx\'s honesty. Not the rest yet'],
   dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','7 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
    a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
@@ -45,9 +46,9 @@ export const NOTES: Record<string, Note> = {
   dia:{n:[N(10,20,170,60,'workload.py','Poisson, intended send',L),N(240,20,180,60,'clients.py','open-loop · closed-loop',Y),N(240,140,180,60,'server.py','mock SSE LLM · 4 slots',P),N(470,140,160,60,'GET /_truth','true token times',G),N(240,265,180,60,'compare.py','client p99 vs truth',R)],
    a:[[184,50,236,50],[330,84,330,136],[424,170,466,170],[330,204,330,261],[550,204,424,290]],
    o:[[330,295,220,86]],t:[[20,160,'closed-loop clocks',18,'start'],[20,180,'start late = hides',18,'start'],[20,200,'the queue wait!',18,'start']]},
-  res:'E2E p99 under overload (seconds)',bars:[['truth',18.5,'18.5 s'],['open-loop',18.4,'18.4 s'],['closed-loop',1.3,'1.3 s !!']],max:18.5,hi:2,
-  x1:'Under overload the closed-loop client reported p99 = <b class="rd">1.3 s</b>. The truth was <b>18.5 s</b>. The open-loop client matched truth within ~1% everywhere.',
-  x2:'GuideLLM audit: at light load its TTFT p99 matched the truth (0.047 vs 0.046 s).',repo:'plumbline'},
+  res:'E2E p99 under overload (seconds)',bars:[['truth',18.5,'18.5 s'],['open-loop',18.4,'18.4 s'],['closed-loop',1.3,'1.3 s !!']],max:24.5,hi:2,toy:true,
+  x1:'The open-loop client matched the truth within ~1% everywhere.',
+  x2:'I also checked GuideLLM, a real tool. Fine at light load: 0.047 vs 0.046 s.',repo:'plumbline'},
 
  Routewise:{date:'31 Oct 2026',title:'Routewise',kanji:'= route wisely',q:'Send requests to the cached backend: help or backfire?',
   why:'Lots of LLM requests share a long prefix (system prompt, chat history). Send them where it\'s <span class="u">already cached</span> and you skip prefill. Sounds free. <span class="rd">It isn\'t.</span>',
@@ -166,7 +167,7 @@ export const NOTES: Record<string, Note> = {
   dia:{n:[N(10,20,170,60,'baseline','2% error rate',L),N(10,140,170,60,'canary','new version',Y),N(250,80,170,64,'look every hour','500 req per arm',P),N(470,80,160,64,'stopping rule','naive · calibrated · SPRT',G),N(470,220,160,60,'roll back?','',R)],
    a:[[184,50,246,100],[184,170,246,130],[424,112,466,112],[550,148,550,216]],
    o:[[550,112,200,90]],t:[[330,230,'20 looks =',20,'middle'],[330,252,'22% false rollbacks',20,'middle']]},
-  res:'false rollbacks with NO regression',bars:[['fixed horizon',5.1,'5.1%'],['naive peeking',21.5,'21.5%'],['calibrated',5.1,'5.1%'],['mixture SPRT',.6,'0.6%']],max:21.5,hi:2,
+  res:'false rollbacks with NO regression',bars:[['fixed horizon',5.1,'5.1%'],['naive peeking',21.5,'21.5%'],['calibrated',5.1,'5.1%'],['mixture SPRT',.6,'0.6%']],max:21.5,hi:2,toy:true,
   x1:'Calibrated rules keep 5% and still catch a 4% canary after <b>~2.4 looks</b> instead of 20.',
-  x2:'The always-valid test is very conservative (0.6%) and loses power on small regressions.',repo:'mihari'}
+  x2:'The always-valid test (0.6%) is so careful, it misses small ones.',repo:'mihari'}
 };

@@ -4,7 +4,7 @@ import type { Guess, Look } from './nyx-brain.ts';
 
 type Draw = (svg: SVGSVGElement, topics: Guess[], needs: number) => void; // the hand-drawn bars
 
-const TRY = ['whats her cgpa', 'how long until she graduates', '9am in new york', 'is she free'];
+const TRY = ['how long until she graduates', '9am in new york', 'is she free'];
 
 export function lookInside(root: HTMLElement, draw: Draw): () => void {
   root.innerHTML = `<form class="lookin"><input value="we need python and go" maxlength="160" autocomplete="off" aria-label="A question for Nyx"><button type="submit">think</button></form>
@@ -39,7 +39,7 @@ export function lookInside(root: HTMLElement, draw: Draw): () => void {
     }
     const said = step(steps.childElementCount + 1, reply.topic ? 'answers' : 'asks back');
     add(said, 'span', 'said', reply.text);
-    add(said, 'small', '', `${Math.round(reply.ms)} ms${reply.source === 'sheet' ? ', word for word from the sheet' : reply.source === 'steps' ? ', she planned it and code did the sums' : ''}`);
+    add(said, 'small', '', `${Math.round(reply.ms)} ms${reply.source === 'sheet' ? ', word for word from the sheet' : reply.source === 'steps' ? ', sums done by code' : ''}`);
   }
 
   function ask(question: string) {
