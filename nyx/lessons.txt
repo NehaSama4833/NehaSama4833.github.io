@@ -8,6 +8,7 @@
 # after: only asked as a follow-up, right after this same topic.
 # --    starts another set of questions and answers for the same topic.
 # A sentence with a number in it must always come from a fact line, never from a "say:".
+# sum:  which two numbers on a project's line she can do maths with: "share 1 2" is the 1st out of the 2nd, "times 3 2" is how many times the 2nd fits in the 3rd.
 
 # ---------- word lists used below ----------
 {S} = she|neha|she|neha|neha sharma
@@ -79,7 +80,6 @@ ask: (when|what year|which year|in which year) (does|will|is|would) {S} (graduat
 ask: {P} (graduation year|graduation date|passing year|passout year|batch|class|graduation|year of graduation|expected graduation|year)
 ask: (what|which) (year|batch|sem|semester|class) is {S} (in|from|in right now|)
 ask: is {S} (a|in|in the|in her) (first|second|third|fourth|final|last|1st|2nd|3rd|4th) year (student|of college|)
-ask: how many (years|semesters) (are left|left|does {S} have left|until {S} graduates|of college left)
 ask: is {S} (a fresher|about to graduate|graduating soon|a junior|a senior|a recent graduate|a graduate|done with college)
 ask: (class of what|class of|batch|graduation|graduation year|year of study|when is graduation)
 say: {1}
@@ -132,10 +132,18 @@ say: {1} If a model has to stay up or stay safe, she's into it.
 
 [internships] internships > contact
 fact: She is open to internships
+fact: She is looking for a 3 to 6 month
+ask: (when|from when|what month) (can|could|will|is|would) {S} (start|join|available|free to join|start working|begin|available from|available to start|come)
+ask: when (does|would|did) {S} (want|like|plan|hope) to (start|begin|join|intern)( her internship| an internship| working|)
+ask: how long (an internship|of an internship|a stay) (does|would) {S} (want|like|look for|prefer)
+ask: (which|what) (months|dates|period|time of year) (is|does) {S} (looking for|want|free|available|have in mind)( for an internship|)
+ask: how many months (does|would) {S} want to (intern|stay|work)
+ask: from when is {S} (free|available|looking)( for an internship|)
+ask: what (kind|sort|type|length) of internship (does|is) {S} (want|looking for|need|after)
 ask: {WE} (have|has|got) (an|a|one|) {ROLE} (intern|internship|engineer|engineering|developer|) (opening|position|role|vacancy|slot|opportunity) (for her|for neha|open|)
 ask: {WE} (have|has|got) (an|a|) {ROLE} (intern|internship|) (opening|position|role|vacancy|slot|opportunity), (would|is|might|could) (she|neha) (be |)(interested|available|open to it|up for it|a fit|free|keen)
 ask: (looking for|need|hiring|we need|searching for) (a|an|) {ROLE} (intern|interns|engineer|developer), (is|would) (she|neha) (available|interested|free|looking)
-ask: (can|could|may) (i|we) (hire|recruit|take|get) {O} (for|this|in|over) (the |)(summer|winter|next semester|next year|a month|six months|three months)
+ask: (can|could|may) (i|we) (hire|recruit|take|get) {O} (for|this|in|over) (the |)(summer|winter|next semester|next year)
 ask: (summer|winter|six month|part time|remote|paid|unpaid) (internship|intern|internships) (possible|available|for her|with her|)
 ask: is {S} (open|available|looking|searching|free|up|ready|hunting) (for|to) (an|a|any|) (internship|internships|intern role|intern roles|job|jobs|work|opportunities|roles|position|hiring|offers|summer internship|placement|remote internship|remote work)
 ask: (can|could|may|how can|how do) {WE} (hire|recruit|offer a job to|offer an internship to|get|employ|onboard|take) {O} (as an intern|for an internship|for our team|)
@@ -146,9 +154,9 @@ ask: (open to|available for|up for|looking for|free for) (internships|an interns
 ask: does {S} (want|need|take|accept|do) (an|a|any|) (internship|internships|work|freelance work|offers|part time work|new role)
 ask: is {S} (open to work|on the job market|hireable|employed|taking interviews|interested in a role|interested in joining us|free this summer|available this summer|available for hire)
 ask: (would|will|can) {S} (join|intern at|work for|work with|intern with) (us|our company|my company|our startup|a startup|a big company|our lab)
-say: Yes! {1} An email to her is the quickest way in.
-say: {1} Write to her and tell her what the role is about.
-say: She is! {1}
+say: Yes! {1} {2}
+say: {1} {2} Write to her and tell her what the role is about.
+say: She is! {1} {2} An email to her is the quickest way in.
 
 [where] where she is > contact
 fact: Neha Sharma is a computer engineering student
@@ -193,6 +201,7 @@ say: {1} I'm the proof: she gave a web page a robot.
 fact: She works on ML infrastructure
 fact: Neha has 15 projects
 fact: Every finished study has tests
+ask: (is|would) {S} (be |)good enough (for|to work at) (google|amazon|microsoft|nvidia|a big company|faang|us|our team|a startup|a job like this)
 ask: what makes {O} (stand out|the right person|worth hiring|better|special|different) (from other candidates|from the rest|from others|among students|as a candidate|as an engineer|)
 ask: (how|why) (does|would|is) {S} (stand out|different|different from other students|better than other candidates|a good choice)
 ask: (what are|list|) (the |)(strengths|strong points|key strengths|highlights|achievements) of (neha|her)
@@ -282,6 +291,7 @@ say: {1.2+} Open the notebook for the diagram and the limits.
 
 [p:fuuin] fuuin > projects/fuuin :: project
 names: fuuin|fuuin|fuuin|fuin|fu uin|fuunin|fuuiin
+sum: share 1 2
 fact: fuuin asks
 ask: (can|could|how can|how do|is there a way for) (you|she|we|i|one) (to|) (tell|know|check|detect|find out) if (a|an|the) (model|model file|checkpoint|weights file|ai model) is (safe|infected|poisoned|dangerous|bad|harmful|a virus)
 ask: (malicious|infected|unsafe|poisoned|backdoored|dangerous) (model|pickle|checkpoint) (files|file|scanner|detection|detector|scan)
@@ -292,6 +302,7 @@ ask: (malware|virus|viruses) (in|inside|hidden in) (models|model files|ai models
 
 [p:plumbline] plumbline > projects/plumbline :: project
 names: plumbline|plumbline|plumbline|plumb line|plumb-line|plumline|plumbine
+sum: times 3 2
 fact: plumbline asks
 ask: how (wrong|accurate|reliable|honest|correct) are (llm|latency|llm latency|performance|serving) (benchmarks|numbers|measurements|benchmark tools)
 ask: (can i trust|are|do) (llm|latency|serving) (benchmarks|benchmark numbers) (wrong|lying|lie|correct|)
@@ -330,6 +341,7 @@ ask: (llm|api|model) (outages|outage|failures|downtime)
 
 [p:scalesim] scalesim > projects/scalesim :: project
 names: scalesim|scalesim|scalesim|scale sim|scale-sim|scalsim
+sum: times 2 3
 fact: scalesim asks
 ask: (how|does|do|why do) (slow|) (cold starts|cold start|model start-up|model loading|slow startup|start up time) (affect|break|hurt|mess up|ruin|matter for) (autoscaling|scaling|kubernetes|the autoscaler|)
 ask: (the|her|) (scaling|autoscaling|cold start|hpa|flapping) (simulator|simulation|sim|study)
@@ -349,6 +361,7 @@ ask: can (a|) game (server|servers) scale (early|ahead of time|before players jo
 
 [p:flowguard] flowguard > projects/flowguard :: project
 names: flowguard|flowguard|flowguard|flow guard|flow-guard|flowgaurd
+sum: share 1 2
 fact: flowguard asks
 ask: (can|how can|how do|how does|is it possible to) (a guard|you|she|we|anyone|one) (stop|block|prevent|defend against) prompt injection (in agents|in ai agents|attacks|)
 ask: (information flow|information-flow|taint tracking|ifc|data flow) (control|project|guard|)
@@ -393,6 +406,7 @@ ask: (wasserstein|z-score|ks test|psi|mean shift|false drift alarms)
 
 [p:mihari] mihari > projects/mihari :: project
 names: mihari|mihari|mihari|mihary|mihaari|miharu
+sum: times 4 3
 fact: mihari asks
 ask: (how often|do|does|why do) (you|teams|we|people|) (roll|rolling) back (a|) (good|healthy) (release|releases|deploy|version)
 ask: (canary|canaries|canary deploys|canary release|canary releases|canary analysis|canary monitoring|canary testing) (project|study|rules|checks|)
@@ -417,6 +431,7 @@ say: {2}
 fact: fuuin asks
 fact: flowguard asks
 fact: promptsentinel asks
+fact: AI security projects:
 ask: (what|which|any|does {S} have any|does {S} have|has {S} done any|show me|show me her|list her|) (ai|llm|ml|) security (projects|project|work|stuff|experience|related projects|related work|things)
 ask: (is {S} into|does {S} do|does {S} know|has {S} worked on|has {S} worked in|has {S} tried|does {S} work on) (ai security|security|cybersecurity|cyber security|llm security|ml security|hacking|infosec|red teaming)
 ask: {P} (security work|security projects|ai security projects|security side|security experience)
@@ -430,6 +445,7 @@ fact: plumbline asks
 fact: Routewise asks
 fact: batchsim asks
 fact: faultline asks
+fact: LLM serving projects:
 ask: (what|which|any|does {S} have any|has {S} done any|show me|show me her|list her|) (llm serving|serving|model serving|inference|llm inference|llm infra|llm infrastructure|ml infra) (projects|project|work|stuff|experience|related projects|simulators)
 ask: (has|did|does) {S} (worked on|work on|do|done|know) (llm serving|model serving|inference|llm inference|inference optimization|model deployment|llm reliability)
 ask: {P} (llm serving work|serving projects|inference work|infra projects|llm projects|simulators)
@@ -443,13 +459,14 @@ fact: regress asks
 fact: tsunagi asks
 fact: driftbench asks
 fact: mihari asks
+fact: MLOps reliability projects:
 ask: (what|which|any|does {S} have any|has {S} done any|show me|show me her|list her|) (mlops|ml ops|ml reliability|ml monitoring|model monitoring|ml testing) (projects|project|work|stuff|experience|related projects|things)
 ask: (has|did|does) {S} (worked on|work on|do|done|know|have experience in) (mlops|ml ops|model monitoring|ml monitoring|ml reliability|ml pipelines)
 ask: {P} (mlops projects|mlops work|mlops side|ml reliability projects|mlops experience)
 ask: (which|what) projects (are|deal with|focus on|cover) (about|) (mlops|monitoring|retraining|model quality|drift|releases)
 ask: (mlops|ml ops|mlops reliability|model monitoring)
-say: That's regress, tsunagi, driftbench and mihari. {1.1} {3.1}
-say: regress, tsunagi, driftbench and mihari. {2.1} {4.1} Ask me about any of them.
+say: That's regress, tsunagi, driftbench, mihari and me. {1.1} {3.1}
+say: regress, tsunagi, driftbench, mihari and me, Nyx. {2.1} {4.1} Ask me about any of them.
 
 [k8sprojects] Kubernetes projects > projects
 fact: scalesim asks
@@ -573,6 +590,7 @@ ask: (locality sensitive hashing|lsh|hash bits)
 
 [r:sukima] sukima > research/sukima :: study
 names: sukima|sukima|sukima|sukema|sukimaa|suki ma
+sum: times 5 4
 fact: sukima found
 ask: (threads|workers|processes) (or|vs|versus) (workers|threads|processes) (on|with|for) (2|two|few|four) (cores|cpus|cpu cores)
 ask: (study|experiment|research) (on|about) (threads and workers|cpu cores|oversubscription|serving on cpu)
@@ -1080,6 +1098,7 @@ say: Our secret. What you type stays in your browser and is never sent anywhere.
 
 [nyxknows] what I can answer > projects
 fact: Nyx only knows what's in
+fact: Nyx can think in small steps
 ask: (what|which) (can|do|could|all can) you (do|answer|know about|help with|help me with|tell me|talk about|know about her)
 ask: (what|which) (questions|things|topics) (can|should|could|do) (i|you) (ask|answer|know|ask you|ask about|talk about)
 ask: (how|what) (can|do) (you|i) (help|help me|help me with|use you|talk to you|start)
@@ -1090,7 +1109,8 @@ ask: (what do you know|how much do you know|do you know everything|do you know a
 ask: (tell me more|more|go on|continue|what about it|and|and then)
 say: Ask me about her projects, research, talks, skills or how to reach her. If I am not sure, I say so.
 say: Projects, experiments, talks, certifications, how to hire her: all fair game. If it's not on my fact sheet, I'll say so.
-say: Try "what is fuuin", "is she open to internships" or "what did osen find".
+say: Try "what is fuuin", "is she open to internships" or "what did osen find". You can paste a job description, too.
+say: {2} Ask me about her projects, talks or skills, too.
 
 [nyxemail] writing to Neha > contact
 fact: Nyx can write an email
@@ -1286,6 +1306,12 @@ say: That sounds really heavy, and I'm too small to help the way you deserve. Pl
 
 # ---------- not on the sheet ----------
 [unknown] ask Neha > contact
+ask: what time does {S} (wake up|get up|sleep|go to bed|go to sleep|start work|stop working|have lunch|usually work|eat dinner)
+ask: how long (has {S} been|was {S}) (coding|programming|writing code|into ml|doing this|interested in ai|on linkedin|leading the group|speaking)
+ask: how long (did|does) (it take {O} to (build|make|finish) (this|that|it|the site|one project|a project|a notebook)|{S} (take|need) to (build|make|finish) (a project|this|them|these))
+ask: how many (hours|days) (a day|a week|per week|per day|) (does|did) {S} (work|code|sleep|study|spend on this|practice)
+ask: how (old|young) was {S} when {S} (started|began|wrote her first program)
+ask: how (long|many minutes) (is|was|will) her (talk|session|speech)( be| last|)
 ask: (where|which company|what company|at which company|in which company) (has|did|does|is) {S} (intern|interned|work|worked|working|do an internship|do her internship) (at|for|in|with|) (before|earlier|last summer|previously|in the past|last year|)
 ask: (who's|who is|whos) {P} (favourite|favorite) (person|developer|engineer|scientist|programmer|founder|ceo|youtuber|professor|author|hero|role model|inspiration|researcher|singer|actor|cricketer|teacher)
 ask: (who|whom) does {S} (admire|look up to|follow|idolise|want to be like)
@@ -1304,8 +1330,7 @@ ask: can {S} (cook|sing|dance|swim|drive|draw|paint|play guitar|play the piano|p
 ask: (what does {S} think|what's her opinion|what is neha's view|how does {S} feel|does {S} agree|what are her thoughts) (about|on|of|with) (politics|religion|elon musk|remote work|agi|ai art|chatgpt|google|crypto|bitcoin|open source ai|regulation|startups|social media|college|exams|her college|her country|marriage|money|tabs or spaces|vim|linux|windows|apple|the job market|vibe coding|copilot)
 ask: (has|did) {S} (ever|) (won|win|get|got|received|receive) (an award|any awards|awards|a hackathon|hackathons|a scholarship|a medal|a prize|a competition|any prizes|a google offer|a job offer)
 ask: (has|did) {S} (ever|) (work|worked|intern|interned|been|studied|lived|gone|travelled|published|failed|quit|started) (at google|at amazon|at microsoft|at a startup|anywhere|before|somewhere|in the us|abroad|to japan|to the us|a paper|a research paper|an exam|a job|a company|in a company|at meta|at nvidia|in another city)
-ask: (would|will|can|could|is) {S} (willing to|able to|ready to|planning to|going to|) (relocate|move abroad|travel|work remotely|work full time|work part time|work nights|work weekends|do a masters|do an mba|do a phd|start a company|quit|join next month|start immediately|work for free|work unpaid|work from office|come to the office|sign a bond|move to the us|move to bangalore)
-ask: (when|how soon|from when) (can|could|will|is) {S} (start|join|available|free to join|start working|begin|available from|available to start)
+ask: (would|will|can|could|is) {S} (willing to|able to|ready to|planning to|going to|) (relocate|move abroad|travel|work remotely|work full time|work part time|work nights|work weekends|do a masters|do an mba|do a phd|start a company|quit|work for free|work unpaid|work from office|come to the office|sign a bond|move to the us|move to bangalore)
 ask: (what|which) (laptop|phone|keyboard|computer|os|operating system|editor|ide|browser|monitor|headphones|music|books|shows|games|podcasts|bike|car|perfume|shoes) does {S} (use|have|like|listen to|read|watch|play|own|drive|wear)
 ask: how (many|much) (hours|coffee|money|friends|followers|stars|repos|commits|languages|books|awards|visitors|people|time|cats|exams|offers|interviews) (does|has|did|do) {S} (sleep|drink|have|earn|make|study|work|code|read|won|given|spend|failed|visited)
 ask: (why|how) (did|does) {S} (choose engineering|learn to code|get into ai|become interested in ml|choose this college|start coding|stay motivated|study so much|choose computer engineering|manage her time|deal with stress|prepare for exams)
@@ -1321,6 +1346,19 @@ say: That's not on my sheet, so I won't guess. Neha would know, and she answers 
 say: No idea, honestly. My fact sheet doesn't cover it. Ask Neha?
 
 [offtopic] things about the world
+ask: how (far|long|expensive|many hours by plane|many km) (is it from |is the flight from |is |){city} (from|to) {city}
+ask: (how many people live|what's the weather|what's the population|is it raining|what is there to see|what's the best food|what's the cost of living|how much is rent|are there good jobs|is it safe) in {city}
+ask: how many (hours|days|minutes|seconds|weeks) (are |)(there |)in (a |an |one |)(week|day|year|month|february|leap year|century|decade|season)
+ask: (how long until|how many days until|how many weeks till|countdown to|how far away is) (new year|diwali|the world cup|my birthday|halloween|the weekend|the olympics|the next iphone|holi|eid|summer|the next election|easter)
+ask: (what is|what's|calculate|work out) (5|10|12|15|20|25|30|40|75) (percent|%) of (20|50|60|80|120|200|350|1000)
+ask: (what's|what is|) (12|34|56|78|99) (times|divided by|plus|minus) (3|4|7|8|12)
+ask: how many times does (3|4|7) (fit into|go into) (21|28|49|100)
+ask: (should i (use|learn|pick|go with)|what's better,|which is better,|what's faster,) {tech} or {tech}
+ask: how (do|can|should) i (learn|install|use|set up|deploy|debug|get started with) {techs}
+ask: (what's|what is) the best (stack|language|framework|cloud) for (a startup|beginners|ml|the web|my app|me)
+ask: (where|when) (is|was) {city} (founded|on the map|)
+ask: (book|find) (me |)a (flight|hotel|train) (to|in|from) {city}
+ask: (who|which team) won in {city}
 ask: (what is|what's|explain|define|how does|teach me|tell me what is|what do you mean by) {IDEA} (work|mean|exactly|used for|in simple terms|)
 ask: (how do i|how to|how can i) (use|install|learn|set up|start with|debug|deploy|fix) {IDEA}
 ask: (write|make|build|create|generate|code|debug|fix|give me) (me|) (a|an|some|my|the|) (python script|python function|javascript function|sorting algorithm|website|poem|essay|story|song|letter|cover letter|sql query|regex|game|app|program|speech|assignment|homework|resume for me|business plan|recipe|diet plan|workout plan|haiku|code|java program|react component|dockerfile|kubernetes yaml|leave application)
@@ -1340,3 +1378,186 @@ say: Can't help there, sorry. I never learned about the outside world, only abou
 after: (tell me more|more|go on|anything else about that|more details|elaborate|what else about that|keep going|continue|and what else|more on that|expand on that)
 say: That's all my sheet says about that. Neha can tell you the rest.
 say: That's where my sheet ends. Neha knows the rest of the story.
+
+# ---------- thinking in steps ----------
+# She only picks the kind of step and what it is about. src/nyx-steps.ts does the maths and shows its work.
+# arg:   a topic the step can be about = ways to say it. {arg} is one of them, {arg2} another one.
+# when:  the same as half a sentence, for "how long until ...": {when}, {when2}
+# {=x}   means topic x without a word for it
+# {tech} one tool, {techs} a few, {many} three or more, {city}, {time}, {hours}, {months}, {month}, {job} a whole job ad: filled in at random
+# {share} and {times}: a project with that kind of "sum:"
+# plain: what she says when there was nothing to work out
+
+[do:fit] job check > contact
+fact: Her stack
+fact: She is looking for a 3 to 6 month
+fact: Neha Sharma is a computer engineering student
+fact: She is in the class of
+plain: Tell me what the job needs, like the tools, the months and the city. I'll check it against my sheet.
+ask: (check|compare|match|read|look at|try) (a|this|my|our|the) (job|job description|jd|role|job ad|job post|opening|position) (against|with|for) {O}
+ask: (can|could) (you|nyx) (check|match|read|compare|look at) (a|our|my|this) (job|job description|jd|job ad|role)( for me| against her| against neha| for her|)
+ask: (i have|i've got|here comes|let me paste|i want to paste) (a|the|our) (job description|jd|job ad|role|opening)( for her|)
+ask: (job check|check a job|match a job|paste a job description|job match|fit check|skills check|does she fit my job|is she right for our role|does she match our role|would she fit our opening)
+ask: {many}
+ask: {many}(,|) {months}
+ask: (can|could|would|is it ok if) {S} (start|starts|join|joins|begin|begins) (immediately|right away|asap|next month|this month|in {month})( for {months}|)
+ask: (is|are|would) {months} (be |)(too long|too short|enough|ok|okay|fine|too much|alright) for (her|neha)
+ask: (can|could|would) {S} (come|stay|join|work|intern) (with us |here |)from {month} (to|until|till) {month}
+ask: (would|will|does) {techs} (suit|work for|be ok for|be a problem for) (her|neha)
+ask: (ask|asking|wondering|want to know|checking) if (she|neha) (knows|can do|has) {many}
+ask: {WE} (need|want|require|are looking for|look for|are searching for) (someone|somebody|an intern|a person|a {ROLE} intern|an engineer|a {ROLE} engineer|a junior|a student) (with|who knows|who can use|good at|skilled in|experienced in|comfortable with|that knows) {techs}(, (does {S} fit|is {S} a fit|would {S} fit|is she a match|does she match|can she do it|is she right for it|does she qualify|would she work out|is that her)|)
+ask: (does|would|could|can) {S} (fit|match|qualify for|be right for|be a match for|suit|work for|meet|satisfy|pass) (a|our|this|the|my) ({ROLE} |)(job|role|position|internship|opening|team|requirements|job description|jd|checklist)(:| with| that needs| that requires|,| -) {techs}
+ask: (is|would|will) {S} (be |)(a |)(good |great |)(fit|match|qualified|suitable|right|eligible|the right person) (for|if we need|for a role with|for a job with|for something with|for work with) {techs}
+ask: (check|compare|match|test|score|rate|evaluate|measure) {O} (against|with|for|on) (this|these|our|the following)( job| role| requirements| skills| stack| jd|)(:|) {techs}
+ask: (here's|here is|this is|check out) (our|the|a|my) (job description|jd|job|role|stack|opening|requirement list|job post)(:|,|) {techs}
+ask: (requirements|skills needed|must have|must haves|required skills|tech stack|stack|needed|qualifications|we need|looking for|skills)(:| -) {techs}
+ask: (our|my|the) (stack|tech stack|team|company|startup) (is|uses|works with|runs on|is built on) {techs}(, (would she be ok|is that fine for her|can she handle it|does that suit her|could she work with that|is that a problem for her|would she cope)|)
+ask: (we use|we work with|we run|here we use) {techs}(, | )(would she fit in|does she fit|is that something for her|any chance|can she keep up|is she the one|would that work)
+ask: (can|could|would|will) {S} (do|take|handle|accept|be up for) (a|an) {months} (internship|job|role|contract|project|placement)
+ask: (is|would) {S} (be |)(free|available|open|ok|fine|around) (for|with) {months}( from {month}| starting {month}| in {month}|)
+ask: {months} internship(,| |) (from|starting|beginning|in|start) {month}(, (possible|ok for her|does that work|would that fit|interested|can she)|)
+ask: (can|could) {S} (start|join|begin) (in|from|by) {month}( for {months}|)
+ask: (how many|which|how much) of (these|those|the following|this list|them|our requirements) (does|can) {S} (know|use|have|do|cover|meet)(:|,) {techs}
+ask: (does|can) {S} (know|use|do|handle|cover|work with) {many}
+ask: (does {S} (know|have|cover|tick)|is {S} good at) (all of these|these|the boxes|everything here|any of these|all of this)(:|,|) {techs}
+ask: {ROLE} (intern|internship|role|engineer|position|job)(,|:| -) {techs}(,| -|) {months}
+ask: {ROLE} (intern|internship|role|engineer|position|job) in {city}(,|:| -) {techs}
+ask: (we're|i'm|we are|i am) (in|from|based in|a startup in|a company in|a recruiter in|hiring in) {city} and (need|want|look for) {techs}
+ask: would (a|an|our) ({ROLE} |)(role|job|internship|position|project) (with|using|around|built on|that uses) {techs} (suit|fit|be right for|work for|be ok for) {O}
+ask: (can|could|would) {S} (work on|join|help with|handle|take on) (something with|a project with|a team that uses|a job with|a codebase in) {techs}
+ask: (does|has) {S} (have|got) (what it takes|the skills|enough skills|the right skills|the background|what we need) for (a|an|our) ({ROLE} |)(role|job|team|position|internship)(:|,| with| using) {techs}
+ask: (fit|match|qualified|suitable) or not(:|,|) {techs}
+ask: (can you |please |)(check|see|tell me) if {S} (fits|matches|qualifies|is right for this|is a match)(:|,| for) {techs}
+ask: how (well|good|close) (does|is|would) {S} (match|fit|a match for|a fit for|suit) {techs}
+ask: {job}
+ask: {job}
+ask: {job}
+ask: (would she fit|is she a fit|check this|does she match|can she do this|thoughts|is she right for this)(:|?|,|) {job}
+after: {techs}
+after: {techs}(,|) {months}( from {month}|)
+after: {techs}(,|) (in|from) {city}
+after: {job}
+after: (and|what about|how about|does she also know|and also|we also need|plus) {tech}
+after: (and|what about|what if it's|and if it's|for) {months}
+after: (and|what about|and if it) (starting|from|a start in|starts in) {month}
+after: (and|what about) (if we're|if i'm|from|in) {city}
+say: {steps}
+
+[do:until] how long until
+arg: certs = her AWS exam|the aws exam|her certification exam|the cloud practitioner exam|her exam|the exam|her cert exam|her aws certification|the certification|the aws test
+when: certs = she takes the aws exam|she sits the exam|she takes the exam|she gets certified|she is certified|she does the certification
+arg: t:devconf = her DevConf talk|devconf|her next talk|her next conference|the conference|the devconf session|her talk at devconf|the talk|her next event
+when: t:devconf = she speaks at devconf|she gives her next talk|she is on stage again|she speaks again|she goes to devconf|she presents again
+arg: gradyear = her graduation|graduation|the end of college|the end of her degree|her final exams|her convocation
+when: gradyear = she graduates|she finishes college|she is done with college|her degree is over|she gets her degree|she passes out|neha graduates|she's an engineer|college ends for her
+arg: internships = her internship|her start date|an internship with her|her internship window
+when: internships = she can start|she can join|she is available|she is free for an internship|we can have her|she can begin|she could work for us|she's looking to start
+ask: (after|in) how many (years|months) (will|is) {S} (be |)(done|an engineer|finished|a graduate|out of college){=gradyear}
+ask: {arg} is how many (months|weeks|days) away
+ask: how many (days|weeks|months) to go (for|until|till|to) {arg}
+ask: (does|do) (she|we) still have (a lot of |much |enough |some |)time (before|until) {arg}
+ask: how (long|many months|many weeks|many days|much time|much longer|many more months) (until|till|before|is it until|is it till|do we have until|is left until|is left before|have we got until|'til) ({arg}|{arg}|{when}|{when})
+ask: how (far away|far off|soon|close|near) is {arg}
+ask: how soon (can|could|will) {S} (start|join|begin|intern|come on board){=internships}
+ask: is {arg} (soon|coming up|close|far away|near|around the corner|this month|next month|this year|very soon|long from now)
+ask: (days|weeks|months|time|how many days|how many weeks|how many months|how much time) (left|remaining|to go|) (until|till|before|for|to) {arg}
+ask: in how many (months|weeks|days|years) (is|will be|do we get) {arg}
+ask: (in how many|how many) (years|months) (will|does|can) (she|neha) (graduate|be done with college|finish her degree|have her degree|leave college){=gradyear}
+ask: how (many|much) (years|semesters|months|time) (are left|left|does {S} have left|is left|to go|more) (in college|until {S} graduates|till graduation|for her degree|at nmiet|of college|in her course|of her studies){=gradyear}
+ask: how (long|much longer) (will {S} be|is {S}|does {S} stay|is {S} still) (in college|a student|at college|studying|at nmiet){=gradyear}
+ask: when (can|could|will) {S} (start|join|begin|come){=internships}(,|) and how (long|far away|many months|soon) is that( from now|)
+ask: when is {arg}(,|) and how (long|far away|many months|many days|soon) is (that|it)( from now| from today|)
+ask: (count|countdown|count down) (the days |the months |)(to|until|till) {arg}
+ask: how (long|much time|many weeks|many days|many months) (does {S} (have|have left|still have|get)|has {S} got) (to (prepare|study|get ready|practice|revise) for|before|until) {arg}
+ask: (what comes|what's|which is|which one is|which comes|what happens) (first|earlier|sooner|next)(,|:|) {arg} or {arg2}
+ask: (is|does|will) {arg} (be |come |happen |)(before|after|sooner than|later than) {arg2}
+ask: (will|does|is) {S} (be certified|have her certificate|do the aws exam|get certified){=certs} (before|by the time|when) {when2}
+ask: (will|can) {S} (start|intern|join|work for us){=internships} (before|after|by the time) {when2}
+ask: (does|will) {S} (speak|present|give her talk|be on stage){=t:devconf} (before|after|by the time) {when2}
+ask: how (long|many months|much time) (is there |is |)(between|from) {arg} (and|to) {arg2}
+after: how (long|far away|many months|many days|many weeks|soon|much time) is (that|it)( from now| from today| away|)
+after: (how long until then|how long till then|is that soon|is that far away|how much time is that|how many days is that|how many months until then|when's that from now|how much longer is that|so how long from now|days left|time left)
+say: {steps}
+
+[do:zone] time zones > contact
+fact: Her time zone is
+ask: (can|could|would|does) {S} (work|do|cover|manage|handle) (us|american|european|uk|australian|{city}|{city}) (hours|time|shifts|office hours)
+ask: (what's|what is|whats|) the (difference|gap) between (ist|india time|her time|indian time) and {city}( time|)
+ask: what('s| is) the time in {city}( now| right now|)
+ask: how (early|late) is {time} (in |){city}( time|) for (her|neha)
+ask: (our|the) office in {city} (opens|closes|starts) at {time}(,|) (what's that for her|when is that for neha|what time is that for her)
+ask: (what|what's the|which) time is it (for her|for neha|there|in india|on her side|at her end|in pune) (when|if) it('s| is) {time} (in|here in|over in) {city}
+ask: (when|if) it('s| is) {time} (in|here in|over here in) {city}(,|) what('s the| is the|) time (is it |)(for her|for neha|there|in india|on her side|on her clock)
+ask: (what|when) is {time} {city} time (for her|for neha|in her time|in india|in ist|in her time zone|on her clock)
+ask: {time} (in|at) {city} (is what time|is when|=|equals|means what time|would be what|is what) (for her|for neha|there|in india|in ist)
+ask: (convert|translate|turn|change|put) {time} ({city} time|in {city}|{city}) (to|into|in) (ist|her time|india time|her time zone|indian time)
+ask: (can|could|should) (we|i) (call|meet|talk to|catch|ring|have a call with|schedule a call with|interview) (her|neha) at {time} (in |){city}( time|)(, (what time is that for her|when is that for her|is she awake then)|)
+ask: (is|would) {time} (in |){city}( time|) (be |)(ok|okay|fine|too late|too early|good|alright|a bad time|late) for (her|neha)
+ask: how many hours (ahead|behind|apart|away) (of {city} |from {city} |)(is|are) (she|neha|india|we)( from {city}| compared to {city}|)
+ask: (what's|what is|whats|) the time (difference|gap|offset) (between (her|neha|india|pune) and {city}|with {city}|to {city}|from {city}|if i'm in {city})
+ask: how (far|many hours) (apart|ahead|behind) (are we|is she|is neha) (if i'm in|from|compared to|in time from|when i'm in) {city}
+ask: (is|are) (she|neha) (ahead of|behind|ahead or behind|later than|earlier than) {city}
+ask: (we|our team|my team|i|people here) (work|works) {hours} in {city}(,|) (what's that for her|when is that for her|does that work for her|which hours is that in india|what hours would she work|how does that look for her)
+ask: {hours} (in |){city}( time|) (for her|in ist|in india|in her time|is when for neha)
+ask: (does|do|would|will) (her|neha's) (day|hours|working hours|time zone|schedule|clock) (overlap|match|line up|work) with {city}( office hours| working hours| hours| time|)
+ask: (is she|is neha|are we) in the same (time zone|timezone|zone) as {city}
+ask: (i'm|we're|i am|we are) in {city}(,|) (what's the time difference|how far apart are we|how many hours apart|when should i call her|is she awake when we work|is she ahead of me|is it night there|what time is it for her)
+ask: (meeting|call|standup|interview|sync|webinar) (at|is at|on monday at|tomorrow at|) {time} {city}( time|)(,|) (what time is that for her|when is that for her|is that ok for her|in her time|what's that for neha)
+ask: {time} {city} (to ist|in ist|in india|for her|for neha|her time)
+ask: (what's|whats|when's) {time} (in |){city}( time|) (for her|in india|in her time|on her side|for neha)
+ask: {time} (for her|her time|in india) is (what|when) in {city}
+ask: what time is it in {city} when it's {time} (for her|in india|on her side)
+ask: (she|neha) is (free|available) at {time}, (what's that|when is that|what time is that) in {city}
+ask: time (zones|difference)(:|,|) (her and |neha and |india and |){city}
+after: (and|what about|how about|what if i'm) (in |for |from |)({city}|{time}|{time} in {city}|{city} time)
+after: (and at|or at|what about at) {time}
+say: {steps}
+
+[do:count] counting projects > projects
+fact: LLM serving projects:
+fact: AI security projects:
+fact: MLOps reliability projects:
+fact: Neha has 15 projects
+arg: secprojects = security|ai security|llm security|security stuff|cyber security|ml security|attacks|safety
+arg: servingprojects = llm serving|serving|model serving|inference|llm inference|serving and inference|llm infrastructure|llm infra|simulators
+arg: mlopsprojects = mlops|mlops reliability|reliability|ml reliability|model monitoring|monitoring|drift and retraining|ml ops
+ask: how many (of her|of neha's|of the|) projects (are|deal with|are about|cover|focus on|have to do with|are for|touch) {arg}
+ask: how many {arg} projects (does {S} have|has {S} (built|done|made|finished)|are there|are on (here|the site)|did {S} build|did she do|)
+ask: how many {arg} (things|ones|builds) (has {S} (built|done|made)|does {S} have|are there)
+ask: (count|number of|the number of|total number of|what's the number of|how big is the number of) {arg} projects
+ask: (count|add up|tally) (her|all her|the|neha's) {arg} projects
+ask: (out of|of) (her|all her|the|all the) (15 |)projects(,|) how many are (about|for|in|on) {arg}
+ask: what (share|part|fraction|percentage|percent) of (her|neha's) projects (is|are) (about|for|in|on) {arg}
+ask: (which|what) (area|topic|field|kind|type|category|section) (has|does {S} have|contains) the (most|biggest number of) projects{=projects}
+ask: (split|break down|group|sort|divide|count) (her|neha's|all the|the) projects (by|into|per) (topic|area|category|kind|type|field)(s|){=projects}
+ask: how many projects (per|in each|for each|by) (area|topic|category|field|kind|type){=projects}
+ask: (does|did|has) {S} (do|build|have|make|done|built) more {arg} or (more |){arg2}( projects| stuff| work|)
+ask: (are there|is there|does she have) more {arg} (projects |)(than|or) {arg2}( projects|)
+ask: (what|which) (does {S} do|has {S} done|does she build|is there) (most|the most|more of)(,|:|) {arg} or {arg2}
+ask: what does {S} (do|build|make) (most|the most|most often){=projects}
+after: (how many is that|how many are there|how many in total|count them|so how many|how many are those|what's the count)
+say: {steps}
+
+[do:sum] project maths > projects
+ask: how many (attacks|files|cases|threats) (made it through|came through|beat|fooled|got around|broke through|were too much for) {share}
+ask: how many (attacks|files|cases|bad files) {share} (missed|let through|failed to stop|didn't catch|did not find)
+ask: how many times (more|less|bigger|smaller|higher|lower|fewer) (is|was) (it|that|the real one|the real number) (in|for|with) {times}
+ask: what (percentage|percent|share|fraction|part|proportion) of (the |)(attacks|malicious files|bad files|threats|cases|tests|files) (did|does|could|can) {share} (stop|block|catch|detect|find|get|handle)
+ask: (what's|what is|whats|) (the |)(success rate|detection rate|hit rate|catch rate|block rate|accuracy|score in percent|percentage) (of|for|with) {share}
+ask: {share}('s|) (success rate|detection rate|catch rate|block rate|score in percent|percentage|accuracy|in percent)
+ask: how many (attacks|files|cases|threats|bad files) (did {share} miss|got (past|through|by) {share}|did {share} let through|slipped past {share}|were left with {share}|escaped {share})
+ask: (did|does) {share} (miss|let) (any|many|anything|some)( through|)
+ask: how (good|effective|accurate|reliable|strong) is {share} (in percent|as a percentage|in numbers|in %|out of 100)
+ask: (which|which one|what) (is better|catches more|blocks more|does better|has the higher score|is more accurate|wins|scores higher)(,|:|) {share} or {share2}
+ask: (compare|put) (the |)(scores|rates|numbers|results|percentages) of {share} and {share2}( in percent| side by side|)
+ask: is {share} better than {share2}
+ask: how (many times|much) (slower|faster|worse|better|bigger|higher|more|less) (was it|is it|was the real number|was the truth|was the bad one|is the good one|did it get) (in|for|with) {times}
+ask: (by how much|by what factor|how many times) (did|does) {times} (improve|change|speed up|cut|reduce) (it|things|the number|that|)
+ask: what (factor|multiple|ratio|speedup) (is|was) (that|it|the difference|the change) (in|for|with) {times}
+ask: {times} (as a factor|speedup|speed up|improvement factor|how many times better|how many x|ratio|how much faster|how much worse|in x)
+ask: how big (is|was) the (gap|difference|improvement|change|effect) (in|for|with) {times}
+ask: (do the maths|do the math|calculate|work out) (for |on |)({times}|{share})( numbers| results|)
+ask: {times}, how many times (more|less|better|worse|faster|slower)
+after: (what's|what is|how much is|whats) that (in percent|as a percentage|in %|as a factor|as a multiple)
+after: (how many times (faster|slower|better|worse|more|less) is that|what percentage is that|what factor is that|how many did it miss|how big is that difference|do the maths|can you calculate that|what's the ratio)
+say: {steps}

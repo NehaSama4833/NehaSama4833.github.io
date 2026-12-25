@@ -16,6 +16,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Before her degree she did a diploma, where she scored 91%.
 - She works on ML infrastructure, LLM serving reliability and AI security.
 - She is open to internships.
+- She is looking for a 3 to 6 month internship starting in May or June 2027.
 - Her time zone is IST (UTC+5:30).
 - She collects side quests, figures things out as she goes, and has a habit of overengineering things.
 
@@ -35,6 +36,32 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - driftbench asks: do drift detectors cry wolf? No detector wins everywhere. Wasserstein and z-score did best on a plain mean shift.
 - mihari asks: if you check a canary dashboard every hour, how often do you roll back a good release? Calibrated rules keep false rollbacks at 5% and still catch a 4% canary after about 2.4 checks instead of 20.
 - pod/neha is her portfolio website itself, built like an MLOps system.
+
+## kinds of projects
+- LLM serving projects: plumbline, Routewise, batchsim, faultline, scalesim and behavioral-autoscaler.
+- AI security projects: flowguard, promptsentinel and fuuin.
+- MLOps reliability projects: regress, tsunagi, driftbench, nyx and mihari.
+
+## where she used what
+- Python shows up in almost every project and study here.
+- PyTorch shows up in Nyx, behavioral-autoscaler and the yuragi study.
+- Kubernetes shows up in behavioral-autoscaler, scalesim and her llm-d work.
+- AWS shows up in mlops-titanic-pipeline, inbox-sentinel and meeting-action-items.
+- Terraform shows up in iac-diff-engine.
+- TypeScript shows up in this website.
+- Java shows up in Sarthi, her Android app.
+- Android shows up in Sarthi, her first app.
+- JavaScript shows up in her algorithm visualizer.
+- Docker shows up in promptsentinel.
+- FastAPI shows up in promptsentinel, plumbline and faultline.
+- Hugging Face shows up in promptsentinel.
+- scikit-learn shows up in regress and most of her studies.
+- NumPy shows up in most of her studies and simulators.
+- pandas shows up in behavioral-autoscaler.
+- React shows up in HackPortal, her DBMS project.
+- SQL shows up in HackPortal, her DBMS project.
+- HTML shows up in this website.
+- CSS shows up in this website.
 
 ## research
 - Neha has 9 experiment runs on her site: 7 finished and 2 still running.
@@ -102,6 +129,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Neha is building Nyx's brain herself, from scratch: a tiny language model that runs inside your browser.
 - Nothing you type to Nyx is sent anywhere. It stays in your browser.
 - Nyx only knows what's in this fact sheet. If she isn't sure, she says so and suggests asking Neha.
+- Nyx can think in small steps: check a job against this sheet, work out how long until something, and turn your time zone into Neha's. She shows every step.
 - Nyx can write an email to Neha for you and open your own email app with it filled in. You just press send.
 - Nyx can open Neha's booking page so you can pick a time to meet.
 - Nyx can't send emails by herself, and she can't see anything on your computer. No website can.
