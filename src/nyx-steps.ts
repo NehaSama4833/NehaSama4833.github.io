@@ -101,7 +101,7 @@ export function until(events: { name: string; lines: string[] }[], question: str
 // ---------- time zones ----------
 function offset(zone: string, at: Date): number { // minutes ahead of UTC, summer time included
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(at).map((x) => [x.type, Number(x.value)]));
-  return Math.round((Date.UTC(p['year']!, p['month']! - 1, p['day'], p['hour'], p['minute']) - at.getTime()) / 60_000);
+  return Date.UTC(p['year']!, p['month']! - 1, p['day'], p['hour'], p['minute']) / 60_000 - Math.floor(at.getTime() / 60_000); // whole minutes: the seconds on the clock don't count
 }
 const clock = (minutes: number): string => { const m = ((minutes % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 const span = (minutes: number): string => and([Math.floor(minutes / 60) ? many(Math.floor(minutes / 60), 'hour') : '', minutes % 60 ? many(minutes % 60, 'minute') : ''].filter(Boolean));

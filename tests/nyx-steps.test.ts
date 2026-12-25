@@ -138,6 +138,14 @@ test('time zones: known cases, in winter and in summer', () => {
   assert.match(at('what time is it in the usa for her'), /more than one time zone\. Tell me a city/);
 });
 
+test('the seconds on the clock change nothing', () => {
+  for (const q of ['9am in new york', 'is she ahead of kathmandu', 'time difference with adelaide or perth']) {
+    const sharp = zone(q, places, new Date('2026-12-25T15:00:00.000Z'), null);
+    for (const late of ['00:01.000', '00:29.999', '00:30.000', '00:47.123', '00:59.999']) assert.deepEqual(zone(q, places, new Date(`2026-12-25T15:${late}Z`), null), sharp, late);
+  }
+  assert.equal(zone('9am in new york', places, new Date('2026-12-25T15:00:47Z'), null)!.steps[0], 'New York is UTC-5 today, she is UTC+5:30');
+});
+
 test('time zones: 600 random times agree with a second way of working it out', () => {
   let seed = 11;
   const pick = (n: number) => (seed = (seed * 48271) % 2147483647) % n, cities = Object.keys(places).filter((p) => places[p]!.zone !== 'Asia/Kolkata');

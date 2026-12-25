@@ -79,10 +79,10 @@ export function nyxChat(site: Site) {
   }
 
   // Under an answer: how she got there, a button to the matching part of the site, and any link from the fact sheet.
-  function extras(b: Element, reply: Reply) {
+  function extras(b: Element, reply: Reply, go = true) {
     working(b, reply);
     add(b, 'div', 'mono asktrace', [...reply.topics.map((t) => t.label), `${Math.round(reply.topics[0]!.sure * 100)}% sure`, `${Math.round(reply.ms)} ms`, ...(reply.source === 'sheet' ? ['quoted from the fact sheet'] : reply.source === 'steps' ? ['worked out from the fact sheet'] : [])].join(' · '));
-    const places = [...new Map(reply.topics.filter((t): t is Guess & { go: string } => !!t.go).map((t) => [t.go, t])).values()];
+    const places = !go ? [] : [...new Map(reply.topics.filter((t): t is Guess & { go: string } => !!t.go).map((t) => [t.go, t])).values()];
     if (!places.length && !reply.links.length) { down(); return; }
     const row = add(b, 'div', 'askgo');
     for (const { go } of places) {
@@ -109,7 +109,7 @@ export function nyxChat(site: Site) {
     busy = true;
     chips.replaceChildren();
     asked.add(question).add(`${earlier} ${question}`);
-    bubble('u', question);
+    bubble('u', question.length > 280 ? `${question.slice(0, 220).trimEnd()}… (${question.length.toLocaleString('en-US')} letters)` : question); // a pasted job ad would fill the whole window
     const b = bubble('n');
     const dots = add(b, 'span', 'typing');
     for (let i = 0; i < 3; i++) add(dots, 'i');
@@ -126,8 +126,11 @@ export function nyxChat(site: Site) {
       earlier = reply.topic ?? earlier;
       await write(b, (reply.checks?.length ?? 0) > 3 ? reply.text.split(/(?<=\.) (?=[A-Z])/)[0]! : reply.text); // a long job ad: the headline, the list below has the rest
       if (reply.topic === 'care') { offer([]); return; } // someone having a hard time doesn't need statistics and suggestions
-      if (reply.source !== 'ask') extras(b, reply);
+      const paste = reply.topic === 'do:fit' && reply.source !== 'steps'; // she just asked for a job ad
+      if (reply.source !== 'ask') extras(b, reply, !paste);
       offer(next(reply));
+      box.placeholder = paste ? 'Paste the job ad here…' : 'Ask, or paste a job ad…';
+      if (paste && !touch.matches) box.focus();
     } catch {
       await write(b, "My brain didn't load. Check your connection and ask me again?");
       offer([question]);
