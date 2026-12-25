@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CLAIMS, check, repoOf } from '../scripts/claims.ts';
+import { text } from '../scripts/pages.ts';
+import { PAGES } from '../src/pages.ts';
+import { NOTES } from '../src/notes.ts';
+import { RUNS } from '../src/catalog.ts';
+
+const read = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+const pages = new Map(PAGES.filter((p) => p.item).map((p) => [p.item!, read(text(p))]));
+
+test('every number that gets checked really stands on the site', () => {
+  for (const { on, says } of CLAIMS) assert.ok(pages.get(on)?.includes(says), `"${says}" is not on the page of ${on}`);
+});
+
+test('every finished project and study with a result has something to check', () => {
+  const checked = new Set(CLAIMS.map((c) => c.on));
+  for (const [name, note] of Object.entries(NOTES)) if (note.bars && name !== 'pod-neha') assert.ok(checked.has(name), name);
+  for (const [name, status] of RUNS) if (status === 'ok') assert.ok(checked.has(name), name);
+  assert.equal(repoOf('yuragi-'), 'yuragi-');
+});
+
+test('a number that changed in the repo is noticed, rounding is not', () => {
+  const claim = CLAIMS.find((c) => c.on === 'mihari' && c.says === '21.5%')!, row = (x: string) => `| naive peeking (z>1.645 every look) | ${x}% (6.0) | 99.9% (3.5) |`;
+  assert.equal(check(claim, row('21.5')), null);
+  assert.equal(check(claim, row('21.47')), null);
+  assert.match(check(claim, row('23.1')) ?? '', /the site says "21\.5%", results\/report\.md says 23\.1/);
+  assert.match(check(claim, 'a new report without that table') ?? '', /doesn't have that number any more/);
+});
+
+test('ranges, shares and averages are worked out from the raw runs', () => {
+  const claim = (on: string, says: string) => CLAIMS.find((c) => c.on === on && c.says === says)!;
+  assert.equal(check(claim('faultline', '84–89%'), 'no_retry             success [0.89, 0.841, 0.853] | x'), null);
+  assert.match(check(claim('faultline', '84–89%'), 'no_retry             success [0.89, 0.741, 0.853] | x') ?? '', /says 74\.1 and 89/);
+  assert.equal(check(claim('flowguard', '190/195'), '| information-flow control (block) | 25/30 | 0.00 | 5/195 (3%) |'), null);
+  assert.equal(check(claim('sukima', '262'), '## transformer\n| 1x1 | 16 | 260 / 263 | 60.4 |'), null);
+});

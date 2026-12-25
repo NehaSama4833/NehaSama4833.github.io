@@ -16,6 +16,7 @@ export type Live = {
   medium: { ok: boolean; articles: Article[] };
   talks: Talk[];
   pipeline: { ok: boolean; runs: Run[] }; // this site's own deploys, oldest first
+  claims: { checked: Record<string, number>; wrong: string[] }; // how many numbers per project still match its repo
   log: LogLine[];                         // what this ingest did, as it happened
 };
 
@@ -85,6 +86,8 @@ export function checkLive(live: Live): Live {
   live.medium.articles.forEach((a) => { if (!a.title) fail('article without a title'); checkMediumUrl(a.url); notFuture(a.date, `article ${a.title}`); });
   checkTalks(live.talks);
   live.pipeline.runs.forEach((r) => { notFuture(r.at, 'pipeline run'); if (!Number.isInteger(r.seconds) || r.seconds < 1) fail(`pipeline run ${r.at}: bad duration`); });
+  if (live.claims.wrong.length) fail(`${live.claims.wrong.length} ${live.claims.wrong.length === 1 ? 'number' : 'numbers'} on this site no longer true:\n  ${live.claims.wrong.join('\n  ')}`);
+  Object.entries(live.claims.checked).forEach(([name, n]) => { if (!/^[\w-]+$/.test(name) || !Number.isInteger(n) || n < 1) fail(`claims: bad entry for ${name}`); });
   live.log.forEach((l) => { if (!cleanText(l.text)) fail('empty line in the ingest log'); notFuture(l.at, 'log line'); });
   notFuture(live.syncedAt, 'syncedAt');
   return live;

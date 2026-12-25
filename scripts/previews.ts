@@ -5,7 +5,8 @@
 //
 // Run it after changing a result or adding a project. It needs Chrome or Edge, like the résumé script.
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -54,33 +55,42 @@ function card({ view, item, title, description }: Page): string {
   return `<body class="study"><p class="k">pod/neha</p><p class="big">${esc(name)}</p><p class="txt">${esc(description)}</p>`;
 }
 
-const wanted = process.argv[2]?.toLowerCase() ?? '', out = here('../public/previews/'), temp = mkdtempSync(join(tmpdir(), 'cards-')), nameOf = ({ view, item }: Page): string => [view, item && slug(item)].filter(Boolean).join('-');
-mkdirSync(out, { recursive: true });
-const browser = spawn(chrome(), ['--headless', '--disable-gpu', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), '--hide-scrollbars', '--disable-background-networking', '--disable-component-update', '--remote-debugging-port=0', `--user-data-dir=${join(temp, 'profile')}`, '--window-size=1200,630', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-try {
-  // one browser for all cards, told what to do over its own debugging connection
-  const port = await new Promise<string>((ok) => browser.stderr.on('data', (d: Buffer) => { const m = /ws:\/\/[^:]+:(\d+)/.exec(String(d)); if (m) ok(m[1]!); }));
-  const tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as { type: string; webSocketDebuggerUrl: string }[];
-  const line = new WebSocket(tabs.find((t) => t.type === 'page')!.webSocketDebuggerUrl), waiting = new Map<number | string, (x: { data: string }) => void>();
-  await new Promise((ok) => line.addEventListener('open', ok));
-  line.addEventListener('message', ({ data }) => { const m = JSON.parse(String(data)) as { id?: number; method?: string; result: { data: string } }; const key = m.id ?? m.method!; waiting.get(key)?.(m.result); waiting.delete(key); });
-  let id = 0;
-  const tell = (method: string, params: object = {}) => new Promise<{ data: string }>((ok) => { waiting.set(++id, ok); line.send(JSON.stringify({ id, method, params })); });
-  await tell('Page.enable');
-  await tell('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
-  for (const page of PAGES.filter((p) => p.view && nameOf(p).includes(wanted))) {
-    const name = nameOf(page), file = join(temp, `${name}.html`), loaded = new Promise((ok) => waiting.set('Page.loadEventFired', ok));
-    writeFileSync(file, `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${CSS}</style><script>${ROUGH}</script></head>${card(page)}${sign}<img class="nyx" src="${NYX}" alt=""></body></html>`);
-    await tell('Page.navigate', { url: pathToFileURL(file).href });
-    await loaded;
-    await tell('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => new Promise((ok) => setTimeout(ok, 60)))', awaitPromise: true });
-    const { data } = await tell('Page.captureScreenshot', { format: 'jpeg', quality: 86, clip: { x: 0, y: 0, width: 1200, height: 630, scale: 1 } });
-    writeFileSync(join(out, `${name}.jpg`), Buffer.from(data, 'base64'));
-    console.log(`${name}.jpg ${Math.round(data.length * 0.75 / 1024)} KB`);
+const nameOf = ({ view, item }: Page): string => [view, item && slug(item)].filter(Boolean).join('-');
+// What each card was made from. If a result changes and its card doesn't, a test says so.
+export const made = (page: Page): string => createHash('sha256').update(card(page)).digest('hex').slice(0, 12);
+export const MADE = here('previews/made.json');
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const wanted = process.argv[2]?.toLowerCase() ?? '', out = here('../public/previews/'), temp = mkdtempSync(join(tmpdir(), 'cards-')), log = existsSync(MADE) ? JSON.parse(readFileSync(MADE, 'utf8')) as Record<string, string> : {};
+  mkdirSync(out, { recursive: true });
+  const browser = spawn(chrome(), ['--headless', '--disable-gpu', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), '--hide-scrollbars', '--disable-background-networking', '--disable-component-update', '--remote-debugging-port=0', `--user-data-dir=${join(temp, 'profile')}`, '--window-size=1200,630', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  try {
+    // one browser for all cards, told what to do over its own debugging connection
+    const port = await new Promise<string>((ok) => browser.stderr.on('data', (d: Buffer) => { const m = /ws:\/\/[^:]+:(\d+)/.exec(String(d)); if (m) ok(m[1]!); }));
+    const tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as { type: string; webSocketDebuggerUrl: string }[];
+    const line = new WebSocket(tabs.find((t) => t.type === 'page')!.webSocketDebuggerUrl), waiting = new Map<number | string, (x: { data: string }) => void>();
+    await new Promise((ok) => line.addEventListener('open', ok));
+    line.addEventListener('message', ({ data }) => { const m = JSON.parse(String(data)) as { id?: number; method?: string; result: { data: string } }; const key = m.id ?? m.method!; waiting.get(key)?.(m.result); waiting.delete(key); });
+    let id = 0;
+    const tell = (method: string, params: object = {}) => new Promise<{ data: string }>((ok) => { waiting.set(++id, ok); line.send(JSON.stringify({ id, method, params })); });
+    await tell('Page.enable');
+    await tell('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
+    for (const page of PAGES.filter((p) => p.view && nameOf(p).includes(wanted))) {
+      const name = nameOf(page), file = join(temp, `${name}.html`), loaded = new Promise((ok) => waiting.set('Page.loadEventFired', ok));
+      writeFileSync(file, `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${CSS}</style><script>${ROUGH}</script></head>${card(page)}${sign}<img class="nyx" src="${NYX}" alt=""></body></html>`);
+      await tell('Page.navigate', { url: pathToFileURL(file).href });
+      await loaded;
+      await tell('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => new Promise((ok) => setTimeout(ok, 60)))', awaitPromise: true });
+      const { data } = await tell('Page.captureScreenshot', { format: 'jpeg', quality: 86, clip: { x: 0, y: 0, width: 1200, height: 630, scale: 1 } });
+      writeFileSync(join(out, `${name}.jpg`), Buffer.from(data, 'base64'));
+      log[name] = made(page);
+      console.log(`${name}.jpg ${Math.round(data.length * 0.75 / 1024)} KB`);
+    }
+    line.close();
+    writeFileSync(MADE, `${JSON.stringify(Object.fromEntries(Object.entries(log).sort()), null, 1)}\n`);
+  } finally {
+    browser.kill();
+    await new Promise((ok) => browser.once('exit', ok));
+    rmSync(temp, { recursive: true, force: true, maxRetries: 9, retryDelay: 200 });
   }
-  line.close();
-} finally {
-  browser.kill();
-  await new Promise((ok) => browser.once('exit', ok));
-  rmSync(temp, { recursive: true, force: true, maxRetries: 9, retryDelay: 200 });
 }

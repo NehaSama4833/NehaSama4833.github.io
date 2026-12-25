@@ -9,6 +9,7 @@ const good = (): Live => ({
   medium: { ok: true, articles: [{ title: 'Post', url: 'https://medium.com/@neharakeshsharma2207/post', date: '2026-12-18T10:00:00Z' }] },
   talks: [{ title: 'Talk', where: 'DevConf', when: '2027-02', status: 'upcoming' }],
   pipeline: { ok: true, runs: [{ at: '2026-12-19T00:00:00Z', trigger: 'nightly', result: 'passed', seconds: 33 }] },
+  claims: { checked: { plumbline: 4, 'yuragi-': 3 }, wrong: [] },
   log: [{ at: '2026-12-19T00:00:00Z', level: 'info', text: 'nightly run started' }],
 });
 
@@ -79,4 +80,9 @@ test('pipeline runs are read, oldest first, and odd ones are left out', () => {
 test('a run from the future blocks the deploy', () => {
   const d = good(); d.pipeline.runs[0]!.at = '2099-01-01T00:00:00Z';
   assert.throws(() => checkLive(d), ContractError);
+});
+
+test('a number on the site that is not true any more stops the deploy', () => {
+  assert.throws(() => checkLive({ ...good(), claims: { checked: {}, wrong: ['mihari: the site says "21.5%", results/report.md says 23.1'] } }), /1 number on this site no longer true:\n {2}mihari: the site says "21\.5%"/);
+  assert.throws(() => checkLive({ ...good(), claims: { checked: { '<img>': 1 }, wrong: [] } }), /claims: bad entry/);
 });

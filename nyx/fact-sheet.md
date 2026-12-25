@@ -67,7 +67,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Neha has 9 experiment runs on her site: 7 finished and 2 still running.
 - deadheat (running) asks whether request hedging quietly favours shorter answers. Hedging sends the same request twice and keeps whichever response arrives first. She is also building an audit tool from it called hedgecheck. No results are public yet.
 - batch-leak (running) asks whether tiny changes in an LLM's output, caused by which other requests share its batch, could leak information about other users' traffic. No results are public yet.
-- yuragi- found that batch size changed fp32 logits slightly but never flipped a prediction. bfloat16 flipped 1–2 out of 1,797, only where the model was already torn between two answers.
+- yuragi- found that batch size changed fp32 logits slightly but never flipped a prediction. bfloat16 flipped 2 out of 1,797 for a tiny transformer, only where the model was already torn between two answers.
 - kakunin- found that a transformer memory calculator got tensor sizes exactly right, but real process memory was 1.04–2.12 times the full estimate, and up to 5.38 times if you only count weights and KV cache.
 - saigen found that the same seed and thread count gave bit-identical training, but one unseeded shuffle gave 6 different results from 6 runs.
 - osen found that the standard 13-gram check missed 91% of benchmark leaks once 30% of the words were changed. No detector caught every case.
@@ -119,7 +119,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - The site is called pod/neha. It's built like an MLOps system: every section is a container in a pod.
 - It's built with Vite and TypeScript, uses Three.js for Nyx and Rough.js for the notebook diagrams, and is hosted on GitHub Pages.
 - It has no backend, no database, no login, no cookies and no analytics.
-- Every night a pipeline pulls Neha's latest GitHub repos and Medium posts, checks them, and redeploys the site, so it stays up to date by itself.
+- Every night a pipeline pulls Neha's latest GitHub repos and Medium posts, compares the numbers on this site with the results in her repos, and redeploys the site, so it stays up to date by itself.
 - It has a strict Content Security Policy, and no scripts load from other websites.
 - Night mode spreads out from the moon button, and turning it off pulls the night back in.
 - The Security page lists what's protected and what's still open. Security bugs can be reported by email with "Security report" in the subject.
