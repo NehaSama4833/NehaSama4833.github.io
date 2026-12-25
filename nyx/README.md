@@ -1,6 +1,6 @@
 # Nyx's brain
 
-Nyx is the robot on [pod/neha](https://nehasama4833.github.io). Click her and ask something about Neha. Her brain is a language model with about one million weights, trained from random numbers on an ordinary 4-core CPU in under two hours. It runs inside the visitor's browser, so nothing anyone types is sent anywhere.
+Nyx is the robot on [pod/neha](https://nehaserves.dev). Click her and ask something about Neha. Her brain is a language model with about one million weights, trained from random numbers on an ordinary 4-core CPU in under two hours. It runs inside the visitor's browser, so nothing anyone types is sent anywhere.
 
 She is not trying to be ChatGPT. She has one job: answer questions about Neha **without making anything up**.
 
