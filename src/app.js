@@ -118,8 +118,8 @@ function draw(t){
 morph('NEHA');requestAnimationFrame(draw);
 document.fonts?.ready.then(()=>{if(!locked)morph(shape)});
 
-const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Hiring? Click me and paste your job ad, I\'ll check it.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'};
-window.nyxGreet=id=>nyxSay(GREET[id]);
+const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'};
+window.nyxGreet=id=>{if(!SMALL.matches)nyxSay(GREET[id])}; // on a phone the bubble would cover what they came for
 
 const nyxEl=$('nyx');
 if(LIVE){const f=document.querySelector('#pod .foot');if(f)f.textContent=`${$('ctrs').children.length}/${$('ctrs').children.length} containers ready · synced ${fmtDay(LIVE.syncedAt)}`}
@@ -154,7 +154,7 @@ function settle(){
 }
 window.nyxSettle=settle;
 const chat=nyxChat({go:(view,item)=>window.go(view,item),write:text=>{window.letterStart=text;window.go('contact')},mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>{say.classList.remove('on');NP.hold=0;settle()}});
-window.nyxChat=chat.open;$('askbtn').addEventListener('click',e=>chat.open(e.currentTarget));
+window.nyxChat=chat.open;window.nyxJob=from=>{chat.open(from);setTimeout(()=>chat.ask('Does she fit my job?'),350)};$('askbtn').addEventListener('click',e=>chat.open(e.currentTarget));
 let settleT;const resettle=()=>{clearTimeout(settleT);settleT=setTimeout(settle,200)};
 addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
 function moveNyx(t){
@@ -405,7 +405,7 @@ function resume(){
  const STACK=['Python','PyTorch','Kubernetes','AWS','Terraform','TypeScript','Java','C / C++','JavaScript','Android','Git'];
  vb.innerHTML=`<div class="mc"><div class="mcl">
  <div class="card"><div class="mctop"><div><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span></div>
- <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><p class="lbl">one page · no phone number, bots read this too</p></div></div>
+ <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><button class="btn ghost" id="cvjob" type="button">Check your job ad with Nyx</button><p class="lbl">one page · no phone number, bots read this too</p></div></div>
  <dl><dt>architecture</dt><dd>Computer engineering student at NMIET, Pune</dd>
  <dt>trained on</dt><dd>${REPO_N} public repos, a lot of late nights, and two open-source codebases (KServe and llm-d)</dd>
  <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
@@ -683,6 +683,8 @@ window.up=()=>{
  history.replaceState(null,'',routePath({view:at.item?at.view:null,item:null}));sync();
 };
 addEventListener('popstate',sync);addEventListener('hashchange',sync);
+// on the résumé page: opens the chat, and Nyx asks for the job ad
+document.addEventListener('click',e=>{const b=e.target.closest?.('#cvjob');if(b)window.nyxJob(b)});
 // "copy link" in a notebook or a study: the phone's own share sheet if there is one, or else the clipboard
 document.addEventListener('click',async e=>{
  const b=e.target.closest?.('.copylink');if(!b)return;

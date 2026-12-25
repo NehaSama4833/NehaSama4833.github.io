@@ -303,7 +303,7 @@ html.dark .spec .tags span{background:rgba(255,255,255,.05);border-color:rgba(25
 .mc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;height:100%;min-height:0}
 .mc .card{padding:20px 22px;overflow:auto}
 .mc h3{margin:0 0 2px;font:400 34px/1.05 "Instrument Serif",serif}
-.mctop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 20px}.getcv .btn{width:100%;justify-content:center}.getcv .lbl{margin:8px 0 0;text-align:center;text-wrap:balance}
+.mctop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 20px}.getcv{display:flex;flex-direction:column}.getcv .btn{width:100%;justify-content:center}.getcv .ghost{margin-top:8px}.getcv .lbl{margin:8px 0 0;text-align:center;text-wrap:balance}
 .mc dl{margin:14px 0 0;display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);gap:10px 16px;font-size:15px}
 .mc dt{font:400 12px "JetBrains Mono",monospace;color:var(--dim);padding-top:3px}
 .mc dd{margin:0}

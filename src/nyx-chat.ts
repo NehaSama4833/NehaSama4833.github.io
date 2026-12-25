@@ -177,5 +177,5 @@ export function nyxChat(site: Site) {
   visualViewport?.addEventListener('resize', lift);
   visualViewport?.addEventListener('scroll', lift);
 
-  return { open, close, box: () => (panel.hidden ? null : panel.getBoundingClientRect()) };
+  return { open, close, ask, box: () => (panel.hidden ? null : panel.getBoundingClientRect()) };
 }
