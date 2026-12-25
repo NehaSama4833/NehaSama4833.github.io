@@ -11,7 +11,7 @@ type Site = {
   moved: () => void; // the panel opened or closed, so the robot may need to step aside
 };
 
-export const STARTERS = ['Does she fit my job?', 'What has she built?', 'What is she working on now?', 'Open to internships?', 'How long until her AWS exam?', '9am in New York, what time is that for her?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Are you ChatGPT?', 'How do I reach her?'];
+export const STARTERS = ['Does she fit my job?', 'What has she built?', 'What is she working on now?', 'Open to internships?', 'How long until she graduates?', '9am in New York, what time is that for her?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Are you ChatGPT?', 'How do I reach her?'];
 const SECTIONS: Record<string, string> = { projects: 'See her projects', research: 'See her research', resume: 'Open the résumé', contact: 'Write to Neha', community: 'See her community work', socials: 'See all her links', security: 'Open the Security page', writing: 'See her writing' };
 
 export function nyxChat(site: Site) {
