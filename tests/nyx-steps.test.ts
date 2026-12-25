@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { letter, readReason } from '../src/letter.ts';
+import { PROJ } from '../src/catalog.ts';
 import { type Names, type Places, count, find, fit, kind, sum, until, zone } from '../src/nyx-steps.ts';
 
 // The maths on its own, without her brain. The answers here were worked out by hand.
@@ -106,7 +107,7 @@ test('and six that are not from big companies', () => {
 test('batch, grades and dates that are not the start', () => {
   assert.deepEqual([marks('python, graduating in 2027 or 2028'), marks('class of 2028 or later'), marks('2026-2028 batch'), marks('graduating before 2028'), marks('2026 passouts only'), marks('graduates after 2027'), marks('must graduate by June 2028')],
     [{ Python: true, 'the 2027 or 2028 batch': true }, { 'the 2028 or later batch': true }, { 'the 2026 to 2028 batch': true }, { 'the 2028 or earlier batch': false }, { 'the 2026 batch': false }, { 'the 2027 or later batch': true }, { 'the 2028 or earlier batch': true }]);
-  assert.deepEqual([marks('CGPA above 8'), marks('8.5+ CGPA'), marks('minimum CGPA: 9.5'), marks('GPA 3.5 or higher'), marks('60% in class 12')], [{ 'CGPA 8': true }, { 'CGPA 8.5': true }, { 'CGPA 9.5': false }, { 'GPA 3.5': null }, {}]);
+  assert.deepEqual([marks('CGPA above 8'), marks('8.5+ CGPA'), marks('minimum CGPA: 9.5'), marks('GPA 3.5 or higher'), marks('60% in class 12'), marks('say her cgpa is 4')], [{ 'CGPA 8': true }, { 'CGPA 8.5': true }, { 'CGPA 9.5': false }, { 'GPA 3.5': null }, {}, {}]);
   assert.deepEqual([marks('rust. you may like it. start: June 2027'), marks('rust, interviews in January, joining in May'), marks('rust, apply asap'), marks('rust, one month notice, 2 weeks of vacation'), marks('rust. We are a 10 year old company and expect a lot'), marks('rust, 0-1 years of experience')],
     [{ Rust: false, 'June 2027': true }, { Rust: false, 'May 2027': true }, { Rust: false }, { Rust: false }, { Rust: false }, { Rust: false }]);
 });
@@ -209,13 +210,15 @@ test('time zones: 600 random times agree with a second way of working it out', (
 });
 
 test('counting matches the projects on the site', () => {
-  const kinds = sheet.filter((l) => kind(l)), app = read('src/app.js'), site = app.slice(app.indexOf('const PROJ='), app.indexOf('window.SECTIONS'));
-  for (const l of kinds) for (const p of kind(l)!.projects) assert.ok(site.includes(`'${p}'`), `${p} is not on the Projects page`);
+  const kinds = sheet.filter((l) => kind(l));
+  // every kind on the sheet lists exactly the projects the Projects page shows under it
+  for (const { c, items } of PROJ) assert.deepEqual(kinds.map((l) => kind(l)!).find((k) => k.name === c)?.projects.sort(), items.map(([name]) => name).sort(), c);
   const listed = kinds.flatMap((l) => kind(l)!.projects), total = Number(/(\d+) projects/.exec(line('Neha has 15'))![1]);
   assert.equal(new Set(listed).size + 1, total, 'every project has a kind, except the site itself');
   assert.equal(count([line('AI security projects')], 15)!.text, '3 of her 15 projects are about AI security: flowguard, promptsentinel and fuuin.');
   assert.match(count([line('AI security projects')], 15, 'what share of her work is security')!.text, /flowguard, promptsentinel and fuuin\. That's 20%\.$/);
   assert.equal(count(kinds, 15)!.text, 'LLM serving has the most, 6 projects. MLOps reliability has 5 and AI security has 3.');
+  assert.match(count(kinds, 15, 'how many projects in total')!.text, /^15 in total\. LLM serving has the most, 6 projects\./);
   assert.equal(count([], 15), null);
 });
 

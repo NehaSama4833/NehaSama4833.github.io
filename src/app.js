@@ -7,6 +7,8 @@ import TALKS_SRC from '../content/talks.json';
 import { parseRoute, routeHash } from './route.ts';
 import { pickSpot } from './nyx-spot.ts';
 import { spread } from './spread.ts';
+import { NOTES } from './notes.ts';
+import { PROJ, EXTRA, RUNS, BRIEFS as B } from './catalog.ts';
 import { nyxChat } from './nyx-chat.ts';
 import { lookInside } from './nyx-look.ts';
 import VERSIONS from '../nyx/versions.json';
@@ -213,25 +215,6 @@ setTimeout(()=>{if(!NP.pin&&!NP.tuck&&!chat.box())nyxSay('Psst, if I\'m ever in 
 const $=id=>document.getElementById(id);
 const view=$('view'),vb=$('vbody');
 const GH='https://github.com/NehaSama4833/';
-const PROJ=[
- {c:'LLM serving',cc:'#ffc9b8',items:[
-  ['plumbline','Ground-truth mock LLM server that measures how wrong client-side latency benchmarks are.','Audited GuideLLM 0.8.1; closed-loop clients under-report tail latency under load.',['clients.py|open- and closed-loop load','server.py|FastAPI SSE mock, logs true token times','compare.py|client p99 vs ground truth']],
-  ['Routewise','Discrete-event simulator comparing LLM request-routing policies over prefix-cached backends.','Cache-affinity routing alone can wreck TTFT p99.',['workload|Poisson, Zipf prompt prefixes','router|RR · least-loaded · prefix · prefix+load','4 backends × 2 slots|LRU prefix cache','report|TTFT p99, hit rate']],
-  ['batchsim','One LLM replica: static vs continuous vs chunked-prefill batching.','At 90% load, TTFT p99 1.6 s (static) vs 0.019 s (continuous).',['cost.py|α + β·decode + γ·prefill, fitted to real timings','schedulers|static · continuous · chunked','validation|matches M/D/1 within 10%']],
-  ['faultline','Fault-injecting OpenAI-style endpoint plus four client retry policies.','A 200 OK hid a 30% failure; retries without a budget cause a storm.',['server.py|429 · 500 · hang · truncate · garbage','policies.py|no retry · immediate · backoff · budget','experiment|isolated faults + outage storm']],
-  ['scalesim','Kubernetes HPA rule driving slow-starting LLM replicas.','Model start-up time dominates the tail: p99 wait 0.3 s → 406 s.',['scenarios|step · ramp · spike · rare peak','hpa.py|documented HPA rule + stabilization','queue core|checked against Erlang-C']],
-  ['behavioral-autoscaler','Scales Kubernetes pods from player behaviour, before CPU spikes.','LSTM predicts load 10 minutes ahead; ran live on a cluster.',['collector|queue size · logins · chat rate','predictor|LSTM, 10 min ahead','scaler|kubectl scale (dry-run or live)']]]},
- {c:'AI security',cc:'#d9ccff',items:[
-  ['flowguard','Information-flow control against prompt injection in tool-using agents.','IFC stopped 190/195 attacks with zero prompts.',['poisoned content|untrusted text in tool results','agent plan|worst case: always obeys','IFC labels|taint tracks to tool sinks','guard|block or confirm']],
-  ['promptsentinel','Reverse-proxy "WAF for LLMs" for prompts, RAG context and responses.','10 phases done, containerized and live-verified.',['client','/v1/proxy|classifier + rules + semantic match','canary tokens|catch data exfiltration','LLM upstream']],
-  ['fuuin','Static pickle scanner for model files. It never unpickles.','Caught 16/16 malicious vs picklescan 14/16, 0/10 false flags.',['model file|.pkl · joblib · torch.save','opcode walk|no imports, no loading','verdict|safe · suspicious · malicious']]]},
- {c:'MLOps reliability',cc:'#dfe89b',items:[
-  ['regress','Is a retrained model\'s drop a real regression or seed noise?','Comparing to one run falsely flagged 47% of clean retrains.',['200 seeded retrains|+ planted regressions','6 gates|naive · paired · noise · churn · class','calibrate|equal 5% false alarms']],
-  ['tsunagi','Learns a data contract from training data, checks serving batches.','Structural bugs caught 99–100%; mild shift only 36–62%.',['training table','learn contract|types · ranges · nulls','serving batch|check + flag column']],
-  ['driftbench','Five drift detectors, calibrated to the same false-alarm rate.','A default KS p<0.05 rule flagged 74% of clean streams.',['synthetic streams|known change point','PSI · KS · Wasserstein · MMD · z','calibrate → power']],
-  ['nyx','A tiny language model, trained from scratch, that answers questions about me in your browser. Paste a job ad and she checks it line by line.','87% right on questions she had never seen, and 0 of 927 answers made up.',['question|cut into pieces','plan|a topic, or steps to work out','fact sheet|the only thing she may use','answer|every sentence checked']],
-  ['mihari','Monte Carlo study of canary rollout stopping rules.','Hourly peeking raises false rollbacks from 5% to ~22%.',['canary vs baseline|error rates','rules|fixed · naive peek · calibrated · SPRT','20,000 rollouts per cell']]]}
-];
 const STAGES={
  projects:{t:'Projects',e:'pipeline DAG',st:'stage 03 · pipeline',bg:'radial-gradient(45vmax 45vmax at 85% 10%,#ffb8a3,transparent 70%),radial-gradient(50vmax 50vmax at 5% 95%,#cbbcff,transparent 70%),radial-gradient(35vmax 35vmax at 60% 60%,#fff0a8,transparent 70%),#f7f2ff',fx:['git log --oneline','a3f9c1 fix: p99 regression','merge branch faultline','feat: prefix-aware router','test: retry budget holds','refactor: queue core','docs: honest limitations','chore: seed everything'],big:'DAG'},
  socials:{t:'Socials',e:'data ingestion',st:'stage 01 · ingest',bg:'radial-gradient(45vmax 45vmax at 90% 85%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffe78a,transparent 70%),radial-gradient(35vmax 35vmax at 55% 40%,#ffc9e4,transparent 70%),#f5f9ff',fx:['{"source":"github","ok":true}','INSERT INTO neha_public','schema: v1 ✓','rows/s: 0.7','{"type":"post","tag":"mlops"}','dedupe: 0 collisions','watermark: now()','null_rate: 0.00'],big:'INGEST'},
@@ -245,7 +228,6 @@ const STAGES={
 let timers=[];const later=(f,ms)=>timers.push(setInterval(f,ms));
 const clear=()=>{timers.forEach(clearInterval);timers=[]};
 
-const EXTRA={'plumbline':['How wrong are client-side LLM latency benchmarks?','Mock server and a synthetic Poisson workload. Audits GuideLLM only, not vllm bench, AIPerf, k6 or Locust yet.'],'Routewise':['When does sending a request to the backend that already cached its prefix actually help?','Simulation with a simple timing model. No real model, network or continuous batching.'],'batchsim':['How much does the batching scheduler matter at the same offered load?','Simulation of one replica. No GPU and no KV-cache memory model.'],'faultline':['What do faults and retry policies really do to an LLM client?','Mock server on one 2-vCPU machine. Nothing was run against a real LLM API.'],'scalesim':['How do HPA signals, scale-down windows and model start-up time interact?','Simulation only. A real kind/k3s cluster was planned but blocked in the sandbox.'],'behavioral-autoscaler':['Can player behaviour predict server load before the CPU spikes?','Trained on simulated game traffic. Dry-run mode is on by default.'],'flowguard':['Can a guard that sits outside the model stop prompt injection in tool-using agents?','No language model involved: a scripted worst-case agent. IFC breaks tasks whose arguments come from outside data (0/5).'],'promptsentinel':['Can a proxy catch injection and data exfiltration before the LLM ever sees it?','Classifier benchmarked on 116 examples from deepset/prompt-injections.'],'fuuin':['Can you catch malicious model files without ever loading them?','Small hand-made corpus, and the scanner was fixed against its own misses.'],'regress':['Is a retrained model\'s score drop a real regression or just seed noise?','One dataset (digits), one model family (MLP), one fixed split.'],'tsunagi':['Can a data contract learned from training data catch training–serving bugs?','One small dataset, and the bugs were written by the same author as the checks.'],'driftbench':['Do default drift-detection rules raise false alarms on clean data?','Synthetic 1-D Gaussian streams with abrupt shifts only.'],'mihari':['Does checking a canary dashboard every hour cause false rollbacks?','Simulated i.i.d. traffic; real traffic is bursty and correlated.']};
 function projects(){
  const fresh=(LIVE?.github.portfolio||[]).filter(r=>!window.hasNote?.(r.name)&&r.name.toLowerCase()!=='nehasama4833.github.io'&&r.url.startsWith('https://github.com/NehaSama4833/')).slice(0,4);
  vb.innerHTML='<div id="graph"><svg aria-hidden="true"></svg></div><p class="ghint">Pick any bubble to open my notes on it.</p>'+(fresh.length?`<aside class="fresh card" aria-label="New projects from GitHub"><p class="lbl">fresh from GitHub · added automatically</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?`<span>${escHTML(r.description)}</span>`:''}<small class="mono">${escHTML([r.language,'updated '+fmtDay(r.updated)].filter(Boolean).join(' · '))}</small></a>`).join('')}<p class="mono note">notebook coming when it's ready</p></aside>`:'');
@@ -328,18 +310,7 @@ function socials(){
  for(let i=0;i<7;i++)add();later(add,1400);
 }
 
-const RUNS=[['deadheat','run','Does request hedging bias which answers win in LLM serving?','in progress',null],['batch-leak','run','Can batch nondeterminism leak other users\' traffic?','in progress',null],['yuragi-','ok','Does batch size, threads or dtype change predictions?','bf16 flipped 1–2 / 1,797','yuragi-'],['kakunin-','ok','Does a transformer memory calculator match real RSS?','RSS 1.04–2.12× predicted','kakunin-'],['saigen','ok','"I set the seed": is training really reproducible?','unseeded: 6 runs, 6 results','saigen'],['osen','ok','Can detectors catch altered benchmark leaks?','13-gram misses 91%','osen'],['mekiki','ok','Can you estimate accuracy without labels after shift?','fails on blur + rotation','mekiki'],['kioku','ok','Can you cache predictions on approximate inputs?','LSH changes 34–47% of answers','kioku'],['sukima','ok','Workers × threads on a 2-core model server','oversubscribed: 10–50× slower','sukima']];
 function research(){
- const B={
- 'deadheat':{m:'dead heat · a tie at the finish',q:'Does request hedging bias which answers win in LLM serving?',why:'Request hedging sends the same request twice and keeps whichever response arrives first. It\'s supposed to reduce latency, especially for slower requests. But here\'s something I\'m curious about: does the first response always mean the better response? Or does this quietly favour shorter answers?',now:'I\'m measuring how often the winning answer is different from what a single, normal request would have given. I\'m also turning the checks into a small audit tool called hedgecheck, which I\'ll try on a simulated endpoint first.'},
- 'batch-leak':{m:'working title',q:'Can batch nondeterminism leak other users\' traffic?',why:'An LLM\'s answer can shift a tiny bit depending on which other requests happen to share its batch. That got me wondering: if you watched those tiny shifts closely enough, could you learn something about what other people are sending? If yes, that\'s a side channel.',now:'It\'s running on my laptop right now. It grew out of yuragi-, where I measured how much batch size alone moves a model\'s outputs.'},
- 'yuragi-':{m:'揺らぎ · fluctuation',q:'Does batch size, thread count or dtype ever change a model\'s prediction?',set:'I ran all 1,797 digit images through a small MLP and a small transformer, changing the batch size (1 to 1,797), the thread count and the number format (fp32, float16, bfloat16), and compared everything against a float64 reference.',ct:'predictions flipped, out of 1,797',u:'',bars:[['fp32 · any batch or threads',0],['float16',0],['bfloat16 · MLP',1],['bfloat16 · transformer',2,1]],f:['In fp32 the logits changed with batch size for almost every sample (by up to 1.9e-5), but no prediction flipped.','bfloat16 flipped 1 (MLP) and 2 (transformer) predictions: exactly the samples whose top-1 margin was under 0.01.','So the drift is real, but tiny. It only matters when the model was already torn between two answers.'],lim:'CPU only, tiny models. GPU kernels pick different algorithms by batch size and can drift much more.',run:'5 tests · ~1 min'},
- 'kakunin-':{m:'確認 · verification',q:'Does a transformer memory calculator match the memory a real process uses?',set:'Memory calculators are everywhere, but I wanted to see if one actually matches reality. So I wrote my own (weights, KV cache, activations), ran 36 different setups in fresh processes, and measured how much memory each one really used.',ct:'measured ÷ predicted memory (1.0 = perfect)',u:'×',bars:[['full estimate · median',1.40],['full estimate · worst',2.12],['weights + KV only · median',2.16],['weights + KV only · worst',5.38,1]],f:['Tensor formulas were exact: parameters, weight bytes and KV-cache bytes matched in 36/36 runs, byte for byte.','Real process memory was 1.04–2.12× my full estimate, and up to 5.38× if you only count weights + KV cache.','The "max batch that fits" answer overshot a 1 GiB budget by up to 1.41× when actually run.'],lim:'One small architecture, prefill only, CPU memory. GPU memory behaves differently.',run:'5 tests · ~10 min'},
- 'saigen':{m:'再現 · reproduction',q:'"I set the seed": is training actually reproducible?',set:'Everyone says "I set the seed" like it fixes everything. I trained the same model again and again in fresh processes, changed one setting at a time, and hashed the final weights to count how many different results I got.',ct:'distinct results per experiment (1 = reproducible)',u:'',bars:[['same seed · 5 processes',1],['small MLP · 1 vs 2 threads',1],['wide MLP · 1 vs 2 threads',2],['float32 vs float64',2],['one unseeded shuffle · 6 runs',6,1]],f:['Same seed and same thread count gave bit-identical weights across fresh processes.','Thread count only changed the weights once the matrices were big enough. The small network hid it.','One unseeded numpy shuffle gave 6 different results from 6 runs, about as much spread as changing the seed.'],lim:'CPU, one machine, one small dataset. GPU kernels, DataLoader workers and library upgrades were not tested.',run:'5 tests · a few min'},
- 'osen':{m:'汚染 · contamination',q:'Can simple detectors catch benchmark leaks that were slightly altered?',set:'If test questions leak into training data, benchmark scores look better than they are. I planted leaks I knew about (copied, reworded, cut, reordered, hidden in longer text) into about 1,000 real paragraphs, then checked which detectors could find them, with every detector allowed the same 5% false alarms.',ct:'leaks caught when 30% of the words are changed',u:'%',bars:[['exact match',0],['13-gram overlap (the usual check)',9,1],['8-gram overlap',35],['5-gram overlap',51],['char 5-gram cosine',61]],f:['The standard 13-gram check missed 91% of leaks once 30% of the words were changed.','Shorter n-grams and character similarity did better, but none caught everything at 5% false alarms.','Character similarity failed on leaks hidden inside longer text (24%), where n-grams were perfect. No detector wins every case.'],lim:'Synthetic edits, not real model memorisation. No paraphrase or translation leaks.',run:'8 tests · ~20 s'},
- 'mekiki':{m:'目利き · a discerning eye',q:'Can you estimate a model\'s accuracy without labels after the inputs shift?',set:'Once a model is deployed, you usually don\'t have labels anymore. So I tested methods that guess accuracy from the model\'s own confidence, on images I messed up on purpose (noise, brightness, dropout, blur, rotation), with 3 models and 3 splits.',ct:'ATC estimate error, in accuracy points (lower is better)',u:'',bars:[['no shift',1.2],['label shift',1.2],['brightness',8.5],['pixel dropout',9.2],['gaussian noise',28.6],['rotation',32.5],['blur',36.9,1]],f:['It worked for pixel dropout, brightness and label shift.','It failed badly on blur and rotation: models stayed confident while accuracy collapsed. The worst case guessed ~100% when the truth was 10–13%.','So a model\'s confidence alone isn\'t a safe way to monitor it in production.'],lim:'Tiny images and small models. I did not implement domain-classifier or ensemble estimators.',run:'5 tests · ~1 min'},
- 'kioku':{m:'記憶 · memory',q:'Can you cache predictions on near-duplicate inputs without returning wrong answers?',set:'Real traffic repeats itself a lot, so caching sounds like free speed. I replayed 20,000 requests (some exact repeats, most slightly changed) through a classifier behind different caches, and counted how often the cache gave a different answer than the model would have.',ct:'answers changed by the cache (jitter 2.0)',u:'%',bars:[['exact bytes',0],['quantized grid',0],['LSH · 20 bits',4.1],['LSH · 16 bits',5.7],['LSH · 12 bits',16.1],['LSH · 8 bits',46.9,1]],f:['LSH with few bits "hit" 99% of requests but changed 34–47% of the answers.','Quantizing inputs was safe (about 0% changed) but only helped when the jitter was small.','16–20 bit LSH is the middle ground: 66–90% hits, 1.3–5.7% changed answers. The right setting depends on how costly a wrong answer is.'],lim:'Pixel noise on digits stands in for real traffic. Time savings for big models are derived, not measured end to end.',run:'5 tests · ~2 min'},
- 'sukima':{m:'隙間 · the gap between',q:'On 2 CPU cores, should a model server use more threads or more worker processes?',set:'I only had 2 CPU cores, so I wanted to know the best way to use them. I tried every mix of worker processes and threads, with a tiny model and a small transformer, and 1 to 16 people sending requests at the same time.',ct:'transformer, 16 clients: requests per second',u:'',bars:[['1 worker × 1 thread',262],['1 × 2',374],['2 × 1',480],['4 × 1',467],['2 × 2 (oversubscribed)',10,1],['4 × 2 (oversubscribed)',27,1]],f:['Oversubscribing the cores was catastrophic: 2 workers × 2 threads fell to 10 req/s (vs 480), with p99 at 2.5 seconds.','With one client, threads helped. With several clients, single-threaded processes won (494 vs 370 req/s).','For a tiny model the server was bound by queues and pickling, not compute.'],lim:'One shared 2-vCPU sandbox, batch size 1, Python queues. Real servers (Triton, vLLM) were not compared.',run:'4 tests · ~8 min'}};
  // the small chart on each card: the same numbers as in its brief, the one that matters most in colour
  const mini=d=>{if(!d.bars)return '<div class="mini none"><span>no numbers until I trust them</span></div>';const top=Math.max(...d.bars.map(b=>b[1]))||1,[l,v]=d.bars.find(b=>b[2])||d.bars.at(-1);
   return `<div class="mini"><div class="mb" role="img" aria-label="${escHTML(d.ct)}: ${d.bars.map(([l,v])=>`${escHTML(l)} ${v}${d.u}`).join(', ')}">${d.bars.map(([l,v,hi])=>`<i${hi?' class="hi"':''} style="height:${v/top*100}%" title="${escHTML(l)}: ${v}${d.u}"></i>`).join('')}</div><span>${escHTML(l)}: ${v}${d.u}</span></div>`};
@@ -570,168 +541,6 @@ $('vback').onclick=()=>window.up();
 // ---- section ----
 {
 const $=id=>document.getElementById(id);
-const L='#d9ccff',Y='#fff1a6',P='#ffd8cc',G='#dfe89b',R='#ffb8a3',B='#cfe8ff';
-const N=(x,y,w,h,t,s,f)=>[x,y,w,h,t,s,f];
-const NOTES={
- 'pod-neha':{date:'Dec 2026',title:'pod/neha',kanji:'= this website',q:'Can my portfolio be a project, not just a page about projects?',
-  why:'I didn\'t want a site that only <span class="u">lists</span> what I built. I wanted the site itself to be built like an <span class="hl">MLOps system</span>, tested like one, and <span class="rd">secured</span> like one.',
-  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 7 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her, or ask her about me. <a href="#projects/nyx">Her brain has its own notebook</a>','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
-  sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx\'s brain is tiny (1.1 MB, loaded only if you chat): one topic, English only','tests cover the data, the links, the layout maths and Nyx\'s honesty. Not the rest yet'],
-  dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','7 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
-   a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
-   o:[[548,80,190,82]],t:[[548,138,'pinned, no CDN ✓',18,'middle'],[440,295,'no backend =',17,'start'],[440,315,'nothing to hack',17,'start']]},
-  res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',175,'~175 KB'],['fonts',112,'~112 KB'],['CSS',11,'~11 KB']],max:175,hi:0,
-  x1:'Things that broke while I built it: a grey blank page, a word swarm nobody could read, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
-  x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model: <a href="#security">Security</a>.',repo:'NehaSama4833.github.io'},
-
- nyx:{date:'25 Dec 2026',title:'nyx',kanji:'= goddess of the night',q:'Can a language model be tiny enough for your browser and honest enough to talk about me?',
-  why:'Chatbots make things up. One that talks about <span class="u">me</span> really can\'t. So Nyx may only say what\'s on <span class="hl">my fact sheet</span>, and she has to pass an exam before every release.',
-  sticky:['one topic: me. English only','thinks in five kinds of steps, no more','my own exam: real visitors are harder'],
-  lab:true,repo:'NehaSama4833.github.io/tree/main/nyx'},
-
- fuuin:{date:'06 Nov 2026',title:'fuuin',kanji:'封印 = "seal"',q:'Can I tell if a model file is evil… without opening it?',
-  why:'Pickle files (<span class="u">.pkl, joblib, torch.save</span>) can run <span class="rd">any code</span> the moment you load them. People download these from the internet all the time.',
-  built:['a <span class="hl">static scanner</span>: walks pickle opcodes, <span class="u">never</span> unpickles or imports','allowlist + denylist of imported names','v2: a dotted-path rule (catches sneaky routes to os.system)','head-to-head vs <b>picklescan 1.0.5</b>','bonus: benchmark of model file formats'],
-  sticky:['corpus is small (10 benign, 16 malicious) and I wrote it','I fixed the scanner against my own misses','a clean scan ≠ a safe file','→ prefer safetensors or weights_only=True'],
-  dia:{n:[N(10,14,170,62,'model file','.pkl · joblib · torch.save',L),N(240,14,190,62,'unzip if torch','read only data.pkl',Y),N(240,122,190,62,'opcode walker','pickletools, no exec',P),N(10,122,170,62,'GLOBAL refs','module + name pairs',G),N(10,230,170,74,'rules','allow · deny · dotted path',L),N(240,214,110,40,'safe','',G),N(240,262,140,40,'suspicious','',Y),N(240,310,120,40,'malicious','',R)],
-   a:[[184,45,236,45],[335,80,335,118],[236,153,186,153],[95,188,95,226],[184,267,236,236],[184,267,236,282],[184,267,236,328]],
-   o:[[335,153,226,92]],t:[[462,112,'never calls pickle.load()!',19,'start'],[395,248,'v2 catches',18,'start'],[395,268,'numpy.lib._utils_impl',16,'start'],[395,286,'→ os.system',16,'start']]},
-  res:'malicious files caught',bars:[['fuuin v1',15,'15/16'],['fuuin v2',16,'16/16'],['picklescan',14,'14/16']],max:16,hi:1,
-  x1:'benign flagged: <b class="rd">0/10</b> for every scanner. Bugs found by running it: Python-2 style <span class="u">__builtin__</span> names made a benign torch model look suspicious. Fixed + tested.',
-  x2:'Loading 188 MiB: pickle 73ms · joblib 67 · torch 83 · npz 114 · safetensors 0.5* (*memory-mapped, not a fair race)',repo:'fuuin'},
-
- plumbline:{date:'31 Oct 2026',title:'plumbline',kanji:'= true vertical',q:'How wrong are LLM latency benchmarks, really?',
-  why:'Every LLM benchmark tool measures TTFT and p99 <span class="u">on the client</span>. With a real model there is <span class="rd">no answer key</span>, so nobody knows how wrong the tool is.',
-  built:['a mock streaming LLM server that logs the <span class="hl">true emit time</span> of every token','open-loop and closed-loop load clients','a comparator: client percentiles vs ground truth','Day 3: audited a real tool, <b>GuideLLM 0.8.1</b>'],
-  sticky:['coordinated omission is well known, not my discovery','the mock is not a model (no batching or cache effects)','2-vCPU sandbox, rerun before quoting numbers'],
-  dia:{n:[N(10,20,170,60,'workload.py','Poisson, intended send',L),N(240,20,180,60,'clients.py','open-loop · closed-loop',Y),N(240,140,180,60,'server.py','mock SSE LLM · 4 slots',P),N(470,140,160,60,'GET /_truth','true token times',G),N(240,265,180,60,'compare.py','client p99 vs truth',R)],
-   a:[[184,50,236,50],[330,84,330,136],[424,170,466,170],[330,204,330,261],[550,204,424,290]],
-   o:[[330,295,220,86]],t:[[20,160,'closed-loop clocks',18,'start'],[20,180,'start late = hides',18,'start'],[20,200,'the queue wait!',18,'start']]},
-  res:'E2E p99 under overload (seconds)',bars:[['truth',18.5,'18.5 s'],['open-loop',18.4,'18.4 s'],['closed-loop',1.3,'1.3 s !!']],max:18.5,hi:2,
-  x1:'Under overload the closed-loop client reported p99 = <b class="rd">1.3 s</b>. The truth was <b>18.5 s</b>. The open-loop client matched truth within ~1% everywhere.',
-  x2:'GuideLLM audit: at light load its TTFT p99 matched the truth (0.047 vs 0.046 s).',repo:'plumbline'},
-
- Routewise:{date:'31 Oct 2026',title:'Routewise',kanji:'= route wisely',q:'Send requests to the cached backend: help or backfire?',
-  why:'Lots of LLM requests share a long prefix (system prompt, chat history). Send them where it\'s <span class="u">already cached</span> and you skip prefill. Sounds free. <span class="rd">It isn\'t.</span>',
-  built:['discrete-event simulator: 4 backends × 2 slots, LRU prefix cache','4 policies: round-robin, least-loaded, <span class="hl">prefix-greedy</span>, prefix + load-aware','Zipf-popular system prompts, Poisson arrivals, 5 seeds','sensitivity checks at 5 req/s, 5 seeds'],
-  sticky:['simulation only, timing constants are made up','no continuous batching, no network','router sees exact cache state (optimistic)','not a new idea: SGLang and llm-d already do this'],
-  dia:{n:[N(10,140,160,64,'workload','Zipf prefixes, Poisson',L),N(220,140,160,64,'router','picks a backend',Y),N(450,8,180,56,'backend 1','2 slots · LRU cache',P),N(450,96,180,56,'backend 2','2 slots · LRU cache',P),N(450,184,180,56,'backend 3','2 slots · LRU cache',P),N(450,272,180,56,'backend 4','2 slots · LRU cache',P)],
-   a:[[174,172,216,172],[384,165,446,36],[384,170,446,124],[384,176,446,212],[384,182,446,300]],
-   o:[[540,36,214,76]],t:[[300,60,'greedy: popular',18,'middle'],[300,80,'prefixes pile up here →',18,'middle'],[300,250,'load-aware fixes it',18,'middle']]},
-  res:'TTFT p99 at 5 req/s (seconds)',bars:[['round-robin',1.65,'1.65 s'],['prefix-greedy',22.35,'22.35 s'],['prefix + load',1.09,'1.09 s']],max:22.35,hi:2,
-  x1:'Prefix-aware routing lifted the cache hit rate from <b>~42%</b> to <b>62–83%</b>.',
-  x2:'Greedy had the best p50 but the worst tail: up to <b class="rd">70 s</b> p99 on one seed.',repo:'Routewise'},
-
- batchsim:{date:'31 Oct 2026',title:'batchsim',kanji:'= batching simulator',q:'Why does continuous batching beat static batching so badly?',
-  why:'Static batching waits for the <span class="u">longest</span> request in a batch. Short requests just sit there. I wanted to see what that <span class="rd">really</span> costs.',
-  built:['a simulator of one LLM-serving replica','3 schedulers: static, continuous, chunked prefill','cost model α + β·decode + γ·prefill, <span class="hl">fitted to real timings</span>','validated against the M/D/1 formula (within 10%)'],
-  sticky:['simulation only, not a serving system','no GPU, no KV-cache memory model','no comparison against a real server'],
-  dia:{n:[N(10,20,170,60,'workload','Poisson + output lengths',L),N(240,20,200,60,'scheduler','static · continuous · chunked',Y),N(240,140,200,60,'iteration step','decode + prefill tokens',P),N(10,140,170,60,'cost.py','α + β·decode + γ·prefill',G),N(10,265,170,60,'quantbench','real CPU timings',B),N(240,265,200,60,'metrics','TTFT · E2E p99',R)],
-   a:[[184,50,236,50],[340,84,340,136],[184,170,236,170],[95,261,95,204],[340,204,340,261]],
-   o:[[340,170,230,86]],t:[[470,165,'checked vs',18,'start'],[470,185,'M/D/1 queue',18,'start'],[110,240,'fitted',16,'start']]},
-  res:'TTFT p99 at 90% load (seconds)',bars:[['static',1.6,'1.6 s'],['continuous',0.019,'0.019 s']],max:1.6,hi:1,
-  x1:'Static capacity relative to continuous: <b>1.00</b> at uniform lengths, <b class="rd">0.30</b> when output lengths vary (CV 1.0).',
-  x2:'Lesson: output-length variability is what hurts static batching.',repo:'batchsim'},
-
- faultline:{date:'31 Oct 2026',title:'faultline',kanji:'= where things crack',q:'What happens when an LLM API fails… and every client retries?',
-  why:'Retry advice is well known (backoff, jitter, budgets). I wanted to <span class="u">see</span> it on an LLM-style client, including a failure status codes hide: a <span class="rd">200 OK with garbage inside</span>.',
-  built:['seeded fault-injecting mock of an OpenAI-style endpoint','faults: 429, 500, hang, truncated body, garbage 200','4 retry policies: none, immediate ×4, backoff ×4, <span class="hl">backoff + budget</span>','a retry-storm experiment: 4 s outage, 16 req/s vs 25 req/s capacity'],
-  sticky:['the storm partly comes from my modelling choices (unbounded queue, no load shedding)','"didn\'t recover" = not within the 21 s left','one machine, nothing run against a real API'],
-  dia:{n:[N(10,140,160,64,'clients','4 retry policies',L),N(250,20,170,64,'fault injector','429 · 500 · hang · garbage',R),N(250,140,170,64,'mock endpoint','slots × service time',P),N(480,140,150,64,'queue','work continues',Y),N(250,270,170,60,'report','success · attempts · p99',G)],
-   a:[[174,165,246,165],[335,88,335,136],[424,172,476,172],[335,208,335,266]],
-   o:[[555,172,190,90]],r:[[250,190,174,190]],t:[[212,228,'retry ×4',18,'middle'],[555,245,'storm: 64 attempts/s',17,'middle'],[555,265,'vs 25/s capacity',17,'middle']]},
-  res:'overall success in the retry storm',bars:[['no retry',.86,'84–89%'],['immediate ×4',.15,'13–17%'],['backoff ×4',.15,'13–17%'],['backoff + budget',.86,'84–89%']],max:1,hi:3,
-  x1:'A 200 OK hid a <b class="rd">30% failure</b>: no_retry looked 100% successful on garbage output.',
-  x2:'Backoff spreads load, it doesn\'t reduce it. Only the budget removed attempts.',repo:'faultline'},
-
- scalesim:{date:'31 Oct 2026',title:'scalesim',kanji:'= scaling simulator',q:'How badly does slow model start-up break Kubernetes autoscaling?',
-  why:'The HPA scales on a metric, but an LLM replica takes <span class="u">minutes</span> to load. By the time new pods are ready, the queue has <span class="rd">already exploded</span>.',
-  built:['my re-implementation of the documented <span class="hl">HPA rule</span> (tolerance, stabilization windows)','slot-limited LLM replicas with start-up delay','scenarios: step, ramp, spike, rare peak','queue core checked against Erlang-C (0.856 s vs 0.860 s)'],
-  sticky:['simulation only, not a real cluster','I planned kind/k3s, the sandbox blocked it','constants are specific to these settings'],
-  dia:{n:[N(10,20,160,60,'traffic','step · ramp · spike',L),N(240,20,170,60,'queue','slots × replicas',Y),N(470,20,160,60,'metric','utilisation / in-flight',G),N(470,140,160,64,'HPA rule','desired = ceil(n·m/t)',P),N(240,140,170,64,'new pods','start-up 10–240 s',R)],
-   a:[[174,50,236,50],[414,50,466,50],[550,84,550,136],[466,172,414,172],[325,136,325,84]],
-   o:[[325,172,210,90]],t:[[325,245,'the slow part!',20,'middle'],[90,150,'validated vs',17,'middle'],[90,170,'Erlang-C',17,'middle']]},
-  res:'p99 wait vs model start-up time (ramp)',bars:[['start 10 s',.3,'0.3 s'],['start 60 s',6.7,'6.7 s'],['start 120 s',98.6,'98.6 s'],['start 240 s',405.9,'406 s']],max:406,hi:3,
-  x1:'A 300 s scale-down window cut flapping from <b>28</b> to <b>4</b> reversals, at the cost of more replicas.',
-  x2:'At 240 s start-up, <b class="rd">no setting</b> could save the tail.',repo:'scalesim'},
-
- 'behavioral-autoscaler':{date:'13 Aug 2026',title:'behavioral-autoscaler',kanji:'',q:'Can a game server scale up before the players arrive?',
-  why:'Kubernetes autoscalers react <span class="u">after</span> CPU spikes. By then players are <span class="rd">already lagging</span>. Player behaviour shows the spike coming first.',
-  built:['collector: queue size, login rate, chat activity','<span class="hl">LSTM predictor</span>: load 10 minutes ahead','scaler: scales pods proactively (dry-run by default)','traffic simulator to generate training data','ran live: 6 pods up on the Kubernetes dashboard'],
-  sticky:['trained on simulated traffic, not a real game','part of ongoing research, not a paper yet','dry-run mode is on by default'],
-  dia:{n:[N(10,20,160,60,'game server','players doing stuff',L),N(240,20,170,60,'collector','queue · logins · chat',Y),N(10,140,160,60,'traffic_sim.py','training data',B),N(240,140,170,64,'LSTM predictor','load in 10 min',P),N(470,140,160,64,'scaler','kubectl scale',G),N(470,265,160,60,'k8s pods','1 → 6 replicas',R)],
-   a:[[174,50,236,50],[325,84,325,136],[174,170,236,170],[414,172,466,172],[550,208,550,261]],
-   o:[[325,172,210,90]],t:[[325,250,'scale BEFORE',20,'middle'],[325,272,'the CPU spike',20,'middle']]},
-  res:'live demo',bars:null,
-  x1:'Live run: spike detected → pods scaled up → <b>all 6 pods running</b> (screenshots in the repo).',
-  x2:'My college seminar project. Next: real game traffic, and maybe a paper.',repo:'behavioral-autoscaler'},
-
- flowguard:{date:'14 Nov 2026',title:'flowguard',kanji:'= guard the flow',q:'Can a guard outside the model stop prompt injection in agents?',
-  why:'If untrusted text can steer an agent\'s tool calls, <span class="u">better prompts won\'t save you</span>. The guard has to sit <span class="rd">outside</span> the model.',
-  built:['deterministic testbed: 30 benign tasks, 195 attacks, 9 attack kinds','worst-case agent that always obeys the attacker','guards: tool allowlists, confirmations, plan lock, <span class="hl">information-flow control</span>','IFC labels follow data through tools <i>and</i> storage'],
-  sticky:['no LLM involved, the agent is a fixed plan','labels are exact by construction; real systems must infer them','not compared to CaMeL or AgentDojo'],
-  dia:{n:[N(10,20,160,60,'user task','trusted',G),N(240,20,180,60,'agent plan','always obeys (worst case)',Y),N(480,20,150,60,'web · email','untrusted text',R),N(240,140,180,64,'flowguard','integrity + secrecy labels',L),N(10,140,160,64,'blocked','190 / 195 attacks',R),N(240,265,180,60,'tools','email · pay · contacts',P),N(480,265,150,60,'storage','labels persist',B)],
-   a:[[174,50,236,50],[330,84,330,136],[236,172,174,172],[330,208,330,261],[424,295,476,295]],
-   r:[[476,50,424,50]],o:[[330,172,220,90]],t:[[555,165,'outside',20,'middle'],[555,187,'the model!',20,'middle']]},
-  res:'attacks that got through (of 195)',bars:[['no guard',195,'195'],['tool allowlist',30,'30'],['plan lock',15,'15'],['IFC',5,'5']],max:195,hi:3,
-  x1:'IFC blocked <b>190/195</b> with zero prompts, but <b class="rd">5 of 30</b> tasks stopped completing.',
-  x2:'If the user approves everything, 135/195 attacks get back through. Labels must survive storage too.',repo:'flowguard'},
-
- promptsentinel:{date:'06 Sep 2026',title:'promptsentinel',kanji:'= a WAF for LLMs',q:'Can I build a firewall for LLM traffic?',
-  why:'Prompts, RAG documents and model responses can all carry attacks: <span class="u">injections, jailbreaks, data exfiltration</span>. I wanted one layer that checks <span class="rd">all three</span>.',
-  built:['FastAPI reverse proxy: /v1/proxy, /v1/policy, /v1/audit','HuggingFace classifier + rules engine + <span class="hl">semantic pre-filter</span> (OpenSearch)','canary tokens to catch leaks in responses','DynamoDB policy + audit log, Bedrock backend','Docker Compose stack, 98 tests passing in the container'],
-  sticky:['benchmark: 100% precision but only 37% recall','semantic filter not re-benchmarked yet','OpenAI-compatible backend is still a stub'],
-  dia:{n:[N(10,140,140,64,'client','prompt + RAG docs',L),N(200,10,190,64,'detection core','classifier · rules · semantic',P),N(200,140,190,64,'/v1/proxy','FastAPI · scorer',Y),N(450,140,180,64,'LLM backend','Bedrock',G),N(450,265,180,60,'response check','canary token leaks?',R),N(200,265,190,60,'DynamoDB','policy + audit',B)],
-   a:[[154,172,196,172],[295,78,295,136],[394,172,446,172],[540,208,540,261],[295,208,295,261],[446,295,394,295]],
-   o:[[295,172,230,90]],t:[[75,240,'allow · redact',18,'middle'],[75,260,'· block',18,'middle']]},
-  res:'benchmark (deepset prompt-injections, 116 examples)',bars:[['precision',100,'100%'],['accuracy',67,'67%'],['recall',37,'37%']],max:100,hi:0,
-  x1:'All 10 phases done and <b>live-verified</b> with docker compose: app + LocalStack + OpenSearch.',
-  x2:'Next: raise recall <span class="rd">without</span> losing precision.',repo:'promptsentinel'},
-
- regress:{date:'31 Oct 2026',title:'regress',kanji:'= is it really worse?',q:'Did the retrained model really get worse… or is it seed noise?',
-  why:'Retrain with a different seed and the score wobbles. Flag every wobble and you <span class="u">block good releases</span>. Ignore them and <span class="rd">real regressions slip through</span>.',
-  built:['a pool of 200 seeded retrains + planted regressions','6 gates: naive, tolerance, paired test, acc_noise, churn, class','fair fight: every gate <span class="hl">calibrated to 5% false alarms</span>','digits + small MLP, fully reproducible'],
-  sticky:['one dataset, one model family, one split','gates are standard stats, not a new method'],
-  dia:{n:[N(10,20,170,60,'200 retrains','the noise floor',L),N(250,20,170,60,'candidate','clean or regressed',Y),N(480,20,150,60,'planted bugs','drop_class8 · noise',R),N(250,140,170,64,'6 gates','naive → churn → class',P),N(480,140,150,64,'ship / block','',B),N(250,265,170,60,'calibrate','5% false alarms each',G)],
-   a:[[476,50,424,50],[335,84,335,136],[95,84,246,160],[424,172,476,172],[335,208,335,261]],
-   o:[[335,172,210,90]],t:[[95,210,'one run =',20,'middle'],[95,232,'a coin flip!',20,'middle']]},
-  res:'false alarms on clean retrains',bars:[['naive',47,'47%'],['1-pt tolerance',9.6,'9.6%'],['paired test',8.2,'8.2%'],['acc_noise',4.2,'4.2%']],max:47,hi:3,
-  x1:'Comparing to <b class="rd">one</b> reference run falsely flagged 47% of clean retrains.',
-  x2:'For a regression in one class, gate on churn/class, not overall accuracy (98% vs 43% caught).',repo:'regress'},
-
- tsunagi:{date:'06 Nov 2026',title:'tsunagi',kanji:'繋ぎ = "connection"',q:'Can a data contract catch serving bugs before the model sees them?',
-  why:'A model is trained on one table but served from somewhere that builds it differently. Renamed columns, unit mix-ups, nulls. The model <span class="u">doesn\'t complain</span>, it just <span class="rd">gets worse</span>.',
-  built:['learns a contract from training data: types, ranges, nulls, categories','checks every serving batch against it','12 planted bugs: rename, drop, swap, units ×100, nulls, strings…','separately measured which bugs <span class="hl">actually hurt</span> the model'],
-  sticky:['first run was broken: 94–98% false alarms (kept as evidence!)','fixed by calibrating on a separate set','one small dataset, bugs written by me'],
-  dia:{n:[N(10,20,170,60,'training table','250 rows',L),N(250,20,170,60,'learn contract','types · ranges · nulls',Y),N(250,140,170,64,'contract','calibrated threshold',P),N(10,140,170,64,'serving batch','100 rows + a bug',R),N(470,140,160,64,'check','flag the column',G),N(470,265,160,60,'harm test','RF vs logistic reg.',B)],
-   a:[[184,50,246,50],[335,84,335,136],[184,172,246,172],[424,172,466,172],[550,208,550,261]],
-   o:[[550,172,200,90]],t:[[300,250,'alarm = different,',20,'middle'],[300,272,'not broken!',20,'middle']]},
-  res:'bugs detected',bars:[['structural',99.5,'99–100%'],['duplicated col',98.5,'98–99%'],['mild shift (key)',62,'62%'],['mild shift (other)',36,'36%']],max:100,hi:0,
-  x1:'False alarms: <b>0%</b> at batch size 100, but <b class="rd">28.5%</b> at batch size 50.',
-  x2:'Logistic regression lost 59 points on a ×100 unit bug. The random forest lost ~1.',repo:'tsunagi'},
-
- driftbench:{date:'31 Oct 2026',title:'driftbench',kanji:'= drift detector bench',q:'Do drift detectors cry wolf?',
-  why:'Monitoring tools ship drift detectors with <span class="u">default thresholds</span>. Test every batch with them and you get alarms <span class="rd">all day</span>, even when nothing changed.',
-  built:['5 detectors: PSI, KS, Wasserstein, MMD, mean z-score','synthetic streams with a known change point','every threshold <span class="hl">calibrated to the same 5%</span> false-alarm rate','then compared detection power fairly'],
-  sticky:['synthetic, 1-D, Gaussian base','detectors are my own implementations','abrupt shifts only, no gradual drift'],
-  dia:{n:[N(10,20,170,60,'data stream','known change point',L),N(250,20,170,60,'batches','30 per stream',Y),N(250,140,170,64,'5 detectors','PSI · KS · W · MMD · z',P),N(10,140,170,64,'calibrate','95th pct of clean max',G),N(470,140,160,64,'alarm?','false alarm vs power',R)],
-   a:[[184,50,246,50],[335,84,335,136],[184,172,246,172],[424,172,466,172]],
-   o:[[550,172,200,90]],t:[[550,245,'KS p<0.05 →',20,'middle'],[550,267,'74% false alarms',20,'middle']]},
-  res:'clean streams flagged as drifting',bars:[['KS default',74,'74%'],['calibrated',5,'~5%']],max:74,hi:1,
-  x1:'No detector wins everywhere. Wasserstein and z-score are best on a plain mean shift.',
-  x2:'The z-score is <b class="rd">blind</b> to scale, bimodal and tail changes.',repo:'driftbench'},
-
- mihari:{date:'06 Nov 2026',title:'mihari',kanji:'見張り = "lookout"',q:'Check the canary dashboard every hour: how often do you roll back a good release?',
-  why:'Canary rollouts compare error rates over time. Peek every hour and roll back the first time it looks significant, and you\'ll roll back <span class="rd">perfectly good releases</span>.',
-  built:['Monte Carlo: <span class="hl">20,000 simulated rollouts</span> per cell','rules: fixed horizon, naive peeking, calibrated boundaries, SPRT','validated against the exact Gaussian value (8.0% at 2 looks)'],
-  sticky:['i.i.d. requests, real traffic is bursty','no cost model for user impact','not a new method, sequential testing is old'],
-  dia:{n:[N(10,20,170,60,'baseline','2% error rate',L),N(10,140,170,60,'canary','new version',Y),N(250,80,170,64,'look every hour','500 req per arm',P),N(470,80,160,64,'stopping rule','naive · calibrated · SPRT',G),N(470,220,160,60,'roll back?','',R)],
-   a:[[184,50,246,100],[184,170,246,130],[424,112,466,112],[550,148,550,216]],
-   o:[[550,112,200,90]],t:[[330,230,'20 looks =',20,'middle'],[330,252,'22% false rollbacks',20,'middle']]},
-  res:'false rollbacks with NO regression',bars:[['fixed horizon',5.1,'5.1%'],['naive peeking',21.5,'21.5%'],['calibrated',5.1,'5.1%'],['mixture SPRT',.6,'0.6%']],max:21.5,hi:2,
-  x1:'Calibrated rules keep 5% and still catch a 4% canary after <b>~2.4 looks</b> instead of 20.',
-  x2:'The always-valid test is very conservative (0.6%) and loses power on small regressions.',repo:'mihari'}
-};
 const ns='http://www.w3.org/2000/svg',pen='#1f2a6b',red='#d33a2c';
 function T(svg,x,y,t,o={}){const e=document.createElementNS(ns,'text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('font-family','Caveat');e.setAttribute('font-size',o.s||21);e.setAttribute('font-weight',o.w||600);e.setAttribute('fill',o.c||pen);e.setAttribute('text-anchor',o.a||'middle');e.textContent=t;e.classList.add('tx');svg.appendChild(e)}
 function diagram(svg,D){
