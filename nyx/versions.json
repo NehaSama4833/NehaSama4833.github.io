@@ -14,7 +14,7 @@
  {
   "version": "v2",
   "date": "2026-12-25",
-  "status": "live",
+  "status": "retired",
   "note": "Learned my current open source work.",
   "brain": "7caf5f44e63f",
   "results": "rrwwrrrrrwrrrrrrrarrwrrarrrrrrrrrrarrrrrarrrrrrrrwrrrrrarrrwrrrrrrrrrrrrrarrrrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrrrrwrrrrrrrarrrrrrrrrrrrrrrwrrrrrrrrarrwrrrrrrrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrrrrrrrrarrrrrrrraarrrrrrrrrrrrrrwrwrrrrrrrw",
@@ -27,6 +27,25 @@
    "better": 2,
    "worse": 6,
    "luck": 0.145
+  }
+ },
+ {
+  "version": "v3",
+  "date": "2026-12-25",
+  "status": "live",
+  "note": "Learned to think in steps: checks job ads, works out dates and time zones, and does the sums.",
+  "brain": "243d414adab6",
+  "results": "rrwwrrrrrwrrrrrrrwrrwrwrrrrrrrrrrrrrarrrarrrrrrrrrrrrrrrrrrarrrrrrrrrrrrarrrrrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrrrrarrrrrrrarrrrrrrrrrrrrrrrrrrrrrrrarrarrrrrrrrrrwrrrrarrrrrrwrrrrrwrrrrrrrrrrrrrrrrrrrrrrwrrwwrrrrrrrrrrrrrrwrwrrrrrrrw",
+  "thinking": "rrrrrrrrrrrrrrrrrrrrrrrrrrarrarrrrrrrrrrrrrrrwrrrrrrrrrrrrrrrrrrrwwrrrrrrrrrrrwrrrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrar",
+  "invented": {
+   "answers": 1085,
+   "found": 0
+  },
+  "gate": {
+   "against": "v2",
+   "better": 8,
+   "worse": 5,
+   "luck": 0.867
   }
  }
 ]

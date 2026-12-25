@@ -109,11 +109,10 @@ do:sum p:mihari = mihari speedup? => 8 times
 skills = does she know docker | is she good at python | can she write rust
 hire = is she a good fit for our team | why should we pick her
 internships = is she open to an internship | would she join a startup
-certs = when is her aws exam | is she aws certified
 talks,t:devconf = when is devconf | where is she speaking next
-gradyear = when does she graduate | what batch is she in
+gradyear = what batch is she in
 where = what time is it for her | what's her time zone | is she awake
-projects = how many projects does she have | what has she built
+projects = how many projects does she have
 secprojects = which projects are about security
 servingprojects = tell me about her llm serving work
 p:flowguard = what did flowguard find

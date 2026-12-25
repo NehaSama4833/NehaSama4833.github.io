@@ -146,17 +146,17 @@ export function zone(message: string, places: Places, now: Date, hers: string | 
   const away = all.filter((p) => places[p.name]!.zone !== HOME), place = away[0], time = times(text), t = today(now);
   // A meeting in July happens in summer time, even if it's December now.
   const named = months(text)[0], day = named ? new Date(Date.UTC(named.year || t.year + (named.month < t.month ? 1 : 0), named.month, 15, 12)) : now, on = named ? `in ${MONTHS[named.month]}` : 'today';
-  const home = offset(HOME, day), read = hers ? [hers] : [], right = `It's ${clock(Math.floor(now.getTime() / 60_000) + home)} for her right now.`;
+  const home = offset(HOME, day), read = hers ? [hers] : [], ticks = clock(Math.floor(now.getTime() / 60_000) + home), right = `It's ${ticks} for her right now.`, herClock = `her clock says ${ticks}`;
   const office = !time && /\b(overlap|(working|office|business|work) (hours|day)|(work|cover|do|manage|handle) .{0,24}\bhours|us hours)\b/.test(text), when = time ?? (office ? { at: 0, end: 0, from: 540, to: 1020 } : null);
   const show = (move: number) => (when === null ? '' : when.to === null ? clock(when.from + move) : `${clock(when.from + move)} to ${clock(when.to + move)}`);
   if (!place) {
-    if (all[0]) return { text: `That's the same time zone as hers. ${right}`, steps: [`${all[0].name} is ${utc(home)}`, `so is she`], read };
+    if (all[0]) return { text: `That's the same time zone as hers. ${right}`, steps: [`${all[0].name} is ${utc(home)}`, 'so is she', herClock], read };
     const coasts = US.test(text) ? ['New York', 'San Francisco'].filter((c) => places[c]).map((c) => ({ c, there: offset(places[c]!.zone, day) })) : [];
     if (when && coasts.length === 2) {
       return { text: `The US has more than one time zone. ${show(0)} in ${and(coasts.map(({ c, there }, i) => `${i ? 'in ' : ''}${c} is ${show(home - there)}`))} for her.`, steps: [...coasts.map(({ c, there }) => `${c} is ${utc(there)} ${on}`), `she is ${utc(home)}`, ...coasts.map(({ there }) => `${show(0)} plus ${span(home - there)} is ${show(home - there)}`)], read };
     }
     const wide = coasts.length || MANY_ZONES.test(text) ? 'That country has more than one time zone. ' : '';
-    return { text: `${wide}Tell me a big city and a time, and I'll work it out. ${right}${hers ? ` ${hers}` : ''}`, steps: [], read };
+    return { text: `${wide}Tell me a big city and a time, and I'll work it out. ${right}${hers ? ` ${hers}` : ''}`, steps: [herClock], read };
   }
   const late = (minutes: number) => (when === null || when.to !== null || (minutes >= 0 && minutes < 1440) ? '' : minutes < 0 ? ', the day before' : ', the next day');
   if (away[1] && !/\b(she|her|hers|neha)\b/.test(text)) { // two cities, and she isn't in the question
@@ -167,6 +167,7 @@ export function zone(message: string, places: Places, now: Date, hers: string | 
   const there = offset(places[place.name]!.zone, day), ahead = home - there, apart = span(Math.abs(ahead)) || 'no time';
   const steps = [`${place.name} is ${utc(there)} ${on}, she is ${utc(home)}`, `that's ${apart} apart`];
   if (!when) {
+    steps.push(herClock);
     if (!ahead) return { text: `Same time as ${place.name}. ${right}`, steps, read };
     return { text: `She's ${apart} ${ahead > 0 ? 'ahead of' : 'behind'} ${place.name}. ${right}`, steps, read };
   }
@@ -182,6 +183,7 @@ export function zone(message: string, places: Places, now: Date, hers: string | 
 const KIND = /^(.+) projects: (.+?)\.?$/;
 export const kind = (line: string): { name: string; projects: string[] } | null => { const m = KIND.exec(line); return m ? { name: m[1]!, projects: m[2]!.split(/, | and /) } : null; };
 
+export const TOTAL = /\b(total|overall|altogether|in all|all together)\b/i;
 export function count(lines: string[], total: number | null, question = ''): Worked | null {
   const kinds = lines.flatMap((l) => kind(l) ?? []).sort((a, b) => b.projects.length - a.projects.length), [top, ...others] = kinds;
   if (!top) return null;
@@ -191,7 +193,8 @@ export function count(lines: string[], total: number | null, question = ''): Wor
     const share = total && /%|\b(percent\w*|share|fraction|portion|part)\b/i.test(question) ? `${short((100 * n) / total)}%` : '';
     return { text: `${of} about ${top.name}: ${and(top.projects)}.${share ? ` That's ${share}.` : ''}`, steps: [`read the list of ${top.name} projects`, `counted the names: ${n}`, ...(share ? [`${n} divided by ${total} is ${share}`] : [])], read: lines };
   }
-  return { text: `${top.name} has the most, ${many(n, 'project')}. ${and(others.map((k) => `${k.name} has ${k.projects.length}`))}.`, steps: [...kinds.map((k) => `${k.name}: ${and(k.projects)}`), `counted them: ${and(kinds.map((k) => String(k.projects.length)))}`], read: lines };
+  const whole = total && TOTAL.test(question) ? `${total} in total. ` : '';
+  return { text: `${whole}${top.name} has the most, ${many(n, 'project')}. ${and(others.map((k) => `${k.name} has ${k.projects.length}`))}.`, steps: [...kinds.map((k) => `${k.name}: ${and(k.projects)}`), `counted them: ${and(kinds.map((k) => String(k.projects.length)))}`], read: lines };
 }
 
 // ---------- maths with her results ----------
@@ -204,9 +207,9 @@ export function sum(items: { name: string; line: string; sum: Sum }[]): Worked |
     const numbers = line.match(/\d+(?:\.\d+)?/g) ?? [], x = numbers[i - 1], y = numbers[j - 1], a = Number(x), b = Number(y);
     if (x === undefined || y === undefined || !b) return [];
     const fact = sentence(line, x, y) ?? line;
-    if (how === 'share') return [{ name, how, value: a / b, text: `${x} of ${y} is ${short((100 * a) / b)}%`, left: b - a, fact, steps: [`the numbers on the sheet: ${x} and ${y}`, `${x} divided by ${y} is ${(a / b).toFixed(3).replace(/\.?0+$/, '')}`, `${y} minus ${x} is ${short(b - a)}`] }];
+    if (how === 'share') return [{ name, how, value: a / b, text: `${x} of ${y} is ${short((100 * a) / b)}%`, left: b - a, fact, steps: [`the numbers on the sheet: ${x} and ${y}`, `${x} divided by ${y} is ${(a / b).toFixed(3).replace(/\.?0+$/, '')}, so ${short((100 * a) / b)}%`, `${y} minus ${x} is ${short(b - a)}`] }];
     const r = a / b, near = Math.abs(r - Math.round(r)) < 0.01 || r >= 5;
-    return [{ name, how, value: r, text: `${x} is ${Number.isInteger(r) ? '' : 'about '}${near ? Math.round(r) : short(r)} times ${y}`, left: 0, fact, steps: [`the numbers on the sheet: ${x} and ${y}`, `${x} divided by ${y} is ${short(r)}`] }];
+    return [{ name, how, value: r, text: `${x} is ${Number.isInteger(r) ? '' : 'about '}${near ? Math.round(r) : short(r)} times ${y}`, left: 0, fact, steps: [`the numbers on the sheet: ${x} and ${y}`, `${x} divided by ${y} is ${short(r)}${near && !Number.isInteger(r) ? `, so about ${Math.round(r)}` : ''}`] }];
   });
   const [one, two] = done;
   if (!one) return null;
@@ -321,7 +324,7 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
   const grade = /\b(c?gpa)\b[^.;\d]{0,25}(\d{1,2}(?:\.\d+)?)|(\d{1,2}(?:\.\d+)?)\s*(?:\+|or (?:above|more|higher)|and above|(?:\/|out of)\s*10)?\s*(c?gpa)\b/.exec(text);
   if (grade && hers) {
     const need = Number(grade[2] ?? grade[3]), scale = need <= 4 && (grade[1] ?? grade[4]) === 'gpa', enough = parseFloat(hers) >= need;
-    if (need <= 10) check(sheet.cgpa, `${scale ? 'GPA' : 'CGPA'} ${need}`, scale ? null : enough, scale ? `hers is ${hers}, on another scale` : `hers is ${hers}`, scale ? `Her CGPA is ${hers}, which is another scale.` : `Her CGPA is ${hers}, ${enough ? `and you asked for ${need}` : `but you asked for ${need}`}.`);
+    if (scale || (need >= 5 && need <= 10)) check(sheet.cgpa, `${scale ? 'GPA' : 'CGPA'} ${need}`, scale ? null : enough, scale ? `hers is ${hers}, on another scale` : `hers is ${hers}`, scale ? `Her CGPA is ${hers}, which is another scale.` : `Her CGPA is ${hers}, ${enough ? `and you asked for ${need}` : `but you asked for ${need}`}.`);
   }
   if (sheet.student) {
     const degree = /\b(bachelor|b\.?\s?tech|b\.e\b|be\s?\/|b\.?\s?sc|undergrad\w*|degree)/.test(text);
