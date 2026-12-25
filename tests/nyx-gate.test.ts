@@ -17,6 +17,7 @@ test('the grades on file are real: some of them get marked again', () => {
   const nyx = open(file), questions = paper('fresh');
   assert.equal(live[0]!.results.length, questions.length);
   questions.forEach((q, i) => { if (i % 12 === 0) assert.equal(mark(nyx, q), live[0]!.results[i], q.q); });
+  paper('steps').forEach((q, i) => { if (i % 6 === 0) assert.equal(mark(nyx, q), live[0]!.thinking?.[i], q.q); });
 });
 
 test('luck passes, a real drop does not', () => {
@@ -29,6 +30,7 @@ test('luck passes, a real drop does not', () => {
   assert.equal(verdict(v, now(20, 4), { found: 0 }).passed, false);
   assert.equal(verdict(v, now(0, 31), { found: 1 }).passed, false, 'one made-up answer blocks it, however good the score');
   assert.equal(verdict({ ...v, results: 'w'.repeat(231) }, 'r'.repeat(180) + 'w'.repeat(51), { found: 0 }).passed, false, 'under 80% never goes live');
+  assert.equal(verdict(v, now(6, 2), { found: 0 }, 'r'.repeat(70) + 'w'.repeat(30)).passed, false, 'bad at thinking blocks it, too');
   assert.throws(() => compare('rr', 'rrr'));
   assert.equal(share('rraw', 'r'), 0.5);
 });
