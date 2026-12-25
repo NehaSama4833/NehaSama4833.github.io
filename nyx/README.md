@@ -1,6 +1,6 @@
 # Nyx's brain
 
-Nyx is the robot on [pod/neha](https://nehavoc.dev). Click her and ask something about Neha. Her brain is a language model with about one million weights, trained from random numbers on an ordinary 4-core CPU in under two hours. It runs inside the visitor's browser, so nothing anyone types is sent anywhere.
+Nyx is the robot on [pod/neha](https://nehavoc.dev). Click her and ask something about Neha, or [look inside her head](https://nehavoc.dev/#projects/nyx) while she thinks. Her brain is a language model with about one million weights, trained from random numbers on an ordinary 4-core CPU in about two hours. It runs inside the visitor's browser, so nothing anyone types is sent anywhere.
 
 She is not trying to be ChatGPT. She has one job: answer questions about Neha **without making anything up**.
 
@@ -32,8 +32,8 @@ Graded with the exact code visitors run. A wrong topic means she gave a true ans
 | --- | --- | --- | --- |
 | Sealed final exam, first sitting (255 questions) | 89.0% | 5.5% | 5.5% |
 | The same exam after more lessons, taken by a copy that never studied it | 91.4% | 3.5% | 5.1% |
-| Fresh paper, taken by the first version (231 questions, at most 20 of which came up word for word in training) | 89.6% | 2.6% | 7.8% |
-| The same fresh paper, taken by the Nyx on the site | 87.4% | 5.2% | 7.4% |
+| Fresh paper, v1 (231 questions, at most 20 of which came up word for word in training) | 89.2% | 2.6% | 8.2% |
+| The same fresh paper, v2, the Nyx on the site | 87.4% | 5.2% | 7.4% |
 
 - **Strangers:** of 2,200 questions by other people that have nothing to do with Neha ([Natural Questions](https://github.com/google-research-datasets/natural-questions) and the held-out part of CLINC150), she turned down or asked back on 96%. For the other 4% she offered a fact about Neha that had nothing to do with it.
 - **Two questions in one:** 360 of 360 answers to things like "diploma and email", asked in the middle of a chat, had the main fact about both.
@@ -42,7 +42,7 @@ Graded with the exact code visitors run. A wrong topic means she gave a true ans
 
 She was taught in four sessions: from scratch (40 minutes), with naturally worded questions (25), with unfamiliar words mixed in (18), and once more when Neha's open source work changed (16). Each one ended with a few minutes going over papers that had already been graded. The first version was the average of sessions two and three. `brain.bin` is four parts session four and one part that first version: more sure of the new facts, and steadier than session four alone.
 
-When the facts changed, the exam answers about them changed too (two questions on the fresh paper).
+When the facts changed, the exam answers about them changed too (two questions on the fresh paper). Both versions above are graded with the current answers.
 
 ## Changing what she says
 
@@ -61,6 +61,22 @@ python nyx/export.py nyx/build                                      # writes nyx
 npm test
 npm run exam                                                        # questions she never studied, with the code visitors run
 ```
+
+## Releasing a new version
+
+`versions.json` is her registry: every version with its answers to the fresh paper, question by question. A new brain only goes live through the gate:
+
+```bash
+node nyx/gate.ts --release v3 "what changed"   # grades nyx/brain.bin, takes a few minutes
+```
+
+It has to pass three checks:
+
+1. **Nothing made up** in any answer on the three papers.
+2. **At least 80% right** on the fresh paper, which she never studies.
+3. **Not worse than the live version, beyond luck.** Both answer the same questions. If neither is really worse, the questions they disagree on should split like coin flips, so the gate only blocks when the odds of that are under 5%. "The higher score wins" would block good versions half the time: [regress](https://github.com/NehaSama4833/regress) measured that comparing against a single run falsely flags 47% of clean retrains.
+
+`npm test` checks before every deploy that `brain.bin` is the version that passed, and marks some of the recorded answers again.
 
 ## What she learned from
 
@@ -85,5 +101,7 @@ No pretrained weights and no other model's answers were used in training. The le
 | `exam/` | Practice papers, the sealed final, and a fresh paper she never studies |
 | `data.py`, `tokens.py`, `model.py`, `train.py`, `export.py` | Examples, tokenizer, transformer, training, packing |
 | `exam.ts` | Grades her with the exact code visitors run |
+| `gate.ts`, `versions.json` | The release gate and the registry of her versions |
+| `training.json` | Her practice score during the first training session, from the log |
 | `brain.bin` | The trained model, 1.15 MB |
 | `../src/nyx-brain.ts` | The same transformer in plain TypeScript |

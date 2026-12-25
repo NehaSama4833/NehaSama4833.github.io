@@ -69,7 +69,7 @@ export function nyxChat(site: Site) {
     const row = add(b, 'div', 'askgo');
     for (const { go } of places) {
       const [view = '', item] = go.split('/');
-      button(row, 'btn', item ? `Open ${item.replace(/-$/, '')}` : SECTIONS[view] ?? view, () => { close(false); site.go(view, item ?? null); });
+      button(row, 'btn', item === 'nyx' ? 'Look inside my head' : item ? `Open ${item.replace(/-$/, '')}` : SECTIONS[view] ?? view, () => { close(false); site.go(view, item ?? null); });
     }
     for (const { label, url } of reply.links) {
       const a = add(row, 'a', 'btn ghost', `${label} ↗`) as HTMLAnchorElement;
@@ -148,6 +148,7 @@ export function nyxChat(site: Site) {
     void ask(q);
   });
   $('askclose').addEventListener('click', () => close());
+  $('askhow').addEventListener('click', () => { close(false); site.go('projects', 'nyx'); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.stopImmediatePropagation(); close(); } }, true);
   // keep the panel above a phone's keyboard
   const lift = () => panel.style.setProperty('--lift', `${Math.max(0, innerHeight - (visualViewport?.height ?? innerHeight) - (visualViewport?.offsetTop ?? 0))}px`);

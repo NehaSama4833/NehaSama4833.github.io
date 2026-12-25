@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { compare, fingerprint, mark, open, paper, share, verdict, versions } from '../nyx/gate.ts';
+
+const file = readFileSync(new URL('../nyx/brain.bin', import.meta.url)), all = versions(), live = all.filter((v) => v.status === 'live');
+
+test('the brain in this repo is the version that passed the release gate', () => {
+  assert.equal(live.length, 1, 'exactly one version is live');
+  assert.equal(live[0]!.brain, fingerprint(file), 'this brain was never graded. Run: node nyx/gate.ts --release v3 "what changed"');
+  assert.equal(live[0]!.invented.found, 0);
+  const before = all.find((v) => v.version === live[0]!.gate?.against);
+  if (before) assert.equal(verdict(before, live[0]!.results, live[0]!.invented).passed, true);
+});
+
+test('the grades on file are real: some of them get marked again', () => {
+  const nyx = open(file), questions = paper('fresh');
+  assert.equal(live[0]!.results.length, questions.length);
+  questions.forEach((q, i) => { if (i % 12 === 0) assert.equal(mark(nyx, q), live[0]!.results[i], q.q); });
+});
+
+test('luck passes, a real drop does not', () => {
+  const was = 'r'.repeat(200) + 'w'.repeat(31), now = (lost: number, won: number) => 'w'.repeat(lost) + 'r'.repeat(200 - lost) + 'r'.repeat(won) + 'w'.repeat(31 - won);
+  assert.deepEqual(compare(was, was), { better: 0, worse: 0, luck: 1 });
+  assert.ok(compare(was, now(6, 2)).luck > 0.05);  // 6 worse and 2 better happens by luck one time in seven
+  assert.ok(compare(was, now(20, 4)).luck < 0.01);
+  const v = { ...live[0]!, results: was };
+  assert.equal(verdict(v, now(6, 2), { found: 0 }).passed, true);
+  assert.equal(verdict(v, now(20, 4), { found: 0 }).passed, false);
+  assert.equal(verdict(v, now(0, 31), { found: 1 }).passed, false, 'one made-up answer blocks it, however good the score');
+  assert.equal(verdict({ ...v, results: 'w'.repeat(231) }, 'r'.repeat(180) + 'w'.repeat(51), { found: 0 }).passed, false, 'under 80% never goes live');
+  assert.throws(() => compare('rr', 'rrr'));
+  assert.equal(share('rraw', 'r'), 0.5);
+});
