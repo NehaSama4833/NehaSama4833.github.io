@@ -16,3 +16,7 @@ import '@fontsource/kalam/latin-400.css';
 
 import './styles/site.css';
 import './app.js';
+
+// The site is up, so the plain-text version of the page isn't needed (see public/theme-init.js).
+(window as Window & { podReady?: boolean }).podReady = true;
+document.documentElement.classList.add('js');

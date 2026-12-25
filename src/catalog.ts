@@ -3,6 +3,26 @@ export type Project = [name: string, what: string, finding: string, parts: strin
 export type Study = [name: string, status: 'run' | 'ok', question: string, finding: string, repo: string | null];
 export type Brief = { m: string; q: string; why?: string; now?: string; set?: string; ct?: string; u?: string; bars?: [label: string, value: number, main?: 1][]; f?: string[]; lim?: string; run?: string };
 
+// the few words under each project's name on the Projects page
+export const HOOK: Record<string, string> = {
+  'plumbline': 'do latency benchmarks lie?',
+  'Routewise': 'cache-aware routing',
+  'batchsim': 'static vs continuous batching',
+  'faultline': 'when every client retries',
+  'scalesim': 'slow model start-ups',
+  'behavioral-autoscaler': 'scale before the spike',
+  'flowguard': 'a guard against prompt injection',
+  'promptsentinel': 'a firewall for LLMs',
+  'fuuin': 'finds evil model files',
+  'regress': 'worse model or bad luck?',
+  'tsunagi': 'data contracts for ML',
+  'driftbench': 'drift detectors compared',
+  'nyx': 'my tiny language model',
+  'mihari': 'when to roll back a release',
+};
+// where to start, if you only have two minutes
+export const START = ['plumbline', 'fuuin', 'flowguard'];
+
 export const PROJ: { c: string; cc: string; items: Project[] }[] = [
  {c:'LLM serving',cc:'#ffc9b8',items:[
   ['plumbline','Ground-truth mock LLM server that measures how wrong client-side latency benchmarks are.','Audited GuideLLM 0.8.1; closed-loop clients under-report tail latency under load.',['clients.py|open- and closed-loop load','server.py|FastAPI SSE mock, logs true token times','compare.py|client p99 vs ground truth']],
