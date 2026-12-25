@@ -31,6 +31,7 @@ export type Reply = {
   steps?: string[];                // how it was worked out
   checks?: Check[];                // a job, one requirement at a time
   read?: string[];                 // the lines that went into the sums
+  letter?: string;                 // how a letter to Neha about this job could start
   rule?: boolean;                  // it was a rule that saw a job in this message, not her brain
   tokens: number;
   ms: number;
@@ -263,7 +264,7 @@ export class Nyx {
     const feed = (ids: number[]) => ids.forEach((id) => mind.push(id));
     const lo = this.header.special.length, count = this.topics.length;
     const guess = (i: number, sure: number): Guess => { const { id, label, go } = this.topics[i]!; return { id, label, go, sure }; };
-    const done = (r: Pick<Reply, 'topic' | 'text' | 'topics' | 'source' | 'steps' | 'checks' | 'read' | 'rule'>, links: Reply['links'] = []): Reply => ({ ...r, links, tokens: mind.length, ms: performance.now() - began });
+    const done = (r: Pick<Reply, 'topic' | 'text' | 'topics' | 'source' | 'steps' | 'checks' | 'read' | 'letter' | 'rule'>, links: Reply['links'] = []): Reply => ({ ...r, links, tokens: mind.length, ms: performance.now() - began });
 
     // 1. pick a topic
     const foreign = this.topics.findIndex((t) => t.id === 'hindi');
@@ -277,7 +278,7 @@ export class Nyx {
     const skill = this.topics[first]!.id, sure = odds[first]! >= this.header.unsure, job = text ? this.jobIn(question, skill, sure, earlier, now) : null;
     if (job) {
       const fit = this.topics.findIndex((t) => t.id === 'do:fit');
-      return done({ topic: 'do:fit', text: job.text, topics: [guess(fit, odds[fit]!)], source: 'steps', steps: job.steps, read: job.read, checks: job.checks!, rule: true });
+      return done({ topic: 'do:fit', text: job.text, topics: [guess(fit, odds[fit]!)], source: 'steps', steps: job.steps, read: job.read, checks: job.checks!, ...(job.letter ? { letter: job.letter } : {}), rule: true });
     }
     if (text && sure && skill.startsWith('do:')) {
       const own = first, about: number[] = [];
@@ -292,7 +293,7 @@ export class Nyx {
       }
       const topics = [guess(own, odds[own]!), ...about.map((i) => guess(i, odds[i]!))], topic = this.topics[about[0] ?? own]!.id;
       const worked = this.workOut(skill, about, question, now);
-      if (worked) return done({ topic, text: worked.text, topics, source: 'steps', steps: worked.steps, read: worked.read, ...(worked.checks ? { checks: worked.checks } : {}) });
+      if (worked) return done({ topic, text: worked.text, topics, source: 'steps', steps: worked.steps, read: worked.read, ...(worked.checks ? { checks: worked.checks } : {}), ...(worked.letter ? { letter: worked.letter } : {}) });
       const facts = about.flatMap((i) => this.facts[i]!).filter((l) => l && !/https?:/.test(l)).join(' '); // nothing to work out: then just what the sheet says about it
       return done({ topic, text: facts || this.topics[own]!.plain || GONE, topics: about.length ? topics.slice(1) : topics, source: facts ? 'sheet' : 'nyx' });
     }

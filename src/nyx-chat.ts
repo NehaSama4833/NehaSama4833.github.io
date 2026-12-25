@@ -84,8 +84,9 @@ export function nyxChat(site: Site) {
     add(b, 'div', 'mono asktrace', [...reply.topics.map((t) => t.label), reply.rule ? 'read as a job ad' : `${Math.round(reply.topics[0]!.sure * 100)}% sure`, `${Math.round(reply.ms)} ms`, ...(reply.source === 'sheet' ? ['quoted from the fact sheet'] : reply.source === 'steps' ? ['worked out from the fact sheet'] : [])].join(' · '));
     const places = !go ? [] : [...new Map(reply.topics.filter((t): t is Guess & { go: string } => !!t.go).map((t) => [t.go, t])).values()];
     if (!places.length && !reply.links.length) { down(); return; }
-    const row = add(b, 'div', 'askgo');
-    for (const { go } of places) {
+    const row = add(b, 'div', 'askgo'), about = reply.letter;
+    if (about) button(row, 'btn', 'Write to Neha about it', () => { close(false); site.write(about); }); // the letter starts with what this job needs
+    else for (const { go } of places) {
       const [view = '', item] = go.split('/');
       button(row, 'btn', item === 'nyx' ? 'Look inside my head' : item ? `Open ${item.replace(/-$/, '')}` : SECTIONS[view] ?? view, () => { close(false); site.go(view, item ?? null); });
     }

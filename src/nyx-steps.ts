@@ -3,7 +3,7 @@
 // Nothing here knows a fact about Neha: take a line off the sheet and that part of the answer is gone, too.
 
 export type Check = { what: string; ok: boolean | null; why: string }; // one thing a job asks for. null: something to ask Neha
-export type Worked = { text: string; steps: string[]; read: string[]; checks?: Check[] }; // read: the fact-sheet lines it used
+export type Worked = { text: string; steps: string[]; read: string[]; checks?: Check[]; letter?: string }; // read: the fact-sheet lines it used. letter: how a letter to Neha about this job could start
 export type Names = Record<string, string[]>;                          // Kubernetes -> kubernetes, k8s, ...
 export type Places = Record<string, { zone: string; also: string[] }>; // London -> Europe/London, and other ways to type it
 
@@ -344,7 +344,9 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
   open.forEach((what) => check(null, what, null, 'not on my sheet, so ask her'));
   if (open.length) say.push(`My sheet says nothing about ${and(open)}, so ask her.`);
 
+  const when = begin && (/^(right|next)/.test(begin.what) ? begin.what : `in ${begin.what}`), job = [tools.length ? `it needs ${and(tools)}` : '', long ? `it's for ${long.low === long.high ? '' : `${long.low} to `}${many(long.high, long.unit)}` : '', when ? `it starts ${when}` : '', cities.length ? `it's in ${and(cities.slice(0, 3).map((c) => c.name))}` : ''].filter(Boolean);
+
   if (!say.length) return null; // nothing to tell: "a student" alone is no job
   const tally = [[true, 'yes'], [false, 'no'], [null, 'to ask her about']].flatMap(([ok, label]) => { const n = checks.filter((c) => c.ok === ok).length; return n ? [`${n} ${label}`] : []; });
-  return { text: say.join(' '), steps: [`found in your message: ${checks.map((c) => c.what).join(', ')}`, 'looked each one up on the fact sheet', and(tally)], checks, read: [...read].filter((l): l is string => l !== null) };
+  return { text: say.join(' '), steps: [`found in your message: ${checks.map((c) => c.what).join(', ')}`, 'looked each one up on the fact sheet', and(tally)], checks, ...(job.length > 1 || tools.length > 1 ? { letter: `I have a role for you. ${start(and(job))}.` } : {}), read: [...read].filter((l): l is string => l !== null) };
 }

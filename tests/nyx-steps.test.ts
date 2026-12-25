@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { letter, readReason } from '../src/letter.ts';
 import { type Names, type Places, count, find, fit, kind, sum, until, zone } from '../src/nyx-steps.ts';
 
 // The maths on its own, without her brain. The answers here were worked out by hand.
@@ -43,6 +44,14 @@ test('words that only look like tools or places, in the sentences job ads are fu
   assert.deepEqual([names('python and go for 3 months'), names('a Go developer'), names('she may go for it'), names('Go-based microservices, a React-based frontend')], [['Python', 'Go'], ['Go'], [], ['Go', 'React']]);
   assert.deepEqual(cities('Vaswani et al., est. 2015, must speak German, CET score'), []);
   assert.deepEqual([cities('9am german time'), cities('5pm ET'), cities('teams in Bengaluru and the UK')], [['Germany'], ['Eastern time'], ['Bangalore', 'the UK']]);
+});
+
+test('a letter to Neha can start with what the job needs', () => {
+  assert.equal(job('ml intern in berlin. python, docker, rust. 6 months from june')!.letter, "I have a role for you. It needs Python, Docker and Rust, it's for 6 months, it starts in June 2027 and it's in Berlin.");
+  assert.equal(job('python and aws, 3-6 months, asap')!.letter, "I have a role for you. It needs Python and AWS, it's for 3 to 6 months and it starts right away.");
+  assert.equal(job('and docker?')!.letter, undefined);
+  const { text, subject } = letter(readReason(job('python and aws in london')!.letter!), 'Riya', 'Acme', [job('python and aws in london')!.letter!]);
+  assert.deepEqual([subject, text], ['Internship from Riya', "Hi Neha,\n\nI have a role for you. It needs Python and AWS and it's in London.\n\nBest,\nRiya\nAcme"]);
 });
 
 test('three job ads, the way people paste them', () => {
