@@ -201,6 +201,9 @@ say: {1} I'm the proof: she gave a web page a robot.
 fact: She works on ML infrastructure
 fact: Neha has 15 projects
 fact: Every finished study has tests
+ask: should (i|we) (interview|hire|shortlist|consider|pick) {O}
+ask: what('s| is) (special|different|unique|great|impressive) about {O}
+ask: is {S} worth (interviewing|hiring|an interview|the interview)
 ask: (tell me |explain |)why {S} (is|would be) (the best|a good|the right|a great|your) (choice|pick|candidate|option|person)( for us| for the job|)
 ask: (why|give me a reason to|convince me to) (pick|choose|take|hire) {O}( over others| over someone else|)
 ask: (is|would) {S} (be |)good enough (for|to work at) (google|amazon|microsoft|nvidia|a big company|faang|us|our team|a startup|a job like this)
@@ -434,6 +437,7 @@ fact: fuuin asks
 fact: flowguard asks
 fact: promptsentinel asks
 fact: AI security projects:
+ask: (which|what) (of these|projects|ones) (are|is) (about|on|for) (security|ai security)
 ask: (what|which|any|does {S} have any|does {S} have|has {S} done any|show me|show me her|list her|) (ai|llm|ml|) security (projects|project|work|stuff|experience|related projects|related work|things)
 ask: (is {S} into|does {S} do|does {S} know|has {S} worked on|has {S} worked in|has {S} tried|does {S} work on) (ai security|security|cybersecurity|cyber security|llm security|ml security|hacking|infosec|red teaming)
 ask: {P} (security work|security projects|ai security projects|security side|security experience)
@@ -448,6 +452,7 @@ fact: Routewise asks
 fact: batchsim asks
 fact: faultline asks
 fact: LLM serving projects:
+ask: (which|what) (of these|projects|ones) (are|is) (about|on|for) (serving|llm serving|inference)
 ask: (what|which|any|does {S} have any|has {S} done any|show me|show me her|list her|) (llm serving|serving|model serving|inference|llm inference|llm infra|llm infrastructure|ml infra) (projects|project|work|stuff|experience|related projects|simulators)
 ask: (has|did|does) {S} (worked on|work on|do|done|know) (llm serving|model serving|inference|llm inference|inference optimization|model deployment|llm reliability)
 ask: {P} (llm serving work|serving projects|inference work|infra projects|llm projects|simulators)
@@ -620,6 +625,7 @@ say: You can check every one. {1}
 fact: deadheat (running)
 fact: batch-leak (running)
 fact: Neha is assigned to llm-d router issue
+ask: what is {S} (learning|studying|up to|busy with|doing) (these days|now|currently|at the moment|right now|lately)
 ask: what (is|'s) {S} (working on|doing|building|up to|busy with|cooking|researching|studying) (now|right now|currently|these days|at the moment|today|this month|lately|next)
 ask: (what's|whats|what is) (new|next|cooking|in progress|happening|keeping her busy) (with neha|with her|for her|)
 ask: {P} (current|ongoing|latest|newest|recent|present) (work|project|projects|research|focus|experiments|stuff)
@@ -776,6 +782,7 @@ say: That's what my sheet says: {1}
 [c:aws] AWS Student Builder Group > community :: group
 names: the aws student builder group|aws student builder group|aws builder group|aws student group|the aws group|aws sbg|student builder group|the aws club|aws cloud club
 fact: She leads the AWS Student Builder Group
+ask: how many (people|members|volunteers) (does|did) {S} (lead|manage|run)
 ask: how (big|large|many people are in|many students are in|many members are in) (is|) (her|the|) (aws group|aws club|student builder group|group|aws student community)
 ask: (does|did|is) {S} (lead|leading|run|running|manage|head) (an|the|a|) (aws group|aws club|aws community|student builder group|cloud club|aws student group)
 ask: (how many|number of) (members|students|people) (in|does) (her aws community|the aws group|her group have|her club have)
@@ -811,6 +818,7 @@ ask: (where|does|what) (does|) {S} volunteer (at|for|)
 [certs] certifications > resume
 fact: She is taking the AWS Certified
 fact: An AWS Associate-level
+ask: (what|which) (exam|certificate|certification) is {S} (studying|preparing|learning) for( right now| these days|)
 ask: how many (certifications|certificates|certs|aws certifications) (does {S} have|has {S} (done|got|cleared)|so far|)
 ask: (does|has|did|is) {S} (have|got|done|completed|cleared|hold|earned|pass|passed) (any|an|a|the|) (certifications|certificates|certification|certs|aws certification|aws cert|cloud certification|cloud practitioner|cloud practitioner exam|aws exam)
 ask: {P} (certifications|certificates|certs|aws certification|aws certificate|aws exam|cloud practitioner exam|credentials|certification plans)
@@ -827,6 +835,7 @@ say: {1} {2}
 [skills] her stack > resume
 fact: Her stack
 tech: yes
+ask: does {S} (use|work with|know how to use) {tech}
 ask: (any chance|is there a chance|maybe|hopefully) {S} (can do|knows|can write|has done|works with|speaks) {tech}
 ask: does {S} do any (frontend|backend|data|cloud|mobile|web|ml|) (stuff|work|things|) (like|with|in) {tech}
 ask: (does|did|can|do) {S} (know|use|do|write|code in|work with|understand|speak|like) {tech}
@@ -1103,6 +1112,8 @@ say: Our secret. What you type stays in your browser and is never sent anywhere.
 [nyxknows] what I can answer > projects
 fact: Nyx only knows what's in
 fact: Nyx can think in small steps
+ask: (can|do|could) you (really |actually |even |)(think|reason|do maths|do math|calculate|work things out|count|make a plan|solve problems|do sums)( for yourself| in steps| or is it fake| or do you just repeat things| at all|)
+ask: (is|are) your (thinking|reasoning|maths|sums|answers) (real|fake|made up|any good|correct|just code)
 ask: (what|which) (can|do|could|all can) you (do|answer|know about|help with|help me with|tell me|talk about|know about her)
 ask: (what|which) (questions|things|topics) (can|should|could|do) (i|you) (ask|answer|know|ask you|ask about|talk about)
 ask: (how|what) (can|do) (you|i) (help|help me|help me with|use you|talk to you|start)
@@ -1111,6 +1122,7 @@ ask: (give me|suggest|show me) (some|a few|an example|) (questions|ideas|example
 ask: (i don't know what to ask|no idea what to ask|i have a question|can i ask you something|may i ask something|can you help me|i have some questions|question)
 ask: (what do you know|how much do you know|do you know everything|do you know a lot|are you smart|how smart are you)
 ask: (tell me more|more|go on|continue|what about it|and|and then)
+say: A bit! My brain makes the plan, plain code does the sums, and I show you every step.
 say: Ask me about her projects, research, talks, skills or how to reach her. If I am not sure, I say so.
 say: Projects, experiments, talks, certifications, how to hire her: all fair game. If it's not on my fact sheet, I'll say so.
 say: Try "what is fuuin", "is she open to internships" or "what did osen find". You can paste a job description, too.
@@ -1118,6 +1130,8 @@ say: {2} Ask me about her projects, talks or skills, too.
 
 [nyxemail] writing to Neha > contact
 fact: Nyx can write an email
+ask: (hi|hello|hey|dear|hey there|good morning) neha(,|!| sharma,|) (i'm|i am|this is) (a student|a second year student|a fresher|a developer|riya|arjun|a big fan|someone) (from (pune|nagpur|delhi|your college|another college)|who found your site|and i love your work|and i read your notebooks|looking for advice)( and i want to (ask you something|learn from you|talk to you|know how you started)|)
+ask: (hi|hello|hey|dear) neha(,|!|) (i found your site|i came across your (site|profile|github)|i read your (notebook|study|notebooks)|loved your (talk|site|notebooks)|congrats on (the site|your work|the talk))( and (wanted to say thanks|i have a question for you|it's great|i learned a lot)|)
 ask: (can|could|will|would) you (send|write|forward|pass|give|deliver|drop) (her|neha|an email to neha|an email to her|a message to neha|a message to her|this to neha|a note to her|her a message|her an email|her a note) (for me|please|from me|)
 ask: (tell|inform|let|ask|remind|ping|text|message|notify) (her|neha) (that i|i|know i|i am|to call me|to email me|to contact me|about me|that i'm) (said hello|loved the site|like her work|visited|want to talk|was here|am interested|liked this|)
 ask: (send|write|draft|compose|help me write|help me draft) (an|a|the|) (email|message|mail|note) (to|for) (her|neha) (for me|)
@@ -1311,6 +1325,10 @@ say: That sounds really heavy, and I'm too small to help the way you deserve. Pl
 
 # ---------- not on the sheet ----------
 [unknown] ask Neha > contact
+ask: how (long|many hours|many weeks|hard) (did|does|has) {S} (study|studied|prepare|prepared|practise|practice|revise|spent|spend|worked) (for |on |)(the exam|her exam|the aws exam|the talk|her talk|it|that|each project|one project)
+ask: does {S} (know|speak|understand) (french|german|spanish|japanese|marathi|hindi|tamil|english|sanskrit|arabic|korean)
+ask: how many (interviews|applications|offers|rejections|certificates|exams|jobs|clients|followers) (has|did) {S} (done|do|have|had|got|get|sent|passed)
+ask: what (are|is) {P} (plans|plan|goals|goal|dream|dream job) (after (college|graduation|the exam|her degree)|for the future|in five years|)
 ask: how (many years|long) (has|did) {S} (worked|work|been working|been) (in|with|on) (it|ml|tech|devops|the cloud|this field|the industry|software|{tech})
 ask: how long (is|was) {P} (commute|workday|day|resume|hair|break|first project|longest project|exam|last internship)
 ask: how long (has|did) {S} (use|used|known|know|studied|practise|practised) {tech}

@@ -152,6 +152,12 @@ export function zone(message: string, places: Places, now: Date, hers: string | 
     const wide = coasts.length || MANY_ZONES.test(text) ? 'That country has more than one time zone. ' : '';
     return { text: `${wide}Tell me a big city and a time, and I'll work it out. ${right}${hers ? ` ${hers}` : ''}`, steps: [], read };
   }
+  const late = (minutes: number) => (when === null || when.to !== null || (minutes >= 0 && minutes < 1440) ? '' : minutes < 0 ? ', the day before' : ', the next day');
+  if (away[1] && !/\b(she|her|hers|neha)\b/.test(text)) { // two cities, and she isn't in the question
+    const [a, b] = [place.name, away[1].name], one = offset(places[a]!.zone, day), two = offset(places[b]!.zone, day), gap = two - one, steps = [`${a} is ${utc(one)} ${on}`, `${b} is ${utc(two)} ${on}`];
+    if (when) return { text: `${show(0)} in ${a} is ${show(gap)} in ${b}${late(when.from + gap)}. That's ${show(home - one)} for Neha${late(when.from + home - one)}.`, steps: [...steps, `Neha is ${utc(home)}`], read };
+    return { text: gap ? `${start(b)} is ${span(Math.abs(gap))} ${gap > 0 ? 'ahead of' : 'behind'} ${a}.` : `${start(a)} and ${b} have the same time.`, steps, read: [] };
+  }
   const there = offset(places[place.name]!.zone, day), ahead = home - there, apart = span(Math.abs(ahead)) || 'no time';
   const steps = [`${place.name} is ${utc(there)} ${on}, she is ${utc(home)}`, `that's ${apart} apart`];
   if (!when) {
@@ -162,7 +168,7 @@ export function zone(message: string, places: Places, now: Date, hers: string | 
   const said = [...away.map((p) => ({ at: p.at, her: false })), ...[...text.matchAll(HER_SIDE)].map((m) => ({ at: m.index, her: true }))].sort((a, b) => a.at - b.at);
   const after = said.find((s) => s.at >= when.at), asked = after !== undefined && (after.her ? ASKS_HER : ASKS).test(text.slice(when.end, after.at));
   const her = !office && (after ? after.her !== asked : said.at(-1)?.her === true), move = her ? -ahead : ahead;
-  const shift = when.to === null ? Math.floor((when.from + move) / 1440) : 0, tail = shift > 0 ? ', the next day' : shift < 0 ? ', the day before' : '';
+  const tail = late(when.from + move);
   return { text: her ? `${show(0)} for her is ${show(move)} in ${place.name}${tail}.` : `${show(0)} in ${place.name} is ${show(move)} for her${tail}.`, steps: [...steps, `${show(0)} ${move < 0 ? 'minus' : 'plus'} ${apart} is ${show(move)}`], read };
 }
 
@@ -322,7 +328,7 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
   open.forEach((what) => check(null, what, null, 'not on my sheet, so ask her'));
   if (open.length) say.push(`My sheet says nothing about ${and(open)}, so ask her.`);
 
-  if (!checks.length) return null;
+  if (!say.length) return null; // nothing to tell: "a student" alone is no job
   const tally = [[true, 'yes'], [false, 'no'], [null, 'to ask her about']].flatMap(([ok, label]) => { const n = checks.filter((c) => c.ok === ok).length; return n ? [`${n} ${label}`] : []; });
   return { text: say.join(' '), steps: [`found in your message: ${checks.map((c) => c.what).join(', ')}`, 'looked each one up on the fact sheet', and(tally)], checks, read: [...read].filter((l): l is string => l !== null) };
 }

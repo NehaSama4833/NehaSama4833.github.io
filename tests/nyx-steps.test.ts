@@ -33,6 +33,7 @@ test('a job gets checked one requirement at a time', () => {
   assert.match(job('rust or zig')!.text, /^None of those are on her list: Rust and Zig\.$/);
   assert.match(job('needs rust')!.text, /^Rust isn't on her list\.$/);
   assert.equal(job('is she a nice person'), null);
+  assert.equal(job("i'm a student too and i love her work"), null);
 });
 
 test('words that only look like tools or places, in the sentences job ads are full of', () => {
@@ -145,6 +146,9 @@ test('time zones: known cases, in winter and in summer', () => {
   assert.equal(at('3pm IST to london time'), '15:00 for her is 9:30 in London.');
   assert.equal(at('nairobi noon = her time?'), '12:00 in Nairobi is 14:30 for her.');
   assert.equal(at('can she work us hours'), 'The US has more than one time zone. 9:00 to 17:00 in New York is 19:30 to 3:30 and in San Francisco is 22:30 to 6:30 for her.');
+  assert.equal(at("what's the time difference between london and paris"), 'Paris is 1 hour ahead of London.');
+  assert.equal(at('berlin or madrid, who is ahead'), 'Berlin and Madrid have the same time.');
+  assert.equal(at('10pm in london is what time in tokyo'), '22:00 in London is 7:00 in Tokyo, the next day. That\'s 3:30 for Neha, the next day.');
   assert.equal(at('noon in tokyo'), '12:00 in Tokyo is 8:30 for her.');
   assert.equal(at('12am in dubai'), '0:00 in Dubai is 1:30 for her.');
   assert.equal(at("6pm her time, what's that in helsinki"), '18:00 for her is 14:30 in Helsinki.');
