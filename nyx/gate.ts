@@ -14,7 +14,7 @@ export type Version = {
   date: string;
   status: 'live' | 'retired' | 'never live';
   note: string;
-  brain: string;                                              // fingerprint of brain.bin and the paper it was graded on
+  brain: string;                                              // fingerprint of what she learned and the paper it was graded on
   results: string;                                            // one letter per question on the fresh paper: r right, a asked back, w wrong topic
   invented: { answers: number; found: number };               // sentences or numbers that are not on the sheet or in her lessons
   gate?: { against: string; better: number; worse: number; luck: number }; // compared with the version that was live before
@@ -25,7 +25,14 @@ const text = (p: string): string => readFileSync(here(p), 'utf8');
 const LEAST = 0.8, LUCK = 0.05;
 
 export const versions = (): Version[] => JSON.parse(text('versions.json')) as Version[];
-export const fingerprint = (brain: Uint8Array): string => createHash('sha256').update(brain).update(text('exam/fresh.txt')).digest('hex').slice(0, 12);
+// What makes a version: her weights, her words and her topics. The facts and button texts packed next to them can
+// change without a new version, because every answer is checked against the fact sheet anyway.
+export function fingerprint(brain: Uint8Array): string {
+  const end = 4 + new DataView(brain.buffer, brain.byteOffset).getUint32(0, true);
+  const { shape, unsure, special, chars, merges, topics, tensors } = JSON.parse(new TextDecoder().decode(brain.subarray(4, end))) as Nyx['header'];
+  const learned = JSON.stringify([shape, unsure, special, chars, merges, topics.map((t) => t.id), tensors]);
+  return createHash('sha256').update(learned).update(brain.subarray(end)).update(text('exam/fresh.txt')).digest('hex').slice(0, 12);
+}
 
 export function open(file: Uint8Array): Nyx {
   return new Nyx(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer, text('fact-sheet.md'));

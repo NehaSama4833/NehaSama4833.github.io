@@ -6,7 +6,6 @@ Layout: 4 bytes (length of the header), the header as JSON, then the weights. Ev
 from 32 bits to 8, with one scale per row, which makes the file four times smaller.
 """
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -14,14 +13,9 @@ import numpy as np
 import torch
 
 import data
+import facts
 from model import Nyx
 from tokens import Tokens
-
-
-def sentences_she_was_taught(lessons):
-    """Every sentence in the 'say:' lines. Any other sentence in an answer has to come from the fact sheet, word for word."""
-    parts = [part.strip() for line in lessons.splitlines() if line.startswith("say: ") for part in re.split(r"\{[\w.+]+\}", line[5:])]
-    return sorted({s for part in parts if part for s in data.sentences(part)})
 
 
 def main(folder, unsure=0.65, *files):
@@ -30,7 +24,7 @@ def main(folder, unsure=0.65, *files):
     saved, t = parts[0], json.loads((folder / "tokens.json").read_text())
     saved["weights"] = {k: sum(p["weights"][k] for p in parts) / len(parts) for k in saved["weights"]}  # versions of the same brain can be averaged
     tok = Tokens(t["special"], t["topics"], t["chars"], [tuple(m) for m in t["merges"]])
-    teacher, lessons = data.load(), (here / "lessons.txt").read_text(encoding="utf8")
+    teacher = data.load()
     assert teacher.names == tok.topics, "the lessons changed after training: train again first"
 
     blob, tensors = bytearray(), []
@@ -47,13 +41,10 @@ def main(folder, unsure=0.65, *files):
 
     header = {
         "shape": saved["shape"], "unsure": unsure, "special": tok.special, "chars": tok.chars, "merges": [list(m) for m in tok.merges],
-        "topics": [{"id": n, "label": v["label"], "go": v["go"], "facts": [list(teacher.sheet[i]) for i in v["facts"]], **{k: True for k in ("clock", "tech") if v.get(k)}, **({} if v["facts"] else {"plain": v["scenes"][0]["say"][0]})} for n, v in teacher.topics.items()],
-        "tech": teacher.tech, "said": sentences_she_was_taught(lessons), "tensors": tensors,
+        **facts.packed(teacher), "tensors": tensors,
     }
-    head = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode()
-    head += b" " * (-(len(head) + 4) % 4)
-    (here / "brain.bin").write_bytes(len(head).to_bytes(4, "little") + head + bytes(blob))
-    print(f"nyx/brain.bin: {(len(head) + len(blob)) / 1e6:.2f} MB, {sum(p.size for p in (w.numpy() for w in saved['weights'].values())):,} weights")
+    facts.write(header, blob)
+    print(f"nyx/brain.bin: {(here / "brain.bin").stat().st_size / 1e6:.2f} MB, {sum(p.size for p in (w.numpy() for w in saved['weights'].values())):,} weights")
 
     # A few exact answers from the Python side, so the tests can prove the browser does the same maths.
     model = Nyx(**saved["shape"], drop=0)
