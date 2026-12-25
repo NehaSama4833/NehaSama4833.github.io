@@ -1,0 +1,123 @@
+# Nyx's exam for thinking in steps. Written before the lessons for it, and she never studies it.
+# plan = question => words that have to be in the answer | more words that have to be in it
+# plan,plan: any of these is right.   plan @earlier: a follow-up.   No "=>": only the topic counts.
+# Everything is asked on 25 December 2026 at 20:30 in India.
+
+# ---------- does she fit the job ----------
+do:fit = We need someone with Python, Kubernetes and Go. Would she fit? => 2 of 3 | Go isn't
+do:fit = looking for an intern who knows pytorch, docker and aws, does she match? => 2 of 3 | Docker isn't, but | promptsentinel
+do:fit = hi, hiring for an mlops internship. requirements: python, terraform, kubernetes, git. is she qualified => All 4
+do:fit = our stack is java and spring boot, would neha be ok with that => 1 of 2 | Spring Boot isn't
+do:fit = does she meet these requirements: typescript, react, node => 1 of 3 | React isn't, but
+do:fit = Machine Learning Intern. Skills: Python, TensorFlow, SQL, Docker. Duration 6 months. Location Berlin. => 1 of 4 | 6 months | Berlin
+do:fit = can she do a 12 month internship => 12 months is longer
+do:fit = we want someone for 3 months starting june, python and k8s => Both are on her list | 3 months | June 2027
+do:fit = job description: we are looking for a backend engineer with 5 years of experience in golang and kafka => None of those | 5 years
+do:fit = check this jd: kubernetes, helm, prometheus, grafana, python => 2 of 5
+do:fit = would she be right for a role that needs rust and c++ => 1 of 2 | Rust isn't
+do:fit = how well does neha match android + java => Both are on her list
+do:fit = Is she a match for: AWS, Terraform, CI/CD, Linux? => 2 of 3 | Linux isn't
+do:fit = I'm a recruiter in london, need a python + pytorch intern for 4 months from may => Both are on her list | 4 months | London
+do:fit = we use azure and c# here, any chance she'd fit => None of those
+do:fit = requirements: 2+ years experience, python, fastapi, postgres => 1 of 3 | FastAPI isn't, but | 2 years
+do:fit = internship from january 2027, 2 months, remote from new york. possible? => January 2027 is before | 2 months is shorter | New York
+do:fit = Need: kubernetes operators, go. fit or no fit? => 1 of 2 | Go isn't
+do:fit = is her profile suitable for a data engineer job with spark, airflow and sql => None of those | SQL
+do:fit = compare her skills with this: python, numpy, pandas, scikit-learn => 1 of 4
+do:fit = match her against python java javascript => All 3
+do:fit = we have a devops role (aws, terraform, ansible), does she tick the boxes => 2 of 3 | Ansible isn't
+do:fit = could she handle a project with typescript and three.js => TypeScript is on her list
+do:fit = does she have what it takes for an ml infra role: kubernetes pytorch python => All 3
+do:fit = how many of these does she know: git, docker, kubernetes, aws, gcp => 3 of 5
+do:fit = 6 month mlops internship in amsterdam starting may 2027, need aws + k8s => Both are on her list | 6 months | May 2027 | Amsterdam
+do:fit = we're a small startup in singapore looking for a summer intern, python needed => Python is on her list | Singapore
+do:fit = rate her against this job: flutter, dart, firebase => None of those
+do:fit = JD: Site Reliability Intern - Linux, Python, Kubernetes, Terraform - 3 months - start 1 June => 3 of 4 | 3 months | June 2027
+do:fit = is neha qualified for a react native position => React isn't
+
+# ---------- how long until something ----------
+do:until certs = how long till her aws exam => next month
+do:until t:devconf,do:until talks = how many months until she speaks at devconf => 2 months
+do:until certs = is her certification exam soon => next month
+do:until gradyear = how many years until neha graduates => year after next
+do:until t:devconf,do:until talks = how far away is her devconf talk => 2 months
+do:until certs = days left for her cloud practitioner exam? => 7 days
+do:until internships = how soon could she start an internship => 5 months
+do:until certs t:devconf,do:until certs talks,do:until t:devconf certs,do:until talks certs = what's first, the aws exam or devconf => Her AWS exam comes first
+do:until certs gradyear,do:until gradyear certs = will she be aws certified before she graduates => Her AWS exam comes first
+do:until t:devconf,do:until talks = when is her next conference and how long is that from now => 2 months
+do:until gradyear = how long does she still have in college => year after next
+do:until internships = when can she join and how many months is that from now => 5 months
+do:until certs = how many weeks before the aws test => 7 days
+do:until t:devconf,do:until talks = countdown to devconf => 2 months
+do:until t:devconf internships,do:until talks internships,do:until internships t:devconf,do:until internships talks = does devconf happen before her internship would start => comes first, in February 2027
+do:until certs = how much time does she have left to study for clf-c02 => next month
+do:until gradyear = in how many years is she done with her degree => year after next
+do:until certs @certs = how long from now is that => next month
+do:until t:devconf @t:devconf = how many months away is it => 2 months
+do:until internships @internships = how far away is that => 5 months
+
+# ---------- time zones ----------
+do:zone = what time is it for her when it's 9am in new york => 19:30
+do:zone = if i call at 3pm london time what time is that for neha => 20:30
+do:zone = is 10 am pst okay for her? what time would that be => 23:30
+do:zone = how many hours is she ahead of germany => 4 hours and 30 minutes
+do:zone = time difference between her and san francisco => 13 hours and 30 minutes
+do:zone = we work 9 to 5 in berlin, what hours is that for her => 13:30 to 21:30
+do:zone = 14:00 utc in her time? => 19:30
+do:zone = convert 8pm EST to her time => 6:30 | next day
+do:zone = does her day overlap with toronto office hours => 19:30 to 3:30
+do:zone = i'm in tokyo, how far apart are we => 3 hours and 30 minutes behind
+do:zone = when it's noon in paris what's the clock showing for her => 16:30
+do:zone = our standup is at 9:30 am sydney time => 4:00
+do:zone = is she in the same time zone as bangalore => same time zone
+do:zone = 6pm in dubai = ? for neha => 19:30
+do:zone = can we do a call at 11am amsterdam time, when is that in india => 15:30
+do:zone = how much later is it there than in the uk => 5 hours and 30 minutes
+do:zone = meeting 4 pm cet => 20:30
+do:zone = whats 7am eastern for her => 17:30
+
+# ---------- counting ----------
+do:count secprojects = how many of her projects are about security => 3 of her 15
+do:count servingprojects = how many llm serving projects has she built => 6 of her 15
+do:count mlopsprojects = count her mlops projects => 5 of her 15
+do:count secprojects = number of ai security projects? => 3 of her 15
+do:count projects = which area has the most projects => LLM serving | 6
+do:count projects,do:count secprojects servingprojects,do:count servingprojects secprojects = what does she build more of, security stuff or serving stuff => LLM serving | 6 | 3
+do:count servingprojects = how many simulators and serving things are in there => 6 of her 15
+do:count projects = split her projects by topic with numbers => 6 | 5 | 3
+do:count mlopsprojects = out of all her projects how many deal with reliability => 5 of her 15
+
+# ---------- maths with her results ----------
+do:sum p:flowguard = what percentage of attacks did flowguard stop => 97.4%
+do:sum p:flowguard = how many attacks got past flowguard => leaves 5
+do:sum p:fuuin = what's fuuin's detection rate => 100%
+do:sum p:plumbline = how many times slower was the real latency in plumbline => 14 times
+do:sum p:scalesim = by what factor did scalesim cut the flapping => 7 times
+do:sum r:sukima = how much slower was the bad setup in sukima => 48 times
+do:sum p:mihari = how much faster does mihari catch a bad canary => 8 times
+do:sum p:flowguard p:fuuin,do:sum p:fuuin p:flowguard = which one catches more, flowguard or fuuin => 97.4% | 100%
+do:sum p:fuuin = did fuuin miss anything, in percent => 100%
+do:sum p:flowguard = success rate of flowguard? => 97.4%
+do:sum p:plumbline = how far off was the closed loop client, as a multiple => 14 times
+do:sum r:sukima = sukima: 480 vs 10, what's the ratio => 48 times
+do:sum p:scalesim = scalesim went from 28 to 4, how big is that improvement => 7 times
+do:sum p:flowguard = what share of the attacks still works against flowguard => leaves 5
+do:sum p:mihari = mihari speedup? => 8 times
+
+# ---------- close to the new skills, but she should answer these like before ----------
+skills = does she know docker | is she good at python | can she write rust
+hire = is she a good fit for our team | why should we pick her
+internships = is she open to an internship | would she join a startup
+certs = when is her aws exam | is she aws certified
+talks,t:devconf = when is devconf | where is she speaking next
+gradyear = when does she graduate | what batch is she in
+where = what time is it for her | what's her time zone | is she awake
+projects = how many projects does she have | what has she built
+secprojects = which projects are about security
+servingprojects = tell me about her llm serving work
+p:flowguard = what did flowguard find
+p:plumbline = explain plumbline
+r:sukima = what is sukima
+research = how many studies are finished
+offtopic = how many days until christmas | convert 5 miles to km | how many planets are there | what's 17 times 23
