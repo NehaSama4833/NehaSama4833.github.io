@@ -9,7 +9,7 @@ I didn't want a site that only lists what I built. So this one is a project too:
 - **Home:** about 1,500 words that swarm into shapes. Move your cursor through them.
 - **The pod:** 7 containers (Projects, Socials, Research, Writing, Résumé, Contact, Community). Each one opens as a pipeline stage.
 - **Security:** the threat model lives at [/#security](https://nehavoc.dev/#security), linked from the pod/neha notebook.
-- **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click to let her roam again. Click her and ask about me: her brain is a tiny language model trained from scratch that runs in your browser. How it works, and how well: [`nyx/`](nyx/README.md).
+- **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click to let her roam again. Click her and ask about me: her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/#projects/nyx). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).
 - **Links:** every section, notebook and research brief has its own address, like [/#research](https://nehavoc.dev/#research) or [/#projects/plumbline](https://nehavoc.dev/#projects/plumbline). Back closes whatever is open.
 - **Notebooks:** one per project, with diagrams drawn using Rough.js. Every number in them comes from the project's own repo.
 - **Night mode:** the darkness spreads out from the moon button.

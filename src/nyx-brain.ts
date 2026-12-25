@@ -27,8 +27,10 @@ export type Reply = {
   tokens: number;
   ms: number;
 };
+export type Look = { pieces: string[]; topics: Guess[]; needs: number; read: string[]; reply: Reply };
 export type Options = { earlier?: string | null; now?: Date; random?: () => number };
 
+export const GONE = "That's not on my sheet any more. Neha would know."; // when a fact she learned about has been taken off the sheet
 const LOOKS_LIKE_LINK = /https?:\/\/\S+/g;
 const TWO_THINGS = /\w (and|plus|also|&|\+) \w|\w ?[,;?] \w/;
 const PIECES = / ?[A-Za-z]+| ?[0-9]| ?[^\sA-Za-z0-9]|\s/gu;
@@ -279,7 +281,7 @@ export class Nyx {
     const read = plain.flatMap((l) => [s['<f>']!, ...this.encode(l)]);
     const about = chosen.map((i) => guess(i, odds[i]!)), topic = this.topics[first]!.id;
     const links = lines.flatMap((l) => [...l.matchAll(LOOKS_LIKE_LINK)].map(([url]) => ({ label: nameLink(url), url })));
-    const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || this.topics[first]!.plain || "That's not on my sheet any more. Neha would know.";
+    const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || this.topics[first]!.plain || GONE;
     if (missing || read.includes(s['<unk>']!)) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     feed([s['<facts>']!, ...read, s['<say>']!]);
 
@@ -300,6 +302,16 @@ export class Nyx {
     const answer = said.map((i) => this.list[i]).join('').trim();
     if (!finished || !this.honest(answer, plain) || !complete(answer, found.map(({ facts }) => facts))) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);
+  }
+
+  // For her notebook: the same answer, with the steps in between.
+  look(question: string, options: Options = {}): Look {
+    const mind = this.thought(), lo = this.header.special.length, ids = this.encode(clean(question)).slice(0, 72);
+    [this.special['<q>']!, ...ids, this.special['<look>']!].forEach((id) => mind.push(id));
+    const odds = softmax(mind.scores(lo, lo + this.topics.length)), reply = this.ask(question, options);
+    const topics = [...odds.keys()].sort((a, b) => odds[b]! - odds[a]!).slice(0, 4).map((i) => { const { id, label, go } = this.topics[i]!; return { id, label, go, sure: odds[i]! }; });
+    const read = reply.topic ? reply.topics.flatMap((t) => this.facts[this.topics.findIndex((x) => x.id === t.id)]!.filter((l) => l !== null)) : [];
+    return { pieces: ids.map((i) => this.list[i]!), topics, needs: this.header.unsure, read, reply };
   }
 
   // After her first topic she can pick another one, or go straight to the facts.

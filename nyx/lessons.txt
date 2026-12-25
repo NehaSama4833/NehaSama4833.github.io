@@ -191,7 +191,7 @@ say: {1} I'm the proof: she gave a web page a robot.
 
 [hire] why work with her > resume
 fact: She works on ML infrastructure
-fact: Neha has 14 projects
+fact: Neha has 15 projects
 fact: Every finished study has tests
 ask: what makes {O} (stand out|the right person|worth hiring|better|special|different) (from other candidates|from the rest|from others|among students|as a candidate|as an engineer|)
 ask: (how|why) (does|would|is) {S} (stand out|different|different from other students|better than other candidates|a good choice)
@@ -212,7 +212,7 @@ say: She shows her work, limits included. {3}
 
 # ---------- projects ----------
 [projects] all projects > projects
-fact: Neha has 14 projects
+fact: Neha has 15 projects
 ask: (projects|project list|work|builds|notebooks) (of|by|from) (neha|her|neha sharma)
 ask: (what|which) (stuff|things|projects) (is|are) (in here|on this site|in the dag|on the projects page|listed)
 ask: (what|which) (projects|things|stuff|apps|tools|software|systems) (has|did|does|have) {S} (made|built|done|build|make|do|created|worked on|shipped|have|got|coded)
@@ -584,7 +584,7 @@ ask: (oversubscribing|oversubscribed|too many threads|gunicorn workers|requests 
 
 [honest] can you trust the numbers > research
 fact: Every finished study has tests
-fact: Neha has 14 projects
+fact: Neha has 15 projects
 ask: (are|is) (these|those|her|the|all) (results|numbers|claims|findings|data|studies|projects) (real|true|legit|accurate|reliable|made up|fake|verified|honest|trustworthy|correct)
 ask: (can|should|why should|how can) (i|we|anyone) (trust|verify|check|believe|validate|double check) (these|her|the|those) (results|numbers|claims|findings|data|studies)
 ask: (can|could) (i|we|anyone) (reproduce|rerun|replicate|repeat|run) (her|the|these|it|her studies|the experiments) (experiments|studies|results|myself|)
@@ -1050,7 +1050,7 @@ ask: is nyx (a goddess|greek|a greek name|a real name|short for something)
 say: It comes from the Greek goddess of the night.
 say: From the Greek goddess of the night. Big name for a small robot.
 
-[nyxbrain] how I work > projects/pod-neha
+[nyxbrain] how I work > projects/nyx
 fact: Neha is building Nyx's brain
 ask: how (do|does) (you|nyx|this chat|it all) (work|function|operate|think) (inside|exactly|behind the scenes|under the hood|technically|really)
 ask: (are you|r u|is this) (using|running|based on|built on|powered by|made with|made by|from) (chatgpt|chat gpt|gpt|gpt 4|gpt-5|openai|claude|gemini|llama|anthropic|google|mistral|an api|hugging face)

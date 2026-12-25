@@ -20,7 +20,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - She collects side quests, figures things out as she goes, and has a habit of overengineering things.
 
 ## projects
-- Neha has 14 projects on her site. Each one has a hand-drawn notebook with a diagram, results and honest limits.
+- Neha has 15 projects on her site. Each one has a hand-drawn notebook with a diagram, results and honest limits.
 - fuuin asks: can you tell if a model file is malicious without opening it? It scans pickle-based model files statically. On her test set it caught 16 of 16 malicious files, versus 14 of 16 for an existing open-source scanner, and flagged 0 of 10 safe files.
 - plumbline asks: how wrong are LLM latency benchmarks? Under overload, a closed-loop client reported p99 latency of 1.3 s while the real value was 18.5 s. An open-loop client matched the truth within about 1%.
 - Routewise asks: does sending requests to the backend that already has them cached help? Prefix-aware routing raised the cache hit rate from about 42% to 62–83%.
