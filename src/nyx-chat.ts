@@ -146,7 +146,7 @@ export function nyxChat(site: Site) {
     document.body.classList.add('asking');
     wake(); // starts loading while they type
     if (!log.childElementCount) {
-      void write(bubble('n'), "Hi! Ask me anything about Neha. I'm a tiny brain running inside your browser, so nothing you type leaves it.");
+      void write(bubble('n'), "Hi! Ask me anything about Neha, or paste a job ad and I'll check if she fits. I'm a tiny brain running inside your browser, so nothing you type leaves it.");
       offer(STARTERS.slice(0, 3));
     }
     site.moved();
