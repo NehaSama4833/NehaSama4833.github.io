@@ -2,15 +2,15 @@
 // Run: node scripts/ingest.ts            (real data, used by GitHub Actions)
 //      node scripts/ingest.ts --fixtures (sample data from tests/fixtures, for local testing)
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { GH_USER, MEDIUM_USER, cleanText, checkLive, checkTalks, parseMediumRss, ContractError } from './contract.ts';
-import type { Live, Repo } from './contract.ts';
+import { GH_USER, MEDIUM_USER, RUNS_URL, cleanText, checkLive, checkTalks, parseMediumRss, readRuns, ContractError } from './contract.ts';
+import type { Live, LogLine, Repo } from './contract.ts';
 
 const FIXTURES = process.argv.includes('--fixtures');
 const OUT = new URL('../src/data/live.json', import.meta.url);
 
 async function get(url: string, kind: 'json' | 'text'): Promise<unknown> {
   if (FIXTURES) {
-    const name = url.includes('/repos') ? 'repos.json' : url.includes('api.github.com') ? 'user.json' : 'medium.xml';
+    const name = url.includes('/actions/') ? 'runs.json' : url.includes('/repos') ? 'repos.json' : url.includes('api.github.com') ? 'user.json' : 'medium.xml';
     const body = await readFile(new URL(`../tests/fixtures/${name}`, import.meta.url), 'utf8');
     return kind === 'json' ? JSON.parse(body) : body;
   }
@@ -23,7 +23,13 @@ async function get(url: string, kind: 'json' | 'text'): Promise<unknown> {
 
 type GhRepo = { name: string; description: string | null; language: string | null; html_url: string; pushed_at: string; created_at: string; topics?: string[]; fork: boolean; archived: boolean };
 
+// Everything it does goes in the log, and the Writing page shows that log as it is.
+const log: LogLine[] = [];
+const note = (text: string, level: LogLine['level'] = 'info') => { log.push({ at: new Date().toISOString(), level, text }); (level === 'warn' ? console.warn : console.log)(text); };
+const many = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
+
 async function main() {
+  note({ schedule: 'nightly run started', push: 'run started, because the site changed' }[process.env.GITHUB_EVENT_NAME ?? ''] ?? 'run started by hand');
   // GitHub is a hard source: if it fails, the whole run fails.
   const user = (await get(`https://api.github.com/users/${GH_USER}`, 'json')) as { public_repos: number };
   const repos: GhRepo[] = [];
@@ -33,6 +39,7 @@ async function main() {
     if (batch.length < 100 || FIXTURES) break;
   }
   const own = repos.filter((r) => !r.fork);
+  note(`github: ${many(user.public_repos, 'public repo')}, ${own.length} of them not forks`);
   const portfolio: Repo[] = own
     .filter((r) => !r.archived && (r.topics ?? []).includes('portfolio'))
     .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))
@@ -44,17 +51,31 @@ async function main() {
   try {
     medium = { ok: true, articles: parseMediumRss((await get(`https://medium.com/feed/@${MEDIUM_USER}`, 'text')) as string) };
   } catch (e) {
-    console.warn(`medium: skipped (${(e as Error).message})`);
+    note(`medium: skipped tonight (${cleanText((e as Error).message, 60)})`, 'warn');
+  }
+  if (medium.ok) note(`medium: ${many(medium.articles.length, 'article')}`);
+
+  // The site's own deploys, also a soft source.
+  let pipeline: Live['pipeline'] = { ok: false, runs: [] };
+  try {
+    pipeline = { ok: true, runs: readRuns(await get(RUNS_URL, 'json')) };
+    note(`github actions: ${many(pipeline.runs.length, 'finished run')}, ${pipeline.runs.filter((r) => r.result === 'passed').length} passed`);
+  } catch (e) {
+    note(`github actions: no run history tonight (${cleanText((e as Error).message, 60)})`, 'warn');
   }
 
   const talks = checkTalks(JSON.parse(await readFile(new URL('../content/talks.json', import.meta.url), 'utf8')));
+  note(`talks.json: ${many(talks.length, 'talk')}, ${talks.filter((t) => t.status === 'upcoming').length} upcoming`);
 
   const live = checkLive({
     syncedAt: new Date().toISOString(),
     github: { publicRepos: user.public_repos, createdDates: own.map((r) => r.created_at.slice(0, 10)), portfolio },
     medium,
     talks,
+    pipeline,
+    log,
   });
+  note('data contract: every check passed, on to the build');
 
   await mkdir(new URL('../src/data/', import.meta.url), { recursive: true });
   await writeFile(OUT, JSON.stringify(live, null, 2) + '\n');
