@@ -82,9 +82,10 @@ export function until(events: { name: string; lines: string[] }[], question: str
   if (second) { // which one comes first?
     const place = (w: When) => w.year * 12 + (w.month ?? 0), same = first.when.year === second.when.year && (first.when.month === null || second.when.month === null || first.when.month === second.when.month);
     const [a, b] = place(first.when) <= place(second.when) ? [first, second] : [second, first];
-    const steps = [`${first.name}: ${first.when.text}`, `${second.name}: ${second.when.text}`, 'put the two in order'];
+    const gap = Math.abs(place(first.when) - place(second.when)), apart = first.when.month === null || second.when.month === null ? '' : many(gap, 'month');
+    const steps = [`${first.name}: ${first.when.text}`, `${second.name}: ${second.when.text}`, `put the two in order${apart && !same ? `: ${apart} apart` : ''}`];
     if (same) return { text: `Both are in ${first.when.month === null ? first.when.year : second.when.text}, and my sheet isn't more exact than that.`, steps, read: [first.when.line, second.when.line] };
-    return { text: `${start(a.name)} comes first, in ${a.when.text}. Then ${b.name}, in ${b.when.text}.`, steps, read: [a.when.line, b.when.line] };
+    return { text: `${start(a.name)} comes first, in ${a.when.text}. Then ${b.name}, in ${b.when.text}.${apart ? ` That's ${apart} apart.` : ''}`, steps, read: [a.when.line, b.when.line] };
   }
 
   const { year, month, text, line } = first.when, n = month === null ? year - t.year : (year - t.year) * 12 + month - t.month;
@@ -176,13 +177,14 @@ export function zone(message: string, places: Places, now: Date, hers: string | 
 const KIND = /^(.+) projects: (.+?)\.?$/;
 export const kind = (line: string): { name: string; projects: string[] } | null => { const m = KIND.exec(line); return m ? { name: m[1]!, projects: m[2]!.split(/, | and /) } : null; };
 
-export function count(lines: string[], total: number | null): Worked | null {
+export function count(lines: string[], total: number | null, question = ''): Worked | null {
   const kinds = lines.flatMap((l) => kind(l) ?? []).sort((a, b) => b.projects.length - a.projects.length), [top, ...others] = kinds;
   if (!top) return null;
   const n = top.projects.length;
   if (!others.length) {
     const of = total ? `${n} of her ${total} projects ${n === 1 ? 'is' : 'are'}` : many(n, 'project') + (n === 1 ? ' is' : ' are');
-    return { text: `${of} about ${top.name}: ${and(top.projects)}.`, steps: [`read the list of ${top.name} projects`, `counted the names: ${n}`], read: lines };
+    const share = total && /%|\b(percent\w*|share|fraction|portion|part)\b/i.test(question) ? `${short((100 * n) / total)}%` : '';
+    return { text: `${of} about ${top.name}: ${and(top.projects)}.${share ? ` That's ${share}.` : ''}`, steps: [`read the list of ${top.name} projects`, `counted the names: ${n}`, ...(share ? [`${n} divided by ${total} is ${share}`] : [])], read: lines };
   }
   return { text: `${top.name} has the most, ${many(n, 'project')}. ${and(others.map((k) => `${k.name} has ${k.projects.length}`))}.`, steps: [...kinds.map((k) => `${k.name}: ${and(k.projects)}`), `counted them: ${and(kinds.map((k) => String(k.projects.length)))}`], read: lines };
 }
@@ -216,21 +218,29 @@ export const stackOf = (line: string | null): string[] => (line ?? '').replace(/
 const ASK_HER: [RegExp, string][] = [[/\b(salary|stipend|ctc|lpa|pay(?! attention)|compensation|paid|\d+k|per hour)\b|[$€£₹]\s?\d|\/h(ou)?r\b/, 'pay'], [/\brelocat\w*\b/, 'moving'], [/\b(wfo|work from office|on[\s-]?site|in[\s-]office|in[\s-]person|hybrid(?! cloud| search| retrieval))\b/, 'working on site'], [/\b(visas?|work permit|sponsorship)\b/, 'a visa'], [/\bnotice period\b/, 'a notice period'], [/\b(full[\s-]?time|permanent)\b/, 'working full time'], [/\bbacklogs?\b/, 'backlogs']];
 const num = (s: string): number => (NUMBERS.includes(s) ? NUMBERS.indexOf(s) : Number(s));
 
+// From when. "Apply by 15 January" and "graduating in June 2028" are not when the job starts.
+const STARTS = /\b(start\w*|begin\w*|join\w*|commenc\w*|onboard\w*|available)\b[^.;!?\n]{0,25}$/, FROM = /\bfrom\b[^.;!?\n]{0,12}$/, NO_START = /\b(appl(y|ications?)|deadline|clos(es|ing)|last date|posted|updated|published|due|expires?|founded|since|graduat\w*|batch|pass(ing|ed)?[\s-]?outs?|valid|shortlist\w*|interviews?|results?|cv|resumes?|submit|register)\b[^.;!?\n]{0,40}$|\b(before|by)\b[^.;!?\n]{0,8}$/;
 // How long. "6 months of experience" and "within 2 weeks" are not how long the job is.
 const LENGTH = new RegExp(`\\b(\\d{1,2}|${NUMBERS.slice(1).join('|')})\\)?(?:\\s*(?:-|–|to|or)\\s*(\\d{1,2})\\)?)?[\\s-]*(month|week)s?\\b`, 'g');
 const NO_LENGTH_BEFORE = /(\b(within|every|last|past|next|each|per|in|after)( the)?|\bexperience\s*:?|\b(notice|probation)( period)?( is| of|:)?)\s*$/, NO_LENGTH_AFTER = /^['’]?\s*(of\s+)?((prior|relevant|work|professional|industry|practical|hands-on)\s+)*(experience|exp\b|notice|vacation|holidays?|leave|probation|ago|old)/;
-function length(text: string): { low: number; high: number; unit: 'month' | 'week' } | null {
+function length(text: string): { low: number; high: number; unit: 'month' | 'week'; span?: string } | null {
   const all = [...text.matchAll(LENGTH)].filter((x) => !NO_LENGTH_BEFORE.test(text.slice(0, x.index)) && !NO_LENGTH_AFTER.test(text.slice(x.index + x[0].length)));
   const m = all.find((x) => /^\s*(long |paid |remote |full[\s-]?time )*(intern|contract|co-?op|placement|stay)/.test(text.slice(x.index + x[0].length)) || /\b(intern|internship|duration|contract|length|term)\b[^.;\n\d]{0,16}$/.test(text.slice(0, x.index))) ?? all[0];
-  return m ? { low: num(m[1]!), high: num(m[2] ?? m[1]!), unit: m[3] as 'month' | 'week' } : null;
+  if (m) return { low: num(m[1]!), high: num(m[2] ?? m[1]!), unit: m[3] as 'month' | 'week' };
+  const named = months(text); // "May to August" is about 4 months
+  for (const [i, a] of named.entries()) {
+    const b = named[i + 1];
+    if (!b || NO_START.test(a.before) || !/^[a-z]+\.?,?\s*('?\d{2,4})?\s*(to|till|until|through|-|–)\s*((the )?(end|middle|start) of |mid[- ]|late |early )?$/.test(b.before.slice(a.at))) continue;
+    const n = (a.year && b.year ? (b.year - a.year) * 12 + b.month - a.month : (b.month - a.month + 12) % 12) + 1;
+    if (n > 0 && n <= 36) return { low: n, high: n, unit: 'month', span: `${MONTHS[a.month]} to ${MONTHS[b.month]}` };
+  }
+  return null;
 }
 
-// From when. "Apply by 15 January" and "graduating in June 2028" are not when the job starts.
-const STARTS = /\b(start\w*|begin\w*|join\w*|commenc\w*|onboard\w*|from|available)\b[^.;!?\n]{0,25}$/, NO_START = /\b(appl(y|ications?)|deadline|clos(es|ing)|last date|posted|updated|published|due|expires?|founded|since|graduat\w*|batch|pass(ing|ed)?[\s-]?outs?|valid|shortlist\w*|interviews?|results?|cv|resumes?|submit|register)\b[^.;!?\n]{0,40}$|\b(before|by)\b[^.;!?\n]{0,8}$/;
 const SEASONS = /\b(summer|winter|autumn|(?:fall|spring)(?= (?:20\d\d|intern|semester|term)))\b(?:[\s:–-]+(?:intern\w*|program\w*|training|of|semester|term))*[\s:–-]*(20\d\d)?/, FIRST: Record<string, number> = { spring: 2, summer: 5, autumn: 8, fall: 8, winter: 11 };
 const NOW = /(?<!\bapply )\b(asap|immediately|immediate|right away)\b|\b(start|join|begin|available)\w*\b.{0,25}\b(right now|this month)\b/, SOON = /\b(start|join|begin|available)\w*\b.{0,25}\bnext month\b/;
 function from(text: string, t: { year: number; month: number }): { month: number; year: number; what: string } | null {
-  const all = months(text), m = all.find((x) => STARTS.test(x.before)) ?? all.find((x) => !NO_START.test(x.before)), season = SEASONS.exec(text);
+  const all = months(text), likely = all.filter((x) => !NO_START.test(x.before)), m = all.find((x) => STARTS.test(x.before)) ?? likely.find((x) => FROM.test(x.before)) ?? likely[0], season = SEASONS.exec(text);
   const found = m ? { ...m, what: '' } : season ? { month: FIRST[season[1]!]!, year: Number(season[2] ?? 0), what: season[1]! } : NOW.test(text) ? { month: t.month, year: t.year, what: 'right away' } : SOON.test(text) ? { month: (t.month + 1) % 12, year: t.year + (t.month === 11 ? 1 : 0), what: 'next month' } : null;
   if (!found) return null;
   const year = found.year || t.year + (found.month < t.month ? 1 : 0);
@@ -289,7 +299,8 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
     const week = long.unit === 'week', size = week ? long.high / 4.345 : long.high, small = week ? long.low / 4.345 : long.low;
     const what = `${long.low === long.high ? '' : `${long.low} to `}${many(long.high, long.unit)}`, wants = `the ${least} to ${most} ${week ? 'months ' : ''}she's looking for`, than = `${size > Number(most) ? 'longer' : 'shorter'} than ${wants}`;
     const ok = size >= Number(least) - 0.3 && small <= Number(most) + 0.3;
-    check(sheet.window, what, ok || null, ok ? `fits ${wants}` : than, ok ? `${start(what)} fits ${wants}.` : `${start(what)} is ${than}, so ask her.`);
+    if (long.span) check(sheet.window, long.span, ok || null, `about ${what}, ${ok ? `fits ${wants}` : than}`, `${long.span} is about ${what}, which ${ok ? `fits ${wants}.` : `is ${than}, so ask her.`}`);
+    else check(sheet.window, what, ok || null, ok ? `fits ${wants}` : than, ok ? `${start(what)} fits ${wants}.` : `${start(what)} is ${than}, so ask her.`);
   }
   if (begin && starts && starts.month !== null) {
     const at = begin.year * 12 + begin.month, first = starts.year * 12 + starts.month, last = first + (/ or /.test(starts.text) ? 1 : 0), ok = at >= first && at <= last, side = at < first ? 'before' : 'after';
