@@ -7,12 +7,16 @@
 //   2. Every sentence must be word for word from the fact sheet, or one she was taught in nyx/lessons.txt.
 //   3. She can't say the same sentence twice, and a question about two things gets the main fact about each.
 //   4. If an answer fails any of that, visitors get the fact-sheet lines themselves instead (or a fixed line, for small talk).
+//
+// A question that needs thinking:  question -> pick a kind of step -> pick what it is about -> nyx-steps.ts works it out.
+// She only makes the plan. The sums are done by code, from the fact sheet, and every step is shown.
+import { type Check, type Places, type Sum, type Worked, count, find, fit, kind, sum, until, zone } from './nyx-steps.ts';
 
-type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; plain?: string };
+type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; plain?: string; sum?: Sum; args?: Record<string, string> };
 type Header = {
   shape: { vocab: number; dim: number; layers: number; heads: number; hidden: number; context: number };
   unsure: number; special: string[]; chars: string[]; merges: [string, string][]; topics: Topic[];
-  tech: Record<string, string[]>; said: string[]; tensors: { name: string; shape: number[]; at: number }[];
+  tech: Record<string, string[]>; places?: Places; said: string[]; tensors: { name: string; shape: number[]; at: number }[];
 };
 type Matrix = { rows: number; cols: number; data: Float32Array };
 type Layer = { norm1: Float32Array; qkv: Matrix; out: Matrix; norm2: Float32Array; up: Matrix; down: Matrix };
@@ -23,7 +27,10 @@ export type Reply = {
   text: string;
   topics: Guess[];                 // what she answered about, or her best guesses when she isn't sure
   links: { label: string; url: string }[];
-  source: 'nyx' | 'sheet' | 'ask'; // her own words, the fact sheet word for word, or a question back
+  source: 'nyx' | 'sheet' | 'ask' | 'steps'; // her own words, the fact sheet word for word, a question back, or worked out step by step
+  steps?: string[];                // how it was worked out
+  checks?: Check[];                // a job, one requirement at a time
+  read?: string[];                 // the lines that went into the sums
   tokens: number;
   ms: number;
 };
@@ -32,6 +39,7 @@ export type Options = { earlier?: string | null; now?: Date; random?: () => numb
 
 export const GONE = "That's not on my sheet any more. Neha would know."; // when a fact she learned about has been taken off the sheet
 const LOOKS_LIKE_LINK = /https?:\/\/\S+/g;
+const ABOUT = new Set(['do:until', 'do:count', 'do:sum']); // these need to know what they are about
 const TWO_THINGS = /\w (and|plus|also|&|\+) \w|\w ?[,;?] \w/;
 const PIECES = / ?[A-Za-z]+| ?[0-9]| ?[^\sA-Za-z0-9]|\s/gu;
 
@@ -253,7 +261,7 @@ export class Nyx {
     const feed = (ids: number[]) => ids.forEach((id) => mind.push(id));
     const lo = this.header.special.length, count = this.topics.length;
     const guess = (i: number, sure: number): Guess => { const { id, label, go } = this.topics[i]!; return { id, label, go, sure }; };
-    const done = (r: Pick<Reply, 'topic' | 'text' | 'topics' | 'source'>, links: Reply['links'] = []): Reply => ({ ...r, links, tokens: mind.length, ms: performance.now() - began });
+    const done = (r: Pick<Reply, 'topic' | 'text' | 'topics' | 'source' | 'steps' | 'checks' | 'read'>, links: Reply['links'] = []): Reply => ({ ...r, links, tokens: mind.length, ms: performance.now() - began });
 
     // 1. pick a topic
     const foreign = this.topics.findIndex((t) => t.id === 'hindi');
@@ -264,6 +272,24 @@ export class Nyx {
     const odds = softmax(mind.scores(lo, lo + count));
     const order = [...odds.keys()].sort((a, b) => odds[b]! - odds[a]!);
     const first = order[0]!;
+    const skill = this.jobCheck(question, this.topics[first]!.id, odds[first]! >= this.header.unsure, earlier) ? 'do:fit' : this.topics[first]!.id;
+    if (text && skill.startsWith('do:') && (odds[first]! >= this.header.unsure || skill === 'do:fit')) {
+      const own = this.topics.findIndex((t) => t.id === skill), about: number[] = [];
+      feed([lo + own]);
+      while (ABOUT.has(skill) && about.length < 2) { // what the step is about: one thing, or two to put side by side
+        const next = mind.scores(0, lo + count);
+        let best = -1;
+        this.topics.forEach((t, i) => { if (!t.id.startsWith('do:') && !about.includes(i) && (best < 0 || next[lo + i]! > next[lo + best]!)) best = i; });
+        if (about.length && next[lo + best]! < next[s['<facts>']!]!) break;
+        about.push(best);
+        feed([lo + best]);
+      }
+      const topics = [guess(own, odds[own]!), ...about.map((i) => guess(i, odds[i]!))], topic = this.topics[about[0] ?? own]!.id;
+      const worked = this.workOut(skill, about, question, now);
+      if (worked) return done({ topic, text: worked.text, topics, source: 'steps', steps: worked.steps, read: worked.read, ...(worked.checks ? { checks: worked.checks } : {}) });
+      const facts = about.flatMap((i) => this.facts[i]!).filter((l) => l && !/https?:/.test(l)).join(' '); // nothing to work out: then just what the sheet says about it
+      return done({ topic, text: facts || this.topics[own]!.plain || GONE, topics: about.length ? topics.slice(1) : topics, source: facts ? 'sheet' : 'nyx' });
+    }
     if (!text || odds[first]! < this.header.unsure) {
       const likely = order.filter((i) => this.topics[i]!.facts.length && this.topics[i]!.go).slice(0, 3).map((i) => guess(i, odds[i]!));
       return done({ topic: null, text: "I'm not sure I got that. Did you mean one of these?", topics: likely, source: 'ask' });
@@ -304,13 +330,35 @@ export class Nyx {
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);
   }
 
+  // A few tools in one message is a job to check, even if she would have picked something close to it.
+  private jobCheck(question: string, topic: string, sure: boolean, earlier: string | null): boolean {
+    if (topic === 'do:fit') return sure;
+    const tools = find(question, this.header.tech).length;
+    if (earlier === 'do:fit' && topic === 'skills') return tools > 0;
+    return tools >= (topic === 'skills' || !sure ? 3 : 2) && (!sure || ['skills', 'internships', 'hire', 'collab'].includes(topic));
+  }
+
+  private workOut(skill: string, about: number[], question: string, now: Date): Worked | null {
+    const read = (i: number) => this.facts[i]!.filter((l): l is string => l !== null), own = this.topics.findIndex((t) => t.id === skill);
+    const mine = read(own), line = (has: RegExp) => mine.find((l) => has.test(l)) ?? null, places = this.header.places ?? {};
+    if (skill === 'do:fit') {
+      const used = new Map(this.sheet.flatMap(([, l]) => { const m = /^(.+?) shows up in (.+?)\.?$/.exec(l); return m ? [[m[1]!, m[2]!] as [string, string]] : []; }));
+      return fit(question.slice(0, 6000), now, { stack: line(/^Her stack: /), window: line(/\d+ to \d+ month/), student: line(/\bstudent\b/), classOf: /class of (\d{4})/.exec(mine.join(' '))?.[1] ?? null, used, tools: this.header.tech, places });
+    }
+    if (skill === 'do:zone') return zone(question, places, now, line(/time zone/i));
+    if (skill === 'do:until') return until(about.map((i) => ({ name: this.topics[own]!.args?.[this.topics[i]!.id] ?? this.topics[i]!.label, lines: read(i) })), question, now);
+    if (skill === 'do:sum') return sum(about.flatMap((i) => { const { label, sum: numbers } = this.topics[i]!, fact = read(i)[0]; return numbers && fact ? [{ name: label, line: fact, sum: numbers }] : []; }));
+    const all = this.topics[about[0]!]?.id === 'projects', kinds = (all ? mine : about.flatMap(read)).filter((l) => kind(l));
+    return count(kinds, Number(/(\d+) projects/.exec(line(/\d+ projects/) ?? '')?.[1] ?? 0) || null);
+  }
+
   // For her notebook: the same answer, with the steps in between.
   look(question: string, options: Options = {}): Look {
     const mind = this.thought(), lo = this.header.special.length, ids = this.encode(clean(question)).slice(0, 72);
     [this.special['<q>']!, ...ids, this.special['<look>']!].forEach((id) => mind.push(id));
     const odds = softmax(mind.scores(lo, lo + this.topics.length)), reply = this.ask(question, options);
     const topics = [...odds.keys()].sort((a, b) => odds[b]! - odds[a]!).slice(0, 4).map((i) => { const { id, label, go } = this.topics[i]!; return { id, label, go, sure: odds[i]! }; });
-    const read = reply.topic ? reply.topics.flatMap((t) => this.facts[this.topics.findIndex((x) => x.id === t.id)]!.filter((l) => l !== null)) : [];
+    const read = reply.read ?? (reply.topic ? reply.topics.flatMap((t) => this.facts[this.topics.findIndex((x) => x.id === t.id)]!.filter((l) => l !== null)) : []);
     return { pieces: ids.map((i) => this.list[i]!), topics, needs: this.header.unsure, read, reply };
   }
 
