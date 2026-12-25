@@ -40,8 +40,7 @@ const S=[
  {id:'writing',n:'Writing',img:'blog:draft',c:'#a9b44f',shape:'WRITE'},
  {id:'resume',n:'Résumé',img:'cv:2026',c:'#ffe27a',shape:'CV'},
  {id:'contact',n:'Contact',img:'inbox:open',c:'#15173a',shape:'HELLO'},
- {id:'community',n:'Community',img:'cluster:prod',c:'#ff8fc7',shape:'TEAM'},
- {id:'security',n:'Security',img:'threat:model',c:'#4b33c9',shape:'SECURE'}
+ {id:'community',n:'Community',img:'cluster:prod',c:'#ff8fc7',shape:'TEAM'}
 ];
 $('ctrs').innerHTML=S.map(s=>`<button class="ctr" data-id="${s.id}" style="--c:${s.c}"><span class="dot"></span><span class="nm">${s.n}<small>${s.img}</small></span><span class="tag">exec ↗</span></button>`).join('');
 
@@ -116,7 +115,7 @@ const GREET={projects:'Every bubble is a real project. She wrote notes for all o
 window.nyxGreet=id=>nyxSay(GREET[id]);
 
 const nyxEl=$('nyx');
-if(LIVE){const f=document.querySelector('#pod .foot');if(f)f.textContent=`8/8 containers ready · synced ${fmtDay(LIVE.syncedAt)}`}
+if(LIVE){const f=document.querySelector('#pod .foot');if(f)f.textContent=`${$('ctrs').children.length}/${$('ctrs').children.length} containers ready · synced ${fmtDay(LIVE.syncedAt)}`}
 const NP={sc:1,x:innerWidth+160,y:innerHeight*.35,vx:0,vy:0,tx:innerWidth*.55,ty:innerHeight*.3,last:0,hold:0};window.NP=NP;
 function goTo(x,y,hold=0,force){if(NP.pin&&!force)return;NP.tx=Math.max(70,Math.min(innerWidth-70,x));NP.ty=Math.max(110,Math.min(innerHeight-110,y));NP.last=performance.now();NP.hold=hold}
 // The corner she parks in: beside the round buttons, or just above the pod on a phone's home page.
@@ -504,7 +503,7 @@ window.onTheme=()=>{if(curId&&view.classList.contains('on'))view.style.setProper
 const R={projects,socials,research,writing,resume,contact,community,security};
 window.SECTIONS={...Object.fromEntries(Object.keys(R).map(id=>[id,[]])),projects:[...PROJ.flatMap(c=>c.items.map(it=>it[0])),'pod-neha'],research:RUNS.map(r=>r[0])};
 window.openView=id=>{
- const s=STAGES[id],r=document.querySelector(`.ctr[data-id="${id}"]`).getBoundingClientRect();
+ const s=STAGES[id],r=(document.querySelector(`.ctr[data-id="${id}"]`)||$('pod')).getBoundingClientRect(); // Security has a page but no button
  view.style.setProperty('--ox',(r.left+r.width/2)+'px');view.style.setProperty('--oy',(r.top+r.height/2)+'px');
  curId=id;view.style.setProperty('--vbg',vbg(s.bg));
  $('vtitle').innerHTML=`${s.t} <em>/ ${s.e}</em>`;$('vstage').innerHTML=`<b>${s.st}</b> · pod/neha`;
@@ -524,14 +523,14 @@ const N=(x,y,w,h,t,s,f)=>[x,y,w,h,t,s,f];
 const NOTES={
  'pod-neha':{date:'Dec 2026',title:'pod/neha',kanji:'= this website',q:'Can my portfolio be a project, not just a page about projects?',
   why:'I didn\'t want a site that only <span class="u">lists</span> what I built. I wanted the site itself to be built like an <span class="hl">MLOps system</span>, tested like one, and <span class="rd">secured</span> like one.',
-  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 8 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her, or ask her about me','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
+  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 7 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her, or ask her about me','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
   sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx\'s brain is tiny (1.1 MB, loaded only if you chat): one topic, English only','tests cover the data, the links, the layout maths and Nyx\'s honesty. Not the rest yet'],
-  dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','8 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
+  dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','7 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
    a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
    o:[[548,80,190,82]],t:[[548,138,'pinned, no CDN ✓',18,'middle'],[440,295,'no backend =',17,'start'],[440,315,'nothing to hack',17,'start']]},
   res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',175,'~175 KB'],['fonts',112,'~112 KB'],['CSS',11,'~11 KB']],max:175,hi:0,
   x1:'Things that broke while I built it: a grey blank page, a word swarm nobody could read, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
-  x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model on the Security page.',repo:'NehaSama4833.github.io'},
+  x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model: <a href="#security">Security</a>.',repo:'NehaSama4833.github.io'},
 
  fuuin:{date:'06 Nov 2026',title:'fuuin',kanji:'封印 = "seal"',q:'Can I tell if a model file is evil… without opening it?',
   why:'Pickle files (<span class="u">.pkl, joblib, torch.save</span>) can run <span class="rd">any code</span> the moment you load them. People download these from the internet all the time.',
@@ -741,7 +740,7 @@ function sync(){
  document.title=to.view?`${to.item||$('vtitle').firstChild.data.trim()} · Neha Sharma`:HOME_TITLE;
  // the keyboard follows: into what just opened, or back to what opened the thing that just closed
  if(landing||!item)return;
- if(!to.view)home.querySelector(`[data-id="${from.view}"]`).focus();
+ if(!to.view)(home.querySelector(`[data-id="${from.view}"]`)||home.querySelector('.ctr')).focus();
  else if(!moved&&!to.item)$('view').querySelector(`[data-r="${from.item}"]`)?.focus({preventScroll:true});
  else setTimeout(()=>$(note?'nbback':to.item?'rbx':'vback')?.focus(),550);
 }
