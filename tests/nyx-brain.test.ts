@@ -82,6 +82,16 @@ test('thinking in steps: the plan is hers, the sums are right, and nothing is ma
   }
 });
 
+test('a pasted job ad is read to the end, a long letter to Neha is not taken for one', () => {
+  const intro = 'Acme makes payments simple for small shops in twelve countries. We are a kind and curious team of ninety people, and we care about doing things properly. We eat lunch together on Fridays and bring our dogs to work. ';
+  const ad = nyx.ask(`${intro}We are looking for an intern. Requirements: Python, Terraform and Rust. Duration: 6 months, starting June 2027, in Berlin.`, { random, now: EXAM_DAY });
+  assert.deepEqual([ad.topic, ad.source, ad.checks?.map((c) => [c.what, c.ok])], ['do:fit', 'steps', [['Python', true], ['Terraform', true], ['Rust', false], ['6 months', true], ['June 2027', true], ['Berlin', null]]]);
+  const letter = nyx.ask("Hi Neha! I'm a second year student from Nagpur and I found your site through a friend. I read your notebooks twice and I love how you write about failed experiments. I want to apply for an internship next year and I have no idea where to begin. Which skills did you learn first, and how did you find people to work with? Thank you so much for sharing all of this!", { random, now: EXAM_DAY });
+  assert.notEqual(letter.source, 'steps');
+  const both = nyx.ask('whats her cgpa and when is her aws exam', { random, now: EXAM_DAY });
+  assert.ok(both.topics.slice(1).every((t) => !t.id.startsWith('do:')));
+});
+
 test('change the fact sheet and her sums change with it', () => {
   const edited = new Nyx(file, sheet.replace('Her stack: Python, PyTorch, Kubernetes,', 'Her stack: Python, PyTorch, Go,').replace('exam in January 2027', 'exam in April 2027').replace(/^- She is looking for a 3 to 6 month.*\n/m, ''));
   assert.match(edited.ask('we need python, kubernetes and go. is she a fit?', { random, now: EXAM_DAY }).text, /^2 of 3 are on her list: Python and Go\. Kubernetes isn't, but it shows up in/);

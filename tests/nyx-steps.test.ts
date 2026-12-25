@@ -152,7 +152,7 @@ test('time zones: known cases, in winter and in summer', () => {
   assert.match(at('is she ahead of kathmandu'), /^She's 15 minutes behind Kathmandu\. It's 20:30 for her right now\.$/);
   assert.match(at('time difference with london', july), /4 hours and 30 minutes ahead of London/);
   assert.match(at('same zone as mumbai?'), /^That's the same time zone as hers\./);
-  assert.match(at('what time is it in the usa for her'), /more than one time zone\. Tell me a city/);
+  assert.match(at('what time is it in the usa for her'), /more than one time zone\. Tell me a big city and a time, and I'll work it out\. It's 20:30 for her right now\./);
 });
 
 test('the seconds on the clock change nothing', () => {
