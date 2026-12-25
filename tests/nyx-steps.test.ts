@@ -61,6 +61,23 @@ test('three job ads, the way people paste them', () => {
   assert.deepEqual(marks('PhD students only: JAX, 12 weeks, summer 2027, Zurich'), { JAX: false, '12 weeks': true, 'summer 2027': true, "a master's or PhD": null, Zurich: null });
 });
 
+test('six more, in other styles', () => {
+  const rows = (text: string) => job(text)!.checks!.map((c) => `${c.ok ? '+' : c.ok === false ? '-' : '?'}${c.what}`).join(', ');
+  assert.equal(rows("SRE Intern (Summer 2027) - Remote (US). Our team keeps 2,000+ nodes healthy across AWS and GCP. You'll write Go and Python, ship Terraform, tune Prometheus/Grafana alerts, and learn on-call. Requirements: enrolled in a BS/MS program graduating between Dec 2027 and June 2028. 12 weeks, $45/hr."),
+    '+AWS, +Python, +Terraform, -Google Cloud, -Go, -Prometheus, -Grafana, +12 weeks, +summer 2027, +the 2027 to 2028 batch, +a student, ?pay');
+  assert.equal(rows('Hiring!! 🚀 AI/ML Intern | 6 Months | WFO Pune | 15k-20k pm | Python, NLP, LangChain, HuggingFace, FastAPI, Docker | 2026/2027/2028 passouts can apply | Share your CV at hr at company dot com before 5th Jan'),
+    '+Python, ?Hugging Face, ?FastAPI, ?Docker, -LangChain, +6 months, +the 2026/2027/2028 batch, +Pune, ?pay, ?working on site');
+  assert.equal(rows("We're Lumen Labs, a seed stage startup (est. 2024) building observability for LLM apps. You: 0-2 years of experience, love shipping, comfortable with TypeScript, React, Node and Postgres. Bonus: vLLM, CUDA. Full time, onsite in SF or NYC. We sponsor visas. Salary $120k-160k + equity."),
+    '+TypeScript, ?React, -Node.js, -PostgreSQL, -vLLM, -CUDA, ?San Francisco, ?New York, ?pay, ?working on site, ?a visa, ?working full time');
+  assert.equal(rows("Research Intern, Efficient Inference. PhD or Master's students in CS. Strong PyTorch, C++ and CUDA. Publications at MLSys/NeurIPS (e.g. Kwon et al.) are a plus. Location: Zurich or Tel Aviv. Start: flexible, minimum 3 months."),
+    "+PyTorch, +C++, -CUDA, +3 months, ?a master's or PhD, ?Zurich, ?Tel Aviv");
+  assert.equal(rows('Dear Neha, we came across your work on plumbline and would like to talk about a 4 month internship at our Tokyo office from September. Our stack is Kotlin, Spring Boot, Kubernetes on AWS.'),
+    '+Kubernetes, +AWS, -Kotlin, -Spring Boot, +4 months, ?September 2027, ?Tokyo');
+  assert.equal(rows('Role: Cloud Engineering Trainee. Eligibility: B.E./B.Tech (CS/IT), 2028 batch, 60% throughout or 6.5 CGPA, no standing backlogs. Bond: 2 years. Skills: Java, SQL, Linux basics, any cloud (AWS/Azure). Training for 3 months followed by a 6-month internship from Jan 2028 at Hyderabad. CTC 6 LPA after conversion.'),
+    '+Java, +AWS, ?SQL, -Linux, -Azure, +6 months, ?January 2028, +the 2028 batch, +CGPA 6.5, +a student, +Hyderabad, ?pay, ?backlogs');
+  assert.match(job('python, docker, sql and fastapi')!.text, /^1 of 4 is on her list: Python\. Docker, SQL and FastAPI aren't, but they show up in her projects\.$/);
+});
+
 test('batch, grades and dates that are not the start', () => {
   assert.deepEqual([marks('python, graduating in 2027 or 2028'), marks('class of 2028 or later'), marks('2026-2028 batch'), marks('graduating before 2028'), marks('2026 passouts only'), marks('graduates after 2027'), marks('must graduate by June 2028')],
     [{ Python: true, 'the 2027 or 2028 batch': true }, { 'the 2028 or later batch': true }, { 'the 2026 to 2028 batch': true }, { 'the 2028 or earlier batch': false }, { 'the 2026 batch': false }, { 'the 2027 or later batch': true }, { 'the 2028 or earlier batch': true }]);
