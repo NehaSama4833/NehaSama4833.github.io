@@ -207,19 +207,20 @@ export function sum(items: { name: string; line: string; sum: Sum }[]): Worked |
 export type Sheet = { stack: string | null; used: Map<string, string>; window: string | null; student: string | null; classOf: string | null; cgpa: string | null; tools: Names; places: Places };
 export const stackOf = (line: string | null): string[] => (line ?? '').replace(/^Her stack: /, '').replace(/\.$/, '').replace(/ and /g, ', ').toLowerCase().split(', ').filter(Boolean);
 // What people ask for that the sheet says nothing about.
-const ASK_HER: [RegExp, string][] = [[/\b(salary|stipend|ctc|pay(?! attention)|compensation|paid)\b/, 'pay'], [/\brelocat\w*\b/, 'moving'], [/\b(on[\s-]?site|in[\s-]office|in[\s-]person|hybrid(?! cloud| search| retrieval))\b/, 'working on site'], [/\b(visa|work permit|sponsorship)\b/, 'a visa'], [/\bnotice period\b/, 'a notice period'], [/\b(full[\s-]?time|permanent)\b/, 'working full time'], [/\bbacklogs?\b/, 'backlogs']];
+const ASK_HER: [RegExp, string][] = [[/\b(salary|stipend|ctc|lpa|pay(?! attention)|compensation|paid|\d+k|per hour)\b|[$€£₹]\s?\d|\/h(ou)?r\b/, 'pay'], [/\brelocat\w*\b/, 'moving'], [/\b(wfo|work from office|on[\s-]?site|in[\s-]office|in[\s-]person|hybrid(?! cloud| search| retrieval))\b/, 'working on site'], [/\b(visas?|work permit|sponsorship)\b/, 'a visa'], [/\bnotice period\b/, 'a notice period'], [/\b(full[\s-]?time|permanent)\b/, 'working full time'], [/\bbacklogs?\b/, 'backlogs']];
 const num = (s: string): number => (NUMBERS.includes(s) ? NUMBERS.indexOf(s) : Number(s));
 
 // How long. "6 months of experience" and "within 2 weeks" are not how long the job is.
 const LENGTH = new RegExp(`\\b(\\d{1,2}|${NUMBERS.slice(1).join('|')})\\)?(?:\\s*(?:-|–|to|or)\\s*(\\d{1,2})\\)?)?[\\s-]*(month|week)s?\\b`, 'g');
 const NO_LENGTH_BEFORE = /(\b(within|every|last|past|next|each|per|in|after)( the)?|\bexperience\s*:?|\b(notice|probation)( period)?( is| of|:)?)\s*$/, NO_LENGTH_AFTER = /^['’]?\s*(of\s+)?((prior|relevant|work|professional|industry|practical|hands-on)\s+)*(experience|exp\b|notice|vacation|holidays?|leave|probation|ago|old)/;
 function length(text: string): { low: number; high: number; unit: 'month' | 'week' } | null {
-  const m = [...text.matchAll(LENGTH)].find((x) => !NO_LENGTH_BEFORE.test(text.slice(0, x.index)) && !NO_LENGTH_AFTER.test(text.slice(x.index + x[0].length)));
+  const all = [...text.matchAll(LENGTH)].filter((x) => !NO_LENGTH_BEFORE.test(text.slice(0, x.index)) && !NO_LENGTH_AFTER.test(text.slice(x.index + x[0].length)));
+  const m = all.find((x) => /^\s*(long |paid |remote |full[\s-]?time )*(intern|contract|co-?op|placement|stay)/.test(text.slice(x.index + x[0].length)) || /\b(intern|internship|duration|contract|length|term)\b[^.;\n\d]{0,16}$/.test(text.slice(0, x.index))) ?? all[0];
   return m ? { low: num(m[1]!), high: num(m[2] ?? m[1]!), unit: m[3] as 'month' | 'week' } : null;
 }
 
 // From when. "Apply by 15 January" and "graduating in June 2028" are not when the job starts.
-const STARTS = /\b(start\w*|begin\w*|join\w*|commenc\w*|onboard\w*|from|available)\b[^.;!?\n]{0,25}$/, NO_START = /\b(appl(y|ications?)|deadline|clos(es|ing)|last date|posted|updated|published|due|expires?|founded|since|graduat\w*|batch|pass(ing|ed)?[\s-]?outs?|valid|shortlist\w*|interviews?|results?)\b[^.;!?\n]{0,40}$/;
+const STARTS = /\b(start\w*|begin\w*|join\w*|commenc\w*|onboard\w*|from|available)\b[^.;!?\n]{0,25}$/, NO_START = /\b(appl(y|ications?)|deadline|clos(es|ing)|last date|posted|updated|published|due|expires?|founded|since|graduat\w*|batch|pass(ing|ed)?[\s-]?outs?|valid|shortlist\w*|interviews?|results?|cv|resumes?|submit|register)\b[^.;!?\n]{0,40}$|\b(before|by)\b[^.;!?\n]{0,8}$/;
 const SEASONS = /\b(summer|winter|autumn|(?:fall|spring)(?= (?:20\d\d|intern|semester|term)))\b(?:[\s:–-]+(?:intern\w*|program\w*|training|of|semester|term))*[\s:–-]*(20\d\d)?/, FIRST: Record<string, number> = { spring: 2, summer: 5, autumn: 8, fall: 8, winter: 11 };
 const NOW = /(?<!\bapply )\b(asap|immediately|immediate|right away)\b|\b(start|join|begin|available)\w*\b.{0,25}\b(right now|this month)\b/, SOON = /\b(start|join|begin|available)\w*\b.{0,25}\bnext month\b/;
 function from(text: string, t: { year: number; month: number }): { month: number; year: number; what: string } | null {
@@ -231,15 +232,15 @@ function from(text: string, t: { year: number; month: number }): { month: number
 }
 
 // "2027 batch", "graduating in 2027 or 2028", "class of 2028 or later"
-const YEARS = '20\\d\\d(?:\\s*(?:,? or|,? and|,|/|-|–|&|to)\\s*20\\d\\d)*', LEAVERS = 'batch(?:es)?|class|graduat\\w*|grads?|pass(?:ing|ed)?[\\s-]?outs?|yop';
+const YEARS = `20\\d\\d(?:\\s*(?:,? or|,? and|,|/|-|–|&|to)\\s*(?:(?:${MONTHS.map((m) => `${m.slice(0, 3)}\\w*`).join('|').toLowerCase()})\\s+)?20\\d\\d)*`, LEAVERS = 'batch(?:es)?|class|graduat\\w*|grads?|pass(?:ing|ed)?[\\s-]?outs?|yop';
 const BATCH = [new RegExp(`\\b(?:${LEAVERS})\\b([^\\d.;]{0,30})(${YEARS})([^.;,]{0,14})`), new RegExp(`()\\b(${YEARS})((?:\\s+\\w+){0,2}?\\s*(?:${LEAVERS})\\b)`)];
 function batch(text: string): { what: string; has: (year: number) => boolean } | null {
   const m = BATCH.map((b) => b.exec(text)).find(Boolean);
   if (!m) return null;
-  const [, lead = '', list = '', tail = ''] = m, years = (list.match(/20\d\d/g) ?? []).map(Number), low = Math.min(...years), high = Math.max(...years), what = list.replace(/\s*(-|–)\s*/g, ' to ');
+  const [, lead = '', list = '', tail = ''] = m, years = (list.match(/20\d\d/g) ?? []).map(Number), low = Math.min(...years), high = Math.max(...years), between = /\d\s*(-|–|to)\s*\D{0,10}\d/.test(list) || /\bbetween\b/.test(lead), what = between ? `${low} to ${high}` : list;
   if (/\b(later|onwards?|beyond|above)\b|^\s*\+/.test(tail) || /\bafter\b/.test(lead)) return { what: `${what} or later`, has: (y) => (/\bafter\b/.test(lead) ? y > low : y >= low) };
   if (/\b(earlier|before)\b/.test(tail) || /\b(by|before|until)\b/.test(lead)) return { what: `${what} or earlier`, has: (y) => (/\bbefore\b/.test(lead) ? y < high : y <= high) };
-  return { what, has: (y) => (/\d\s*(-|–|to)\s*\d/.test(list) ? y >= low && y <= high : years.includes(y)) };
+  return { what, has: (y) => (between ? y >= low && y <= high : years.includes(y)) };
 }
 
 export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
@@ -266,11 +267,12 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
   no.forEach((x) => check(sheet.stack, x, false, 'not on her list'));
   if (tools.length === 1) say.push(yes[0] ? `${yes[0]} is on her list.` : used[0] ? `${used[0]} isn't on her list, but ${shows(used[0])}.` : `${no[0]} isn't on her list.`);
   else if (tools.length) {
-    if (!yes.length) say.push(`None of those are on her list: ${and(tools)}.`, ...used.slice(0, 2).map((x) => `But ${x} shows up in ${sheet.used.get(x)}.`));
+    if (!yes.length) say.push(`None of those are on her list: ${and(tools)}.`, ...(used.length > 2 ? [`But ${and(used)} show up in her projects.`] : used.map((x) => `But ${x} shows up in ${sheet.used.get(x)}.`)));
     else {
       say.push(yes.length < tools.length ? `${yes.length} of ${tools.length} ${yes.length === 1 ? 'is' : 'are'} on her list: ${and(yes)}.` : `${tools.length === 2 ? 'Both' : `All ${tools.length}`} are on her list: ${and(yes)}.`);
       if (enough.length) say.push(`${and(enough)} ${enough.length === 1 ? "isn't" : "aren't"}, but you said "or".`);
-      used.slice(0, 2).forEach((x) => say.push(`${x} isn't, but ${shows(x)}.`));
+      if (used.length > 2) say.push(`${and(used)} aren't, but they show up in her projects.`);
+      else used.forEach((x) => say.push(`${x} isn't, but ${shows(x)}.`));
       if (no.length) say.push(`${and(no)} ${no.length === 1 ? "isn't" : "aren't"}.`);
     }
   }
@@ -290,19 +292,19 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
 
   // her studies
   const still = `she is still a student${sheet.classOf ? `, class of ${sheet.classOf}` : ''}`, wanted = batch(text), hers = /CGPA is (.+?)\.?$/.exec(sheet.cgpa ?? '')?.[1];
+  const ok = wanted !== null && sheet.classOf !== null && wanted.has(Number(sheet.classOf));
   if (wanted && sheet.classOf) {
-    const ok = wanted.has(Number(sheet.classOf));
     check(sheet.student, `the ${wanted.what} batch`, ok, `she is in the class of ${sheet.classOf}`, ok ? `She is in the class of ${sheet.classOf}, so the batch fits.` : `She is in the class of ${sheet.classOf}, so the batch doesn't fit.`);
   }
   const grade = /\b(c?gpa)\b[^.;\d]{0,25}(\d{1,2}(?:\.\d+)?)|(\d{1,2}(?:\.\d+)?)\s*(?:\+|or (?:above|more|higher)|and above|(?:\/|out of)\s*10)?\s*(c?gpa)\b/.exec(text);
   if (grade && hers) {
-    const need = Number(grade[2] ?? grade[3]), scale = need <= 4 && (grade[1] ?? grade[4]) === 'gpa', ok = parseFloat(hers) >= need;
-    if (need <= 10) check(sheet.cgpa, `${scale ? 'GPA' : 'CGPA'} ${need}`, scale ? null : ok, scale ? `hers is ${hers}, on another scale` : `hers is ${hers}`, scale ? `Her CGPA is ${hers}, which is another scale.` : `Her CGPA is ${hers}, ${ok ? `and you asked for ${need}` : `but you asked for ${need}`}.`);
+    const need = Number(grade[2] ?? grade[3]), scale = need <= 4 && (grade[1] ?? grade[4]) === 'gpa', enough = parseFloat(hers) >= need;
+    if (need <= 10) check(sheet.cgpa, `${scale ? 'GPA' : 'CGPA'} ${need}`, scale ? null : enough, scale ? `hers is ${hers}, on another scale` : `hers is ${hers}`, scale ? `Her CGPA is ${hers}, which is another scale.` : `Her CGPA is ${hers}, ${enough ? `and you asked for ${need}` : `but you asked for ${need}`}.`);
   }
   if (sheet.student) {
     const degree = /\b(bachelor|b\.?\s?tech|b\.?\s?e\b|b\.?\s?sc|undergrad\w*|degree)\b/.test(text);
-    if (!degree && /\b(ph\.?\s?d|doctora\w+|master's|masters|m\.?\s?tech|m\.?\s?sc|post-?\s?graduates?|mba)\b/.test(text)) check(sheet.student, "a master's or PhD", null, still);
-    else if (/\b(pursuing|enrolled|currently studying|undergrad\w*|final.year|pre-?final|students?)\b/.test(text)) check(sheet.student, 'a student', true, `computer engineering${sheet.classOf ? `, class of ${sheet.classOf}` : ''}`);
+    if (!degree && /\b(ph\.?\s?d|doctora\w+|master's|masters|m\.?\s?tech|m\.?\s?sc|post-?\s?graduates?|mba)\b/.test(text)) check(sheet.student, "a master's or PhD", null, still, `You asked for a master's or PhD. ${start(still)}.`);
+    else if ((degree && ok) || /\b(pursuing|enrolled|currently studying|undergrad\w*|final.year|pre-?final|students?)\b/.test(text)) check(sheet.student, 'a student', true, `computer engineering${sheet.classOf ? `, class of ${sheet.classOf}` : ''}`);
     else if (degree) check(sheet.student, 'a degree', null, still);
     const years = /(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?(?:years?|yrs?)\b[^.;\n]{0,45}?\bexp(?:erience|\b)|\bexp(?:erience|\b)[^.;\n\d]{0,20}(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?(?:years?|yrs?)\b/.exec(text), n = Number(years?.[1] ?? years?.[2] ?? 0);
     if (years && n) check(sheet.student, `${many(n, 'year')} of experience`, null, still, `You asked for ${many(n, 'year')} of experience. ${start(still)}.`);

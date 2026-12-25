@@ -11,7 +11,7 @@ type Site = {
   moved: () => void; // the panel opened or closed, so the robot may need to step aside
 };
 
-export const STARTERS = ['Check a job against her', 'What has she built?', 'What is she working on now?', 'Open to internships?', 'How long until her AWS exam?', '9am in New York, what time is that for her?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Are you ChatGPT?', 'How do I reach her?'];
+export const STARTERS = ['Does she fit my job?', 'What has she built?', 'What is she working on now?', 'Open to internships?', 'How long until her AWS exam?', '9am in New York, what time is that for her?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Are you ChatGPT?', 'How do I reach her?'];
 const SECTIONS: Record<string, string> = { projects: 'See her projects', research: 'See her research', resume: 'Open the résumé', contact: 'Write to Neha', community: 'See her community work', socials: 'See all her links', security: 'Open the Security page', writing: 'See her writing' };
 
 export function nyxChat(site: Site) {
@@ -50,8 +50,8 @@ export function nyxChat(site: Site) {
     down();
   }
 
-  async function write(b: HTMLElement, text: string) {
-    aloud.textContent = text; // screen readers get the whole answer at once
+  async function write(b: HTMLElement, text: string, whole = text) {
+    aloud.textContent = whole; // screen readers get the whole answer at once
     b.textContent = '';
     if (calm.matches || panel.hidden) { b.textContent = text; down(); return; }
     site.mood('talk', text.length * 14 + 400);
@@ -124,7 +124,7 @@ export function nyxChat(site: Site) {
       const reply = await think(question);
       speed.textContent = `${Math.round((reply.tokens / reply.ms) * 1000)} tok/s`;
       earlier = reply.topic ?? earlier;
-      await write(b, (reply.checks?.length ?? 0) > 3 ? reply.text.split(/(?<=\.) (?=[A-Z])/)[0]! : reply.text); // a long job ad: the headline, the list below has the rest
+      await write(b, (reply.checks?.length ?? 0) > 3 ? reply.text.split(/(?<=\.) (?=[A-Z])/)[0]! : reply.text, reply.text); // a long job ad: the headline, the list below has the rest
       if (reply.topic === 'care') { offer([]); return; } // someone having a hard time doesn't need statistics and suggestions
       const paste = reply.topic === 'do:fit' && reply.source !== 'steps'; // she just asked for a job ad
       if (reply.source !== 'ask') extras(b, reply, !paste);
