@@ -3,3 +3,5 @@ dist/
 .DS_Store
 *.log
 src/data/live.json
+nyx/build/
+__pycache__/

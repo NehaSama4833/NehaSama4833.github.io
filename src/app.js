@@ -7,6 +7,7 @@ import TALKS_SRC from '../content/talks.json';
 import { parseRoute, routeHash } from './route.ts';
 import { pickSpot } from './nyx-spot.ts';
 import { spread } from './spread.ts';
+import { nyxChat } from './nyx-chat.ts';
 
 // Filled in every night by scripts/ingest.ts (GitHub + Medium), after the data contract passes.
 // Missing locally if you haven't run `npm run ingest`; the site then falls back to built-in data.
@@ -121,7 +122,7 @@ function goTo(x,y,hold=0,force){if(NP.pin&&!force)return;NP.tx=Math.max(70,Math.
 // The corner she parks in: beside the round buttons, or just above the pod on a phone's home page.
 function corner(){
  if(innerWidth<=820&&!window.viewOpen)return [innerWidth-46,$('pod').getBoundingClientRect().top-54];
- return [innerWidth-116-nyxEl.offsetWidth*.26,innerHeight-10-nyxEl.offsetHeight*.3];
+ return [innerWidth-(innerWidth<=820?116:168)-nyxEl.offsetWidth*.26,innerHeight-10-nyxEl.offsetHeight*.3];
 }
 // While something is open she stands off the buttons and over as little text as possible.
 const visible=r=>r.width>0&&r.bottom>0&&r.top<innerHeight;
@@ -131,7 +132,9 @@ function textBoxes(el){
  return out.filter(visible);
 }
 function settle(){
- NP.tuck=!!window.viewOpen&&SMALL.matches;
+ // while someone is chatting with her she stands next to the panel, or on top of it on a phone
+ const panel=chat.box();NP.tuck=(!!window.viewOpen||!!panel)&&SMALL.matches;
+ if(panel){NP.tuck?goTo(44,panel.top-34,2,true):goTo(panel.left-nyxEl.offsetWidth*.52,innerHeight-nyxEl.offsetHeight*.62,2,true);return} // 2: stays until the chat closes
  if(NP.pin===2||(NP.tuck&&!NP.pin))[NP.tx,NP.ty]=corner();
  if(!window.viewOpen||NP.tuck||NP.pin)return;
  const layer=$('nb').classList.contains('on')?$('nb'):$('rb')&&!$('rb').hidden?$('rbp'):$('view'),hit=$('nyxhit');
@@ -142,6 +145,8 @@ function settle(){
  goTo(spot.x,spot.y,1);
 }
 window.nyxSettle=settle;
+const chat=nyxChat({go:(view,item)=>window.go(view,item),mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>{say.classList.remove('on');NP.hold=0;settle()}});
+window.nyxChat=chat.open;$('askbtn').addEventListener('click',e=>chat.open(e.currentTarget));
 let settleT;const resettle=()=>{clearTimeout(settleT);settleT=setTimeout(settle,200)};
 addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
 function moveNyx(t){
@@ -197,8 +202,8 @@ thBtn.onclick=()=>{
 window.nyxPinned=on=>pkBtn.setAttribute('aria-pressed',on);
 pkBtn.onclick=()=>window.nyxPark(!NP.pin);
 window.nyxPark=on=>{if(on){NP.pin=2;settle();nyxSay('I\'ll sit in the corner. Drag me back whenever you want.')}else{NP.pin=0;NP.hold=0;NP.last=0;settle();nyxSay('Yay, free again!')}window.nyxPinned?.(!!on)};
-setTimeout(()=>{if(!window.viewOpen)nyxSay(`Hi, I'm Nyx! Pick anything from the pod ${innerWidth<=820?'below':'on the right'} and I'll show you around.`)},1800);
-setTimeout(()=>{if(!NP.pin&&!NP.tuck)nyxSay('Psst, if I\'m ever in your way, just drag me somewhere else.')},9000);
+setTimeout(()=>{if(!window.viewOpen)nyxSay(`Hi, I'm Nyx! Pick anything from the pod ${innerWidth<=820?'below':'on the right'}, or click me and ask.`)},1800);
+setTimeout(()=>{if(!NP.pin&&!NP.tuck&&!chat.box())nyxSay('Psst, if I\'m ever in your way, just drag me somewhere else.')},9000);
 }
 // ---- section ----
 {
@@ -435,7 +440,7 @@ function security(){
  const OPEN=[['\'unsafe-inline\' is still allowed for styles','Scripts are fully locked down, but some animations set inline styles. Moving those into CSS classes will let me remove it.'],
   ['My email is public','Bots can read it, but I\'d rather real people can reach me.'],
   ['No anti-framing header','GitHub Pages can\'t send one. Low risk, since nothing here changes anything when clicked.']];
- const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own LLM soon)','prompt injection, or saying wrong things about me','a fact sheet she checks against + a public Break Nyx challenge (coming)'],['the nightly data','hidden HTML in a repo description or feed, or broken data','escaping, a link allow-list, and a data contract that blocks the deploy'],['my reputation','a number on this site that isn\'t true','every result links to the repo it came from']];
+ const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own tiny LLM)','prompt injection, or saying wrong things about me','she can only state what\'s on her fact sheet, and a test blocks the deploy if that breaks. A public Break Nyx challenge is coming'],['the nightly data','hidden HTML in a repo description or feed, or broken data','escaping, a link allow-list, and a data contract that blocks the deploy'],['my reputation','a number on this site that isn\'t true','every result links to the repo it came from']];
  vb.innerHTML=`<div class="full secwrap">${kpis([['0','servers to hack'],['0','cookies or trackers'],['0','third-party scripts'],['1','way to report a bug','#ff5a3c']])}
  <div class="secg">
   <div class="card sec"><p class="lbl">what I protect</p><ul class="ck">${OK.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div>
@@ -519,12 +524,12 @@ const N=(x,y,w,h,t,s,f)=>[x,y,w,h,t,s,f];
 const NOTES={
  'pod-neha':{date:'Dec 2026',title:'pod/neha',kanji:'= this website',q:'Can my portfolio be a project, not just a page about projects?',
   why:'I didn\'t want a site that only <span class="u">lists</span> what I built. I wanted the site itself to be built like an <span class="hl">MLOps system</span>, tested like one, and <span class="rd">secured</span> like one.',
-  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 8 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her anywhere!','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
-  sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx is scripted for now. Her real brain is in training','tests cover the data, the links and the layout maths. Not the rest yet'],
+  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 8 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her, or ask her about me','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
+  sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx\'s brain is tiny (1.1 MB, loaded only if you chat): one topic, English only','tests cover the data, the links, the layout maths and Nyx\'s honesty. Not the rest yet'],
   dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','8 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
    a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
    o:[[548,80,190,82]],t:[[548,138,'pinned, no CDN ✓',18,'middle'],[440,295,'no backend =',17,'start'],[440,315,'nothing to hack',17,'start']]},
-  res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',174,'~174 KB'],['fonts',112,'~112 KB'],['CSS',11,'~11 KB']],max:174,hi:0,
+  res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',175,'~175 KB'],['fonts',112,'~112 KB'],['CSS',11,'~11 KB']],max:175,hi:0,
   x1:'Things that broke while I built it: a grey blank page, a word swarm nobody could read, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
   x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model on the Security page.',repo:'NehaSama4833.github.io'},
 
@@ -848,8 +853,10 @@ const m=new THREE.Vector2();
 addEventListener('pointermove',e=>{m.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1)});
 let wave=0;
 window.nyxMood=(s,ms=2200)=>{mood=s;moodT=performance.now()+ms};
-const lines=["Hi! I live on this page.","Have you opened Projects yet? Start there.","Neha is building my brain herself. Soon I'll answer questions about her.","Poke me again, I dare you."];
-box.addEventListener('click',()=>{wave=1;nyxMood('happy',1600);window.nyxSay?.(lines[Math.random()*lines.length|0])});
+// one click opens the chat; if she's been put somewhere, wait a moment in case it's the double-click that frees her
+let clickT;const hit=document.getElementById('nyxhit');
+box.addEventListener('click',()=>{wave=1;nyxMood('happy',1600);clearTimeout(clickT);clickT=setTimeout(()=>window.nyxChat(hit),window.NP.pin?280:0)});
+box.addEventListener('dblclick',()=>clearTimeout(clickT));
 box.addEventListener('pointerenter',()=>nyxMood('happy',1200));
 function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(cv);size();
