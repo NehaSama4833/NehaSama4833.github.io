@@ -8,6 +8,9 @@ import { parseRoute, routeHash } from './route.ts';
 import { pickSpot } from './nyx-spot.ts';
 import { spread } from './spread.ts';
 import { nyxChat } from './nyx-chat.ts';
+import { lookInside } from './nyx-look.ts';
+import VERSIONS from '../nyx/versions.json';
+import TRAINING from '../nyx/training.json';
 import { REASONS, addTo, asksWhy, letter, letterBody, readName, readReason, saysNothing, wantsNoName } from './letter.ts';
 
 // Filled in every night by scripts/ingest.ts (GitHub + Medium), after the data contract passes.
@@ -226,6 +229,7 @@ const PROJ=[
   ['regress','Is a retrained model\'s drop a real regression or seed noise?','Comparing to one run falsely flagged 47% of clean retrains.',['200 seeded retrains|+ planted regressions','6 gates|naive · paired · noise · churn · class','calibrate|equal 5% false alarms']],
   ['tsunagi','Learns a data contract from training data, checks serving batches.','Structural bugs caught 99–100%; mild shift only 36–62%.',['training table','learn contract|types · ranges · nulls','serving batch|check + flag column']],
   ['driftbench','Five drift detectors, calibrated to the same false-alarm rate.','A default KS p<0.05 rule flagged 74% of clean streams.',['synthetic streams|known change point','PSI · KS · Wasserstein · MMD · z','calibrate → power']],
+  ['nyx','A tiny language model, trained from scratch, that answers questions about me in your browser.','87% right on questions she had never seen, and 0 of 927 answers made up.',['question|cut into pieces','topic|1 of 100, or she asks back','fact sheet|the only thing she may say','answer|every sentence checked']],
   ['mihari','Monte Carlo study of canary rollout stopping rules.','Hourly peeking raises false rollbacks from 5% to ~22%.',['canary vs baseline|error rates','rules|fixed · naive peek · calibrated · SPRT','20,000 rollouts per cell']]]}
 ];
 const STAGES={
@@ -570,7 +574,7 @@ const N=(x,y,w,h,t,s,f)=>[x,y,w,h,t,s,f];
 const NOTES={
  'pod-neha':{date:'Dec 2026',title:'pod/neha',kanji:'= this website',q:'Can my portfolio be a project, not just a page about projects?',
   why:'I didn\'t want a site that only <span class="u">lists</span> what I built. I wanted the site itself to be built like an <span class="hl">MLOps system</span>, tested like one, and <span class="rd">secured</span> like one.',
-  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 7 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her, or ask her about me','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
+  built:['a no-scroll home where ~1,500 words swarm into shapes','a pod with 7 containers, each one opening a pipeline stage','Nyx: a 3D robot in Three.js. Drag her, or ask her about me. <a href="#projects/nyx">Her brain has its own notebook</a>','hand-drawn notebooks for every project (Rough.js)','a night mode that spreads from the moon','a security pass: strict CSP, no CDN, XSS tests','a nightly pipeline: ingest → validate → build → deploy'],
   sticky:['heavy for slow phones (3D + 1,500 words)','most code still lives in one big app.js','Nyx\'s brain is tiny (1.1 MB, loaded only if you chat): one topic, English only','tests cover the data, the links, the layout maths and Nyx\'s honesty. Not the rest yet'],
   dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','three · rough · fonts',P),N(10,160,160,56,'Nyx','Three.js robot',P),N(235,160,180,56,'the pod','7 containers',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
    a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
@@ -578,6 +582,11 @@ const NOTES={
   res:'what your browser downloads (KB, gzipped)',bars:[['JS (three.js inside)',175,'~175 KB'],['fonts',112,'~112 KB'],['CSS',11,'~11 KB']],max:175,hi:0,
   x1:'Things that broke while I built it: a grey blank page, a word swarm nobody could read, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
   x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model: <a href="#security">Security</a>.',repo:'NehaSama4833.github.io'},
+
+ nyx:{date:'25 Dec 2026',title:'nyx',kanji:'= goddess of the night',q:'Can a language model be tiny enough for your browser and honest enough to talk about me?',
+  why:'Chatbots make things up. One that talks about <span class="u">me</span> really can\'t. So Nyx may only say what\'s on <span class="hl">my fact sheet</span>, and she has to pass an exam before every release.',
+  sticky:['one topic: me. English only','combines sentences, can\'t reason','my own exam: real visitors are harder'],
+  lab:true,repo:'NehaSama4833.github.io/tree/main/nyx'},
 
  fuuin:{date:'06 Nov 2026',title:'fuuin',kanji:'封印 = "seal"',q:'Can I tell if a model file is evil… without opening it?',
   why:'Pickle files (<span class="u">.pkl, joblib, torch.save</span>) can run <span class="rd">any code</span> the moment you load them. People download these from the internet all the time.',
@@ -746,10 +755,47 @@ function animate(svg,delay=0){
  svg.querySelectorAll('path').forEach(p=>{const L=p.getTotalLength?.()||0;if(!L)return;const thin=+(p.getAttribute('stroke-width')||2)<1.3;p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.style.transition=`stroke-dashoffset ${Math.min(.5,L/900)}s ease ${t.toFixed(2)}s`;t+=thin?.003:.045;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.strokeDashoffset=0))});
  svg.querySelectorAll('.tx').forEach(e=>{e.style.opacity=0;e.style.transition=`opacity .4s ${delay+.3}s`;requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.opacity=1))});
 }
+// ---- Nyx's own notebook: a live look inside her head, how she learned, and her release gate. Every number comes from nyx/ ----
+const part=(v,c)=>[...v.results].filter(x=>x===c).length/v.results.length,pct=x=>`${(100*x).toFixed(1)}%`,NOW=VERSIONS.find(v=>v.status==='live');
+const small=svg=>svg.clientWidth<420; // a phone: fewer, bigger letters in the drawings
+const MARKS=[['r','right','#b9a3ff'],['a','asks back','#ffe27a'],['w','wrong topic','#ff5a3c']];
+function odds(svg,topics,needs){ // step 2: how sure she is of each topic, and the line she has to cross
+ const rc=rough.svg(svg),few=small(svg),X=few?170:236,W=few?150:270,H=26+topics.length*30;svg.setAttribute('viewBox',`0 0 ${few?390:600} ${H}`);
+ topics.forEach((t,i)=>{const y=24+i*30,w=Math.max(3,t.sure*W),hit=!i&&t.sure>=needs,name=few&&t.label.length>19?t.label.slice(0,18)+'…':t.label;
+  svg.appendChild(rc.rectangle(X,y,w,20,{fill:hit?'#ff5a3c':'#b9a3ff',fillStyle:hit?'cross-hatch':'hachure',hachureGap:5,stroke:pen,strokeWidth:1.3,roughness:1.2}));
+  T(svg,X-10,y+17,name,{a:'end'});T(svg,X+w+10,y+17,t.sure>0&&t.sure<.01?'under 1%':`${Math.round(100*t.sure)}%`,{a:'start',w:700,c:hit?red:pen})});
+ const x=X+needs*W;svg.appendChild(rc.line(x,16,x,H-2,{stroke:red,strokeWidth:1.6,roughness:.4}));T(svg,x,12,`sure enough from ${Math.round(100*needs)}%`,{s:17,c:red});
+ animate(svg,.35)}
+function learning(svg){ // her exam score during the first 40 minutes, from random numbers
+ const P=TRAINING.practice,rc=rough.svg(svg),R=small(svg)?380:582,x=m=>58+m/40*(R-62),y=p=>150-p/100*132;svg.setAttribute('viewBox',`0 0 ${R+18} 184`);
+ [[58,150,R,150],[58,150,58,12]].forEach(a=>svg.appendChild(rc.line(...a,{stroke:pen,strokeWidth:1.6,roughness:.8})));
+ [0,50,100].forEach(p=>T(svg,50,y(p)+6,`${p}%`,{a:'end',s:18,w:400}));[0,10,20,30,40].forEach(m=>T(svg,x(m),173,m===40?'40 min':m,{s:18,w:400,a:m===40?'end':'middle'}));
+ svg.appendChild(rc.linearPath(P.map(([m,p])=>[x(m),y(p)]),{stroke:'#7a63f5',strokeWidth:2.6,roughness:.5,bowing:.4}));
+ [P[0],P[1],P.at(-1)].forEach(([m,p])=>svg.appendChild(rc.circle(x(m),y(p),11,{fill:'#ff5a3c',fillStyle:'solid',stroke:pen,strokeWidth:1.3,roughness:.6})));
+ T(svg,x(P[0][0])+16,y(P[0][1])+1,`${Math.round(P[0][1])}% after 10 seconds`,{a:'start',c:red});T(svg,x(P[1][0])+16,y(P[1][1])+16,`${Math.round(P[1][1])}% after 2 minutes`,{a:'start',c:red});T(svg,x(40),y(97)+34,`${Math.round(P.at(-1)[1])}% after 40`,{a:'end',c:red})}
+function versionBars(svg){
+ const rc=rough.svg(svg),few=small(svg),W=few?230:390,row=few?92:66;svg.setAttribute('viewBox',`0 0 ${few?390:600} ${VERSIONS.length*row}`);
+ VERSIONS.forEach((v,i)=>{const y=i*row+6;let x=46;T(svg,0,y+22,v.version,{a:'start',s:27,w:700});
+  MARKS.forEach(([c,,fill])=>{const w=part(v,c)*W;svg.appendChild(rc.rectangle(x,y,w,28,{fill,fillStyle:c==='w'?'cross-hatch':'hachure',hachureGap:5,stroke:pen,strokeWidth:1.3,roughness:.9}));x+=w});
+  T(svg,60+W,y+21,v.status==='live'?'live now':v.status,{a:'start',s:23,w:700,c:v.status==='live'?red:'#7a7896'});
+  MARKS.forEach(([c,name,fill],j)=>{const k=few?[46,170,46][j]:[46,164,310][j],d=few&&j===2?22:0;svg.appendChild(rc.rectangle(k,y+37+d,11,11,{fill,fillStyle:'solid',stroke:pen,strokeWidth:1,roughness:.5}));T(svg,k+17,y+49+d,`${pct(part(v,c))} ${name}`,{a:'start',s:18,w:400,c:'#5b5a7a'})})})}
+function labPages(d){const g=NOW.gate,before=g?.against;
+ return `<div class="pg"><span class="dt">${d.date}</span><h1>${d.title}<small>${d.kanji}</small></h1>
+  <p style="margin-top:8px"><span class="q">${d.q}</span></p><p class="h">why I care</p><p>${d.why}</p>
+  <p class="h">look inside her head</p><div id="look"></div></div>
+  <div class="rings" aria-hidden="true"></div>
+  <div class="pg"><p class="h" style="margin-top:0">how she learned</p><svg class="dia" id="learn" role="img" aria-label="Her score on a practice exam during the first training session: ${TRAINING.practice.map(([m,p])=>`${p}% after ${m} minutes`).filter((_,i)=>i%4===1||!i).join(', ')}, 97% after 40 minutes"></svg>
+  <p class="side">Practice exam score, starting from random numbers. No GPU.</p>
+  <p class="h">her versions</p><svg class="dia" id="vers" role="img" aria-label="${VERSIONS.map(v=>`${v.version}, ${v.status}: ${MARKS.map(([c,name])=>`${pct(part(v,c))} ${name}`).join(', ')}`).join('. ')}"></svg>
+  <p class="h">the release gate</p><ul class="gate"><li>made nothing up: <b>${NOW.invented.found} of ${NOW.invented.answers}</b> answers</li><li>at least 80% right on questions she never studied: <b>${pct(part(NOW,'r'))}</b></li>${g?`<li>not worse than ${before}, or the gap could be luck: better on ${g.better} questions, worse on ${g.worse}. <b>Luck does that 1 time in ${Math.round(1/g.luck)}.</b></li>`:''}</ul>
+  <p class="side" style="margin-top:6px">Why not just "higher score wins"? <a href="#projects/regress">regress</a> taught me that two scores always differ a little. Only a gap too big to be luck stops a release.</p>
+  <div class="sticky"><span class="tape"></span><b>honest limits</b>${[...d.sticky,`off topic about 1 time in ${Math.round(1/part(NOW,'w'))}`].map(x=>`– ${x}<br>`).join('')}</div>
+  <a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a></div>`}
+let stopLooking=null;
 window.hasNote=n=>!!NOTES[n];
 window.openNote=n=>{
- const d=NOTES[n],b=$('book');
- b.innerHTML=`<div class="pg"><span class="dt">${d.date}</span><h1 class="${d.title.length>11?'long':''}">${d.title}${d.kanji?`<small>${d.kanji}</small>`:''}</h1>
+ const d=NOTES[n],b=$('book');stopLooking?.();stopLooking=null;
+ b.innerHTML=d.lab?labPages(d):`<div class="pg"><span class="dt">${d.date}</span><h1 class="${d.title.length>11?'long':''}">${d.title}${d.kanji?`<small>${d.kanji}</small>`:''}</h1>
   <p style="margin-top:8px"><span class="q">${d.q}</span></p>
   <p class="h">why I care</p><p>${d.why}</p>
   <p class="h">what I built</p><ul>${d.built.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -760,13 +806,13 @@ window.openNote=n=>{
   <p class="side" style="margin-top:4px">${d.x1}</p>
   <p class="side" style="margin-top:6px">${d.x2}</p>
   ${d.repo?`<a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a>`:`<span class="stamp">repo soon</span>`}</div>`;
- diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d);
+ if(d.lab){learning($('learn'));versionBars($('vers'));stopLooking=lookInside($('look'),odds)}else{diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d)}
  $('nb').classList.add('on');b.scrollTop=0;
- setTimeout(()=>{animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
+ setTimeout(()=>{if(d.lab){animate($('learn'),.1);animate($('vers'),1.2);return}animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
  window.nyxSettle();setTimeout(window.nyxSettle,1000);
  window.nyxSay?.(['Her notes on ','Reading over her shoulder: ','Messy handwriting, honest numbers: '][Math.random()*3|0]+d.title+'.');
 };
-window.closeNote=()=>{$('nb').classList.remove('on')};
+window.closeNote=()=>{$('nb').classList.remove('on');stopLooking?.();stopLooking=null};
 $('nbback').onclick=()=>window.up();
 }
 

@@ -1,0 +1,102 @@
+// The release gate. A new brain only goes live if it makes nothing up and isn't worse than the one that is live now.
+//
+//   node nyx/gate.ts --release v3 "what changed"   grades nyx/brain.bin and, if it passes, adds it to nyx/versions.json
+//   node nyx/gate.ts                               says which version nyx/brain.bin is (npm test checks this before every deploy)
+//
+// "Isn't worse" is not "has a higher score". Two versions always differ a little, and regress showed how often that
+// is only luck. So both answer the same questions, and a release is blocked only if the gap is too big to be luck.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { GONE, Nyx } from '../src/nyx-brain.ts';
+
+export type Version = {
+  version: string;
+  date: string;
+  status: 'live' | 'retired' | 'never live';
+  note: string;
+  brain: string;                                              // fingerprint of brain.bin and the paper it was graded on
+  results: string;                                            // one letter per question on the fresh paper: r right, a asked back, w wrong topic
+  invented: { answers: number; found: number };               // sentences or numbers that are not on the sheet or in her lessons
+  gate?: { against: string; better: number; worse: number; luck: number }; // compared with the version that was live before
+};
+
+const here = (p: string): URL => new URL(p, import.meta.url);
+const text = (p: string): string => readFileSync(here(p), 'utf8');
+const LEAST = 0.8, LUCK = 0.05;
+
+export const versions = (): Version[] => JSON.parse(text('versions.json')) as Version[];
+export const fingerprint = (brain: Uint8Array): string => createHash('sha256').update(brain).update(text('exam/fresh.txt')).digest('hex').slice(0, 12);
+
+export function open(file: Uint8Array): Nyx {
+  return new Nyx(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer, text('fact-sheet.md'));
+}
+
+type Question = { q: string; want: string[]; earlier: string | null };
+export function paper(name: 'fresh' | 'practice' | 'final'): Question[] {
+  return text(`exam/${name}.txt`).split('\n').filter((l) => l && !l.startsWith('#')).flatMap((l) => {
+    const cut = l.indexOf(' = '), [want = '', earlier] = l.slice(0, cut).split(' @');
+    return l.slice(cut + 3).split(' | ').map((q) => ({ q: q.trim(), want: want.split(','), earlier: earlier ?? null }));
+  });
+}
+
+export function mark(nyx: Nyx, { q, want, earlier }: Question): 'r' | 'a' | 'w' {
+  const reply = nyx.ask(q, { earlier });
+  return !reply.topic ? 'a' : reply.topics.some((t) => want.includes(t.id)) ? 'r' : 'w';
+}
+
+export const share = (results: string, letter: string): number => [...results].filter((c) => c === letter).length / results.length;
+
+// Same questions, two versions. If neither is really worse, the questions they disagree on should split like coin flips.
+export function compare(live: string, next: string): { better: number; worse: number; luck: number } {
+  if (live.length !== next.length) throw new Error('these two were not graded on the same paper: grade the live version again first');
+  let better = 0, worse = 0;
+  for (let i = 0; i < live.length; i++) {
+    if (live[i] !== 'r' && next[i] === 'r') better++;
+    if (live[i] === 'r' && next[i] !== 'r') worse++;
+  }
+  const n = better + worse;
+  let ways = 1, at = 0; // how likely it is to see at least this many worse ones by luck alone
+  for (let k = 0; k <= n; k++) { if (k >= worse) at += ways / 2 ** n; ways = (ways * (n - k)) / (k + 1); }
+  return { better, worse, luck: Math.min(1, at) };
+}
+
+// Everything she says on all three papers, checked by code that shares nothing with the check inside nyx-brain.ts.
+export function invented(nyx: Nyx): { answers: number; found: number } {
+  const known = `${text('fact-sheet.md')} ${nyx.header.said.join(' ')} ${GONE}`.replace(/\s+/g, ' '), workedOut = /^(It's \d{1,2}:\d\d for her right now\.|.+ (is|isn't) on her list\.)$/;
+  const number = (n: string) => new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?!\\d)`).test(known);
+  let answers = 0, found = 0;
+  for (const name of ['practice', 'final', 'fresh'] as const) for (const { q, earlier } of paper(name)) {
+    const reply = nyx.ask(q, { earlier });
+    if (!reply.topic) continue;
+    answers++;
+    const said = reply.text.split(/(?<=[.?!]) /).filter((s) => !workedOut.test(s));
+    if (said.some((s) => !known.includes(s) || (s.match(/\d+(?:\.\d+)?/g) ?? []).some((n) => !number(n)))) found++;
+  }
+  return { answers, found };
+}
+
+export function verdict(live: Version, results: string, made: { found: number }): { passed: boolean; why: string[]; gate: ReturnType<typeof compare> } {
+  const gate = compare(live.results, results), why: string[] = [];
+  if (made.found) why.push(`she made something up in ${made.found} answers`);
+  if (share(results, 'r') < LEAST) why.push(`only ${(100 * share(results, 'r')).toFixed(1)}% right, the least is ${100 * LEAST}%`);
+  if (gate.luck < LUCK) why.push(`worse than ${live.version} on ${gate.worse} questions and better on ${gate.better}: too much to be luck (${(100 * gate.luck).toFixed(1)}%)`);
+  return { passed: !why.length, why, gate };
+}
+
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+  const file = readFileSync(here('brain.bin')), all = versions(), live = all.find((v) => v.status === 'live')!, at = process.argv.indexOf('--release');
+  if (at < 0) {
+    const known = all.find((v) => v.brain === fingerprint(file));
+    console.log(known ? `nyx/brain.bin is ${known.version}, ${known.status}` : 'nyx/brain.bin is a new version. Release it with: node nyx/gate.ts --release v3 "what changed"');
+    process.exit(known ? 0 : 1);
+  }
+  const [name = '', note = ''] = process.argv.slice(at + 1);
+  if (!name || !note || all.some((v) => v.version === name)) throw new Error('give it a new name and say what changed: --release v3 "what changed"');
+  const nyx = open(file), results = paper('fresh').map((q) => mark(nyx, q)).join(''), made = invented(nyx), { passed, why, gate } = verdict(live, results, made);
+  console.log(`${name}: ${['r', 'a', 'w'].map((c, i) => `${(100 * share(results, c)).toFixed(1)}% ${['right', 'asked back', 'wrong topic'][i]}`).join(', ')}, made up ${made.found} of ${made.answers} answers`);
+  console.log(`against ${live.version}: better on ${gate.better}, worse on ${gate.worse} (chance that this is luck: ${(100 * gate.luck).toFixed(0)}%)`);
+  if (!passed) { console.error(`BLOCKED\n  ${why.join('\n  ')}`); process.exit(1); }
+  const next: Version = { version: name, date: new Date().toISOString().slice(0, 10), status: 'live', note, brain: fingerprint(file), results, invented: made, gate: { against: live.version, ...gate, luck: Number(gate.luck.toFixed(3)) } };
+  writeFileSync(here('versions.json'), `${JSON.stringify([...all.map((v) => (v === live ? { ...v, status: 'retired' as const } : v)), next], null, 1)}\n`);
+  console.log(`PASSED: ${name} is the live version now. Commit nyx/versions.json together with nyx/brain.bin.`);
+}

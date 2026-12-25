@@ -1,0 +1,32 @@
+[
+ {
+  "version": "v1",
+  "date": "2026-12-25",
+  "status": "never live",
+  "note": "Her first brain. Some of her facts were out of date by launch day.",
+  "brain": "405d1c948a05",
+  "results": "rrwwrrrrrwrrrrrrrarrwrrrrrrrrrrrrrrrwrrrarrrrrrrrwrrrrrarrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrwrrrrrwrwrrrrrrrrrrrrrrrwrrrrrrrarrrrrrrrrrrrrrrwrrrrrrrrrrrarrrrrrrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrrrrrrrrrrrrrrrrrarrrrrrrrrrrrrrrwrwrrrrrrrw",
+  "invented": {
+   "answers": 930,
+   "found": 0
+  }
+ },
+ {
+  "version": "v2",
+  "date": "2026-12-25",
+  "status": "live",
+  "note": "Learned my current open source work.",
+  "brain": "8fda73be2fc1",
+  "results": "rrwwrrrrrwrrrrrrrarrwrrarrrrrrrrrrarrrrrarrrrrrrrwrrrrrarrrwrrrrrrrrrrrrrarrrrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrrrrwrrrrrrrarrrrrrrrrrrrrrrwrrrrrrrrarrwrrrrrrrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrrrrrrrrarrrrrrrraarrrrrrrrrrrrrrwrwrrrrrrrw",
+  "invented": {
+   "answers": 927,
+   "found": 0
+  },
+  "gate": {
+   "against": "v1",
+   "better": 2,
+   "worse": 6,
+   "luck": 0.145
+  }
+ }
+]
