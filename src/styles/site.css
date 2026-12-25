@@ -563,7 +563,7 @@ html.dark .fresh a{background:rgba(255,255,255,.05)}
 /* how she worked it out */
 .askchecks,.asksteps{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(21,23,58,.05);font-size:13px;line-height:1.45}
 .askchecks{list-style:none}.askchecks li{position:relative;padding:3px 0 3px 22px}.askchecks li::before{position:absolute;left:0;font-weight:700}.askchecks b{font-weight:600;margin-right:6px}.askchecks span,.asksteps li{color:var(--dim)}
-.askchecks .yes::before{content:"\2713";color:#5f7a1c}.askchecks .no::before{content:"\2717";color:#c23a1e}.askchecks .maybe::before{content:"?";color:#6d55d8}
+.askchecks .yes::before{content:"\2713";color:#546c16}.askchecks .no::before{content:"\2717";color:#c23a1e}.askchecks .maybe::before{content:"?";color:#6d55d8}
 .asksteps{padding-left:30px;font:400 12px/1.6 "JetBrains Mono",monospace}
 html.dark .askchecks,html.dark .asksteps{background:rgba(255,255,255,.06)}html.dark .askchecks .yes::before{color:#b9cc62}html.dark .askchecks .no::before{color:#ff8a70}html.dark .askchecks .maybe::before{color:#b9a3ff}
 .askgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ask .btn{white-space:nowrap}
