@@ -49,8 +49,8 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Every finished study has tests and an honest limits section, and every number links back to its repo.
 
 ## open source
-- Neha is working on KServe issue #6713: managing external image versions in one place. It is in progress, not merged.
-- Neha is working on llm-d router issue #5131: the endpoint health filter can eject a healthy endpoint when one request gets a 503. She proposed a fix direction on the issue. It is in progress, not merged.
+- Neha has a docs pull request open in llm-d, #3285. It explains why dashboard panels stay empty when the namespace and pod labels are missing. It is in review, not merged.
+- Neha is assigned to llm-d router issue #3895: stopping plugins from reading a request body that has already been released. She traced about 21 files and asked the maintainers two design questions. It is still being discussed, with no code yet.
 
 ## talks
 - She gave "From Notebook to Production", a beginner's guide to MLOps, for college students at AWKUM, Pakistan, in 2026.
