@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkLive, checkTalks, checkRepoUrl, checkMediumUrl, cleanText, parseMediumRss, ContractError } from '../scripts/contract.ts';
+import { checkLive, checkTalks, checkRepoUrl, checkMediumUrl, cleanText, parseMediumRss, readRuns, ContractError } from '../scripts/contract.ts';
 import type { Live } from '../scripts/contract.ts';
 
 const good = (): Live => ({
@@ -8,6 +8,8 @@ const good = (): Live => ({
   github: { publicRepos: 56, createdDates: ['2026-10-31', '2026-11-06'], portfolio: [{ name: 'hedgecheck', description: 'x', language: 'Python', url: 'https://github.com/NehaSama4833/hedgecheck', updated: '2026-12-18T10:00:00Z', topics: ['portfolio'] }] },
   medium: { ok: true, articles: [{ title: 'Post', url: 'https://medium.com/@neharakeshsharma2207/post', date: '2026-12-18T10:00:00Z' }] },
   talks: [{ title: 'Talk', where: 'DevConf', when: '2027-02', status: 'upcoming' }],
+  pipeline: { ok: true, runs: [{ at: '2026-12-19T00:00:00Z', trigger: 'nightly', result: 'passed', seconds: 33 }] },
+  log: [{ at: '2026-12-19T00:00:00Z', level: 'info', text: 'nightly run started' }],
 });
 
 test('good data passes', () => { assert.doesNotThrow(() => checkLive(good())); });
@@ -53,4 +55,28 @@ test('medium rss is parsed', () => {
   assert.equal(a.length, 1);
   assert.equal(a[0]?.title, 'Hi');
   assert.equal(a[0]?.url, 'https://medium.com/@u/hi');
+});
+
+test('pipeline runs are read, oldest first, and odd ones are left out', () => {
+  const run = (event: string, conclusion: string | null, from: string, to: string) => ({ event, conclusion, run_started_at: from, updated_at: to });
+  assert.deepEqual(readRuns({ workflow_runs: [
+    run('push', 'success', '2026-12-25T07:45:59Z', '2026-12-25T07:46:57Z'),
+    run('schedule', 'success', '2026-12-25T01:24:24Z', '2026-12-25T01:25:16Z'),
+    run('push', 'cancelled', '2026-12-25T07:50:00Z', '2026-12-25T07:50:12Z'),
+    run('push', null, '2026-12-25T08:00:00Z', '2026-12-25T08:00:10Z'),
+    run('pull_request', 'success', '2026-12-25T08:00:00Z', '2026-12-25T08:00:10Z'),
+    run('push', 'success', 'not a date', '2026-12-25T08:00:10Z'),
+  ] }), [
+    { at: '2026-12-25T01:24:24.000Z', trigger: 'nightly', result: 'passed', seconds: 52 },
+    { at: '2026-12-25T07:45:59.000Z', trigger: 'push', result: 'passed', seconds: 58 },
+    { at: '2026-12-25T07:50:00.000Z', trigger: 'push', result: 'cancelled', seconds: 12 },
+  ]);
+  assert.throws(() => readRuns({ message: 'Not Found' }), ContractError);
+  assert.throws(() => readRuns(null), ContractError);
+  assert.equal(readRuns({ workflow_runs: Array.from({ length: 60 }, (_, i) => run('push', 'success', `2026-12-${10 + (i % 10)}T00:00:00Z`, `2026-12-${10 + (i % 10)}T00:00:40Z`)) }).length, 30);
+});
+
+test('a run from the future blocks the deploy', () => {
+  const d = good(); d.pipeline.runs[0]!.at = '2099-01-01T00:00:00Z';
+  assert.throws(() => checkLive(d), ContractError);
 });

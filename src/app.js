@@ -336,9 +336,11 @@ function research(){
  'mekiki':{m:'目利き · a discerning eye',q:'Can you estimate a model\'s accuracy without labels after the inputs shift?',set:'Once a model is deployed, you usually don\'t have labels anymore. So I tested methods that guess accuracy from the model\'s own confidence, on images I messed up on purpose (noise, brightness, dropout, blur, rotation), with 3 models and 3 splits.',ct:'ATC estimate error, in accuracy points (lower is better)',u:'',bars:[['no shift',1.2],['label shift',1.2],['brightness',8.5],['pixel dropout',9.2],['gaussian noise',28.6],['rotation',32.5],['blur',36.9,1]],f:['It worked for pixel dropout, brightness and label shift.','It failed badly on blur and rotation: models stayed confident while accuracy collapsed. The worst case guessed ~100% when the truth was 10–13%.','So a model\'s confidence alone isn\'t a safe way to monitor it in production.'],lim:'Tiny images and small models. I did not implement domain-classifier or ensemble estimators.',run:'5 tests · ~1 min'},
  'kioku':{m:'記憶 · memory',q:'Can you cache predictions on near-duplicate inputs without returning wrong answers?',set:'Real traffic repeats itself a lot, so caching sounds like free speed. I replayed 20,000 requests (some exact repeats, most slightly changed) through a classifier behind different caches, and counted how often the cache gave a different answer than the model would have.',ct:'answers changed by the cache (jitter 2.0)',u:'%',bars:[['exact bytes',0],['quantized grid',0],['LSH · 20 bits',4.1],['LSH · 16 bits',5.7],['LSH · 12 bits',16.1],['LSH · 8 bits',46.9,1]],f:['LSH with few bits "hit" 99% of requests but changed 34–47% of the answers.','Quantizing inputs was safe (about 0% changed) but only helped when the jitter was small.','16–20 bit LSH is the middle ground: 66–90% hits, 1.3–5.7% changed answers. The right setting depends on how costly a wrong answer is.'],lim:'Pixel noise on digits stands in for real traffic. Time savings for big models are derived, not measured end to end.',run:'5 tests · ~2 min'},
  'sukima':{m:'隙間 · the gap between',q:'On 2 CPU cores, should a model server use more threads or more worker processes?',set:'I only had 2 CPU cores, so I wanted to know the best way to use them. I tried every mix of worker processes and threads, with a tiny model and a small transformer, and 1 to 16 people sending requests at the same time.',ct:'transformer, 16 clients: requests per second',u:'',bars:[['1 worker × 1 thread',262],['1 × 2',374],['2 × 1',480],['4 × 1',467],['2 × 2 (oversubscribed)',10,1],['4 × 2 (oversubscribed)',27,1]],f:['Oversubscribing the cores was catastrophic: 2 workers × 2 threads fell to 10 req/s (vs 480), with p99 at 2.5 seconds.','With one client, threads helped. With several clients, single-threaded processes won (494 vs 370 req/s).','For a tiny model the server was bound by queues and pickling, not compute.'],lim:'One shared 2-vCPU sandbox, batch size 1, Python queues. Real servers (Triton, vLLM) were not compared.',run:'4 tests · ~8 min'}};
- const spark=(seed,run)=>{let y=20,p='M0,20';for(let i=1;i<=30;i++){y=Math.max(3,Math.min(37,y+Math.sin(seed*7+i*1.7)*5-(run?0:.5)));p+=` L${i*10},${y.toFixed(1)}`}return `<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="${p}" fill="none" stroke="${run?'#ff5a3c':'#8f7bff'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
+ // the small chart on each card: the same numbers as in its brief, the one that matters most in colour
+ const mini=d=>{if(!d.bars)return '<div class="mini none"><span>no numbers until I trust them</span></div>';const top=Math.max(...d.bars.map(b=>b[1]))||1,[l,v]=d.bars.find(b=>b[2])||d.bars.at(-1);
+  return `<div class="mini"><div class="mb" role="img" aria-label="${escHTML(d.ct)}: ${d.bars.map(([l,v])=>`${escHTML(l)} ${v}${d.u}`).join(', ')}">${d.bars.map(([l,v,hi])=>`<i${hi?' class="hi"':''} style="height:${v/top*100}%" title="${escHTML(l)}: ${v}${d.u}"></i>`).join('')}</div><span>${escHTML(l)}: ${v}${d.u}</span></div>`};
  vb.innerHTML=`<div class="full">${kpis([['9','experiment runs'],['7','finished'],['2','running','#ff5a3c'],['7/7','with tests + honest limits']])}
- <div class="rgrid">${RUNS.map(([n,s,h,m],i)=>`<button type="button" class="run card" data-r="${n}" style="animation-delay:${i*.05}s"><div class="rt"><b class="mono">${n}</b><span class="pill ${s}">${s==='run'?'running':'finished'}</span></div><p>${h}</p><div class="rm">${m}</div>${spark(i+1,s==='run')}<span class="rl mono">read the brief →</span></button>`).join('')}</div></div>
+ <div class="rgrid">${RUNS.map(([n,s,h,m],i)=>`<button type="button" class="run card" data-r="${n}" style="animation-delay:${i*.05}s"><div class="rt"><b class="mono">${n}</b><span class="pill ${s}">${s==='run'?'running':'finished'}</span></div><p>${h}</p><div class="rm">${m}</div>${mini(B[n])}<span class="rl mono"><span>${B[n].ct||''}</span><span>read the brief →</span></span></button>`).join('')}</div></div>
  <div class="rb" id="rb" role="dialog" aria-modal="true" aria-labelledby="rbq" hidden><div class="rbs" id="rbs"></div><article class="rbp card" id="rbp"></article></div>`;
  const rb=$('rb'),rbp=$('rbp'),behind=[vb.firstElementChild,view.querySelector('.vtop')];
  window.closeBrief=()=>{rb.classList.remove('on');behind.forEach(b=>b.inert=false);setTimeout(()=>{if(!rb.classList.contains('on'))rb.hidden=true},300)};
@@ -358,9 +360,34 @@ function research(){
  $('rbs').onclick=()=>window.up();
 }
 
+// This site's own deploys: one column per run, as tall as the seconds it took. Nothing here is made up:
+// the nightly job reads them from GitHub (scripts/ingest.ts).
+const RAN={nightly:'nightly run',push:'after a change',manual:'started by hand'},ENDED={passed:'live in',failed:'failed after',cancelled:'cancelled after'};
+const middle=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
+function runNote(runs,when){const ok=runs.filter(r=>r.result==='passed'),last=ok.findLast(r=>r.trigger==='nightly');
+ return `<b>Usually live in ${middle(ok.map(r=>r.seconds))} s.</b>${last?` Last nightly run: ${when(last.at)}, ${last.seconds} s.`:''}`}
+function runChart(runs,day,when){
+ const lbl='<p class="lbl">this site\'s pipeline · seconds from start to live</p>';
+ if(!runs.some(r=>r.result==='passed'))return `<div class="pan card chartp">${lbl}<p class="read">GitHub didn\'t share the run history last night. It\'ll be back after the next run.</p></div>`;
+ const max=Math.max(...runs.map(r=>r.seconds)),step=max>150?60:30,top=Math.ceil(max/step)*step,ticks=Array.from({length:top/step+1},(_,i)=>i*step),off=runs.some(r=>r.result!=='passed');
+ return `<div class="pan card chartp">${lbl}<p class="read" id="runread">${runNote(runs,when)}</p>
+ <div class="plot" id="runplot" tabindex="0" role="group" aria-label="The last ${runs.length} runs. Left and right arrow keys go through them one by one.">${ticks.map(t=>`<i class="gl" style="bottom:${t/top*100}%"><b>${t}</b></i>`).join('')}<div class="cols">${runs.map((r,i)=>`<span class="col ${r.result==='passed'?r.trigger:'off'}" data-i="${i}"><i style="height:${Math.max(2,r.seconds/top*100)}%"></i></span>`).join('')}</div></div>
+ <div class="xax mono"><span>${day(runs[0].at)}</span><span>${runs.length} runs</span><span>${day(runs.at(-1).at)}</span></div>
+ <div class="leg"><span class="nightly">nightly</span><span class="push">after a change</span>${off?'<span class="off">cancelled or failed</span>':''}</div>
+ <table class="sr"><caption>Pipeline runs</caption><tr><th>When</th><th>Why</th><th>Result</th></tr>${runs.map(r=>`<tr><td>${when(r.at)}</td><td>${RAN[r.trigger]}</td><td>${ENDED[r.result]} ${r.seconds} seconds</td></tr>`).join('')}</table></div>`;
+}
+// point at a column, tap it, or use the arrow keys, and the line above the chart tells you about that run
+function readRunsWith(runs,when){
+ const plot=$('runplot'),read=$('runread');if(!plot)return;const cols=[...plot.querySelectorAll('.col')],rest=read.innerHTML;let at=-1;
+ const show=i=>{cols[at]?.classList.remove('on');at=i;const r=runs[i];if(!r){read.innerHTML=rest;return}cols[i].classList.add('on');read.textContent=`${when(r.at)} · ${RAN[r.trigger]} · ${ENDED[r.result]} ${r.seconds} s`};
+ plot.onpointermove=plot.onpointerdown=e=>{const c=e.target.closest('.col');if(c)show(+c.dataset.i)};plot.onpointerleave=e=>{if(e.pointerType==='mouse')show(-1)};plot.onblur=()=>show(-1);
+ plot.onkeydown=e=>{const to={ArrowRight:at+1,ArrowLeft:at<0?runs.length-1:at-1,Home:0,End:runs.length-1}[e.key];if(to===undefined)return;e.preventDefault();show(Math.max(0,Math.min(runs.length-1,to)))};
+}
 function writing(){
  const ARTS=(LIVE?.medium.articles||[]).filter(a=>a.url.startsWith('https://medium.com/'));
- const L=[['i','draft','why your LLM benchmark lies about p99'],['i','draft','retries without a budget: anatomy of a storm'],['w','review','"I set the seed" and other bedtime stories'],['i','idea','prompt injection is a systems problem, not a prompt problem'],['i','draft','continuous batching, explained with queues'],['e','blocked','pickle files can run code (please stop)'],['i','idea','canary rollouts and the peeking problem'],['w','review','drift detectors over-alarm by default']];
+ const L=[['w','review','"I set the seed" and other bedtime stories'],['w','review','drift detectors over-alarm by default'],['i','draft','why your LLM benchmark lies about p99'],['i','draft','retries without a budget: anatomy of a storm'],['i','draft','continuous batching, explained with queues'],['i','idea','prompt injection is a systems problem, not a prompt problem'],['i','idea','canary rollouts and the peeking problem'],['e','blocked','pickle files can run code (please stop)']];
+ const runs=LIVE?.pipeline?.runs||[],steps=LIVE?.log||[],ist=(iso,o)=>new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour12:false,...o});
+ const day=iso=>ist(iso,{day:'numeric',month:'short'}),when=iso=>ist(iso,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST';
  const SER=[['LLM serving reliability',4,'#ff8a6e'],['AI security',2,'#9d86ff'],['MLOps reliability',2,'#a9b44f']];
  const TAGS=[['latency',5],['llm-serving',4],['reliability',4],['security',3],['mlops',3],['kubernetes',2],['evals',2],['drift',1],['queues',2],['retries',1]];
  vb.innerHTML=`<div class="obs2">
@@ -368,19 +395,13 @@ function writing(){
  <div class="pan card"><p class="lbl">drafts in flight</p><div class="big">${L.length}</div></div>
  <div class="pan card"><p class="lbl">cadence target</p><div class="big">2<small>/week</small></div></div>
  <div class="pan card"><p class="lbl">alert</p>${ARTS.length?'<div class="big" style="color:#4d5a12;font-size:20px;line-height:1.3">writer_block <small>resolved</small></div>':'<div class="big" style="color:#c2361d;font-size:20px;line-height:1.3">writer_block <small>firing</small></div>'}</div>
- <div class="pan card logs" id="logs" aria-label="Writing log"></div>
- <div class="pan card chartp"><p class="lbl">ideas backlog · live</p><svg id="rchart" aria-hidden="true" preserveAspectRatio="none"></svg></div>
+ <div class="pan card drafts"><p class="lbl">what I\'m working on</p><ul>${L.map(([l,st,t])=>`<li><span class="lv ${l}">${st}</span>${t}</li>`).join('')}</ul></div>
+ <div class="pan card logs"><p class="lbl">${steps.length?`this site\'s pipeline · what the last run logged, ${when(steps[0].at)}`:'this site\'s pipeline'}</p>${steps.map(l=>`<div><span class="mono t">${ist(l.at,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="lv ${l.level==='warn'?'w':'i'}">${l.level==='warn'?'WARN':'INFO'}</span>${escHTML(l.text)}</div>`).join('')||'<div>No log yet. The nightly run writes one.</div>'}</div>
+ ${runChart(runs,day,when)}
  <div class="pan card"><p class="lbl">series (planned)</p>${SER.map(([n,c,col])=>`<div class="ser"><span>${n}</span><i style="width:${c*22}%;background:${col}"></i><b>${c}</b></div>`).join('')}</div>
  <div class="pan card"><p class="lbl">labels</p><div class="cloud">${TAGS.map(([t,c])=>`<span style="font-size:${12+c*3}px;opacity:${.55+c*.09}">${t}</span>`).join('')}</div></div>
  </div><p class="sample latest">${ARTS.length?`Latest: <a href="${escHTML(ARTS[0].url)}" target="_blank" rel="noopener" style="color:var(--ink)">${escHTML(ARTS[0].title)} ↗</a> · the rest are drafts I'm working on.`:"These are drafts I'm working on, not published posts yet. The first one is coming soon, I promise."}</p>`;
- let k=0;const lg=$('logs');const ts=()=>new Date().toLocaleTimeString('en-IN',{hour12:false});
- const add=()=>{const [l,s,t]=L[k++%L.length],d=document.createElement('div');d.innerHTML=`<span class="mono" style="color:var(--dim)">${ts()}</span> <span class="lv ${l}">${l==='i'?'INFO':l==='w'?'WARN':'ERROR'}</span> <b>${s}</b> ${t}`;lg.prepend(d);while(lg.children.length>30)lg.lastChild.remove()};
- for(let i=0;i<26;i++)add();later(add,1800);
- const sv=$('rchart');let pts=Array.from({length:60},(_,i)=>40+Math.sin(i/4)*14);
- const draw=()=>{pts.push(Math.max(8,Math.min(92,pts.at(-1)+(Math.random()-.45)*12)));pts.shift();const w=sv.clientWidth||300,h=sv.clientHeight||120,st=w/59;
-  const line=pts.map((p,i)=>`${(i*st).toFixed(1)},${(h-p/100*h).toFixed(1)}`).join(' L');
-  sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.innerHTML=`<path d="M0,${h} L${line} L${w},${h} Z" fill="rgba(255,90,60,.12)"/><path d="M${line}" fill="none" stroke="#ff5a3c" stroke-width="2"/>`};
- draw();later(draw,700);
+ readRunsWith(runs,when);
 }
 
 function community(){
@@ -414,7 +435,7 @@ function resume(){
   <div class="blk"><p class="lbl">talks</p><b>From Notebook to Production</b><span>AWKUM, Pakistan · 2026</span><b style="margin-top:8px">AI for school students</b><span>Auxilium Convent</span><b style="margin-top:8px">DevConf</b><span>Feb 2027 · upcoming</span></div>
   <div class="blk wide"><p class="lbl">stack</p><div class="tags">${STACK.map(t=>`<span>${t}</span>`).join('')}</div></div>
  </div></div>
- <div class="card th"><p class="lbl">training history · loss over time</p><svg id="loss" role="img" aria-label="Training loss curve with milestones from Nov 2025 to Dec 2026"></svg>
+ <div class="card th"><p class="lbl">training history · the dates are real, the loss is a joke</p><svg id="loss" role="img" aria-label="A joke training loss curve with real milestones, from Nov 2025 to Dec 2026"></svg>
  <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],['2','open-source contributions'],['1600+','community members led']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
   <div class="cta"><a class="btn" href="mailto:nehasharma.byte@gmail.com?subject=R%C3%A9sum%C3%A9%20request">Request full résumé (PDF)</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a></div></div></div>`;
  const sv=$('loss');
@@ -459,7 +480,7 @@ function contact(){
   <p class="lede">Open to internships, research collaborations, talks, or just a good conversation about tech. Bonus points if you have strong opinions about p99. I'll get back to you within a day.</p>
   <button class="mail" id="mailcp" aria-label="Copy email address">nehasharma.byte@gmail.com<span id="mailst">copy ↗</span></button>
   <div class="socs"><a href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Nehaa_4833" target="_blank" rel="noopener">X</a><a href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div>
-  <div class="slo"><div><b>~24h</b><span>reply p99</span></div><div><b>IST</b><span>UTC+5:30</span></div><div><b>0</b><span>ghosting incidents</span></div></div>
+  <div class="slo"><div><b>~24h</b><span>reply target</span></div><div><b>IST</b><span>UTC+5:30</span></div><div><b>0</b><span>ghosting incidents</span></div></div>
  </div>
  <div class="chat card"><div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· writes your letter to Neha</span></div>
   <div class="log" id="clog" aria-live="polite"></div>
