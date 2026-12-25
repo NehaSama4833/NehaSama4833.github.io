@@ -28,7 +28,7 @@ Needs Node 22 or newer.
 
 The site has no server. Instead, a pipeline in GitHub Actions (`.github/workflows/deploy.yml`) runs on every push and **every night at 02:53 IST**:
 
-1. **Ingest** (`scripts/ingest.ts`): pulls my public repos from the GitHub API, my posts from Medium's RSS feed, and my talks from `content/talks.json`.
+1. **Ingest** (`scripts/ingest.ts`): pulls my public repos from the GitHub API, my posts from Medium's RSS feed, my talks from `content/talks.json`, and this pipeline's own run history. The Writing page draws those runs and shows the log of the last one, so nothing on that chart is made up.
 2. **Validate** (`scripts/contract.ts`): a data contract. Repo counts and dates must make sense, links must match an allow-list, and text is cleaned. If anything fails, the run stops and the old site stays up.
 3. **Build + deploy**: typecheck, Vite build, GitHub Pages.
 
