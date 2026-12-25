@@ -6,6 +6,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - One fact per line, starting with `- `.
 - Fix anything that's wrong. Delete anything you don't want public. Everything in this file will be public.
 - `##` headings are topics. Nyx uses them to find the right facts.
+- Change a line and her answer changes with it. A brand new line needs a lesson first: see README.md in this folder.
 
 ## who Neha is
 - Neha Sharma is a computer engineering student at Nutan Maharashtra Institute of Engineering and Technology (NMIET) in Pune, India.
