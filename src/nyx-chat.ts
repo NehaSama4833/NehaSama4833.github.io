@@ -1,0 +1,150 @@
+// The "ask Nyx" panel. It opens when someone clicks the robot, and only then is her brain downloaded.
+// Everything she says is put on the page as plain text, never as HTML.
+import type { Guess, Reply } from './nyx-brain.ts';
+
+type Site = {
+  go: (view: string, item?: string | null) => void;
+  mood: (mood: string, ms: number) => void;
+  moved: () => void; // the panel opened or closed, so the robot may need to step aside
+};
+
+export const STARTERS = ['What has she built?', 'Open to internships?', 'What is she working on now?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Are you ChatGPT?', 'How do I reach her?'];
+const SECTIONS: Record<string, string> = { projects: 'See her projects', research: 'See her research', resume: 'Open the résumé', contact: 'Write to Neha', community: 'See her community work', socials: 'See all her links', security: 'Open the Security page', writing: 'See her writing' };
+
+export function nyxChat(site: Site) {
+  const $ = (id: string) => document.getElementById(id)!;
+  const panel = $('ask'), log = $('asklog'), chips = $('askchips'), form = $('askform'), box = $('askin') as HTMLInputElement, speed = $('askspeed'), aloud = $('askaloud');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)');
+  const asked = new Set<string>();
+  let brain: Worker | null = null, earlier: string | null = null, busy = false, opener: Element | null = null;
+
+  const wake = () => (brain ??= new Worker(new URL('./nyx-worker.ts', import.meta.url), { type: 'module' }));
+  const think = (question: string) => new Promise<Reply>((resolve, reject) => {
+    const mind = wake(), fail = () => { mind.terminate(); brain = null; reject(new Error('no brain')); };
+    mind.onmessage = ({ data }: MessageEvent<{ reply: Reply | null }>) => (data.reply ? resolve(data.reply) : fail());
+    mind.onerror = fail;
+    mind.postMessage({ question, earlier });
+  });
+
+  const add = (parent: Element, tag: string, className = '', text = '') => {
+    const e = document.createElement(tag);
+    e.className = className;
+    e.textContent = text;
+    parent.append(e);
+    return e;
+  };
+  // Keep the newest message in view. If it is taller than the window, show its beginning.
+  const down = () => {
+    const last = log.lastElementChild as HTMLElement | null;
+    log.scrollTop = last && last.offsetHeight > log.clientHeight - 24 ? last.offsetTop - log.offsetTop - 10 : log.scrollHeight;
+  };
+  const bubble = (who: 'n' | 'u', text = '') => { const b = add(log, 'div', `b ${who}`, text); down(); return b; };
+  const button = (parent: Element, className: string, text: string, run: () => void) => { const b = add(parent, 'button', className, text) as HTMLButtonElement; b.type = 'button'; b.onclick = run; };
+
+  function offer(questions: string[]) {
+    chips.replaceChildren();
+    for (const q of questions) button(chips, 'chip', q, () => void ask(q));
+    down();
+  }
+
+  async function write(b: HTMLElement, text: string) {
+    aloud.textContent = text; // screen readers get the whole answer at once
+    b.textContent = '';
+    if (calm.matches || panel.hidden) { b.textContent = text; down(); return; }
+    site.mood('talk', text.length * 14 + 400);
+    for (const word of text.split(' ')) {
+      b.textContent += (b.textContent ? ' ' : '') + word;
+      down();
+      if (!panel.hidden) await new Promise((r) => setTimeout(r, 34));
+    }
+  }
+
+  // Under an answer: how she got there, a button to the matching part of the site, and any link from the fact sheet.
+  function extras(b: Element, reply: Reply) {
+    add(b, 'div', 'mono asktrace', [...reply.topics.map((t) => t.label), `${Math.round(reply.topics[0]!.sure * 100)}% sure`, `${Math.round(reply.ms)} ms`, ...(reply.source === 'sheet' ? ['quoted from the fact sheet'] : [])].join(' · '));
+    const places = [...new Map(reply.topics.filter((t): t is Guess & { go: string } => !!t.go).map((t) => [t.go, t])).values()];
+    if (!places.length && !reply.links.length) { down(); return; }
+    const row = add(b, 'div', 'askgo');
+    for (const { go } of places) {
+      const [view = '', item] = go.split('/');
+      button(row, 'btn', item ? `Open ${item.replace(/-$/, '')}` : SECTIONS[view] ?? view, () => { close(false); site.go(view, item ?? null); });
+    }
+    for (const { label, url } of reply.links) {
+      const a = add(row, 'a', 'btn ghost', `${label} ↗`) as HTMLAnchorElement;
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+    down();
+  }
+
+  const next = (reply: Reply) => {
+    if (reply.source === 'ask') return reply.topics.map((t) => t.label);
+    const own = /^[pr]:/.test(reply.topic ?? '') ? ['Tell me more'] : [];
+    return [...own.filter((q) => !asked.has(`${reply.topic} ${q}`)), ...STARTERS.filter((q) => !asked.has(q))].slice(0, 3);
+  };
+
+  async function ask(question: string) {
+    if (busy) return;
+    busy = true;
+    chips.replaceChildren();
+    asked.add(question).add(`${earlier} ${question}`);
+    bubble('u', question);
+    const b = bubble('n');
+    const dots = add(b, 'span', 'typing');
+    for (let i = 0; i < 3; i++) add(dots, 'i');
+    site.mood('think', 4000);
+    try {
+      const reply = await think(question);
+      speed.textContent = `${Math.round((reply.tokens / reply.ms) * 1000)} tok/s`;
+      earlier = reply.topic ?? earlier;
+      await write(b, reply.text);
+      if (reply.topic === 'care') { offer([]); return; } // someone having a hard time doesn't need statistics and suggestions
+      if (reply.source !== 'ask') extras(b, reply);
+      offer(next(reply));
+    } catch {
+      await write(b, "My brain didn't load. Check your connection and ask me again?");
+      offer([question]);
+    } finally {
+      busy = false;
+    }
+  }
+
+  function open(from: Element | null = null) {
+    if (!panel.hidden) { box.focus(); return; }
+    opener = from;
+    panel.hidden = false;
+    document.body.classList.add('asking');
+    wake(); // starts loading while they type
+    if (!log.childElementCount) {
+      void write(bubble('n'), "Hi! Ask me anything about Neha. I'm a tiny brain running inside your browser, so nothing you type leaves it.");
+      offer(STARTERS.slice(0, 3));
+    }
+    site.moved();
+    if (touch.matches) panel.focus(); else box.focus(); // on a phone the keyboard would cover the suggestions
+  }
+
+  function close(back = true) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    document.body.classList.remove('asking');
+    site.moved();
+    if (back && opener instanceof HTMLElement) opener.focus();
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = box.value.trim();
+    if (!q || busy) return;
+    box.value = '';
+    void ask(q);
+  });
+  $('askclose').addEventListener('click', () => close());
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.stopImmediatePropagation(); close(); } }, true);
+  // keep the panel above a phone's keyboard
+  const lift = () => panel.style.setProperty('--lift', `${Math.max(0, innerHeight - (visualViewport?.height ?? innerHeight) - (visualViewport?.offsetTop ?? 0))}px`);
+  visualViewport?.addEventListener('resize', lift);
+  visualViewport?.addEventListener('scroll', lift);
+
+  return { open, close, box: () => (panel.hidden ? null : panel.getBoundingClientRect()) };
+}
