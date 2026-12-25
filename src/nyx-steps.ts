@@ -19,8 +19,12 @@ const sentence = (line: string, ...words: string[]): string | undefined => line.
 // ---------- finding names in a message ----------
 // "go", "r" and "spring" are tools, but also ordinary words. They only count in a place where a tool would stand.
 const ALSO_WORDS = /^(go|c|r|ray|swift|unity|spring|excel|dart|julia|assembly|spark|helm|node|torch|containers|rails|react)$/;
-const BEFORE_TOOL = /(^|[,/+&:;|()\n•·*-]|\b(and|or|know|knows|knowing|in|with|using|uses|use|need|needs|like|write|writes|learn|code|plus|vs|language|languages|skills|stack|is|our|strong|good|solid))$/;
-const NOT_A_TOOL = /^(to|ahead|for|with|through|live|on|over|back|home|there|from|the|a|an|into|beyond|away|further|at|quickly|fast|well|semester|term|break|season|20\d\d)\b/;
+const BEFORE_TOOL = /(^|[,/+&:;|()\n•·*\0]|(^|\s)[-–]|\b(and|or|know|knows|knowing|in|with|using|uses|use|need|needs|like|write|writes|learn|code|plus|vs|language|languages|skills|stack|is|our|strong|good|solid|requirements|required|tools|tech))[ \t]*$/;
+const AFTER_TOOL = /^[a-z+#]+(\s*[,/&]?\s*\0|-(based|powered|driven|native|heavy|first)\b|\s+(language|developer|dev|engineer|programmer|programming|microservices?|backend|codebase|framework|scripts?|skills|sheets?)\b)/;
+const NEXT_TO_TOOL = /\0[\s,/&+]*((and|or|plus)\s+)?$/;
+const NEVER_A_TOOL = /^\S+\s+(to|ahead|live|back|home|through|over|beyond|away|further|there|quickly|fast|well|semester|term|break|season|20\d\d)\b|^excel in\b|^go\/no\b|^[a-z]+-(?!based|powered|driven|native|style|heavy|first|only)[a-z]/;
+const RARELY_A_TOOL = /^\S+\s+(for|with|on|from|the|a|an|into|at)\b/;
+const NOT_A_PLACE = /^(et al\b|est\.?,? ?(19|20)\d\d|cet (score|exam|rank|percentile)|german\b(?! (time|hours|office|team|clock|business|working|company|startup)))/; // "Vaswani et al.", "est. 2015"
 
 export function find(message: string, names: Names): { name: string; at: number; end: number }[] {
   let text = message.toLowerCase().replace(/[\u2018\u2019]/g, "'");
@@ -28,9 +32,13 @@ export function find(message: string, names: Names): { name: string; at: number;
   for (const [alias, name] of Object.entries(names).flatMap(([n, all]) => all.map((a): [string, string] => [a, n])).sort((a, b) => b[0].length - a[0].length)) {
     const safe = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     text = text.replace(new RegExp(`(?<![a-z0-9+#.])${safe}(?![a-z0-9+#]|\\.[a-z])`, 'g'), (word: string, at: number) => {
-      const end = at + word.length;
-      if (ALSO_WORDS.test(alias) && (!BEFORE_TOOL.test(text.slice(0, at).trimEnd()) || NOT_A_TOOL.test(text.slice(end).trimStart()))) return word;
-      hits.push({ name, at, end });
+      const before = text.slice(Math.max(0, at - 40), at), after = text.slice(at, at + 40);
+      if (NOT_A_PLACE.test(after)) return word;
+      if (ALSO_WORDS.test(alias)) {
+        const beside = NEXT_TO_TOOL.test(before); // "python and go" is about tools, whatever comes next
+        if (NEVER_A_TOOL.test(after) || (!beside && RARELY_A_TOOL.test(after)) || !(beside || BEFORE_TOOL.test(before) || AFTER_TOOL.test(after))) return word;
+      }
+      hits.push({ name, at, end: at + word.length });
       return '\0'.repeat(word.length); // so "java" isn't found again inside "java script"
     });
   }
@@ -46,6 +54,17 @@ const dates = (line: string): When[] => [...line.matchAll(WHEN)].map((m) => ({ y
 function today(now: Date): { year: number; month: number; day: number } {
   const [day = 1, month = 1, year = 2026] = new Intl.DateTimeFormat('en-GB', { timeZone: HOME }).format(now).split('/').map(Number);
   return { year, month: month - 1, day };
+}
+
+// The months in a message. "You may apply" is no month, "15 may" is.
+type Month = { month: number; year: number; before: string; at: number };
+const MONTH = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?,?(?:\s*(?:\d{1,2}(?:st|nd|rd|th)?,?\s+)?(20\d\d)|\s?'(\d\d)\b)?/g;
+function months(text: string): Month[] {
+  return [...text.toLowerCase().matchAll(MONTH)].flatMap((m) => {
+    const before = text.slice(0, m.index).toLowerCase(), after = text.slice(m.index + m[0].length).toLowerCase(), year = Number(m[2] ?? (m[3] ? `20${m[3]}` : 0));
+    if (m[1] === 'may' && !year && !/(\b(from|in|starts?|starting|begins?|beginning|by|since|mid|early|late|end of|of|this|next|until|till|to|between|\d{1,2}(st|nd|rd|th)?)|[-–/])\s*$/.test(before) && !/^\s*(or june|to\b|june|-|–|\/|\d)/.test(after)) return [];
+    return [{ month: MONTHS.findIndex((x) => x.toLowerCase().startsWith(m[1]!.slice(0, 3))), year, before, at: m.index }];
+  });
 }
 
 // The next date in these lines. One with a month beats a year alone. If all of them are over, the last one.
@@ -88,49 +107,63 @@ const clock = (minutes: number): string => { const m = ((minutes % 1440) + 1440)
 const span = (minutes: number): string => and([Math.floor(minutes / 60) ? many(Math.floor(minutes / 60), 'hour') : '', minutes % 60 ? many(minutes % 60, 'minute') : ''].filter(Boolean));
 const utc = (minutes: number): string => `UTC${minutes < 0 ? '-' : '+'}${clock(Math.abs(minutes)).replace(/:00$/, '')}`;
 
-function times(message: string): { at: number; from: number; to: number | null } | null {
-  const text = message.toLowerCase().replace(/\b([ap])\.m\.?/g, '$1m'), minutes = (h: string, m = '0', half = '') => ((Number(h) % 12) + (half === 'pm' || (!half && Number(h) >= 12 && Number(h) !== 24) ? 12 : 0)) * 60 + Number(m);
-  const range = /\b(\d{1,2})(?::(\d\d))?\s*(am|pm)?\s*(?:to|till|until|-|–)\s*(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b/.exec(text);
+// "9 a.m.", "9.30 am" and "8 in the evening", all written the same way.
+const tidy = (message: string): string => message.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\b([ap])\.m\b\.?/g, '$1m').replace(/\b(\d{1,2})\.([0-5]\d)(?=\s*(?:am|pm|hrs)\b)/g, '$1:$2')
+  .replace(/\b(\d{1,2}(?::\d\d)?)(?:\s*o'?clock)?\s*(?:in the |at )?(morning|afternoon|evening|night|tonight)\b/g, (_, h: string, part: string) => `${h} ${part === 'morning' ? 'am' : 'pm'}`);
+
+function times(text: string): { at: number; end: number; from: number; to: number | null } | null {
+  const minutes = (h: string, m = '0', half = '') => ((Number(h) % 12) + (half === 'pm' || (!half && Number(h) >= 12 && Number(h) !== 24) ? 12 : 0)) * 60 + Number(m);
+  const range = /\b(\d{1,2})(?::(\d\d))?\s*(am|pm)?\s*(?:to|till|until|-|–)\s*(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b/.exec(text) ?? /\bbetween (\d{1,2})(?::(\d\d))?\s*(am|pm)? and (\d{1,2})(?::(\d\d))?\s*(am|pm)?\b/.exec(text);
   if (range && Number(range[1]) <= 24 && Number(range[4]) <= 24) {
-    const [, h1 = '', m1, half1, h2 = '', m2, half2] = range;
-    const from = minutes(h1, m1, half1 ?? (half2 && Number(h1) < Number(h2) ? half2 : undefined));
+    const [all, h1 = '', m1, half1, h2 = '', m2, half2] = range;
+    const from = minutes(h1, m1, half1 ?? (half2 && Number(h1) < Number(h2) && Number(h2) !== 12 ? half2 : undefined));
     let to = minutes(h2, m2, half2);
     if (to <= from && !half2 && Number(h2) < 12) to += 720; // 9 to 5
-    return { at: range.index, from, to };
+    return { at: range.index, end: range.index + all.length, from, to };
   }
   const one = /\b(\d{1,2}):(\d\d)\s*(am|pm)?\b|\b(\d{1,2})\s*(am|pm)\b|\b(?:at|around|by)\s+(\d{1,2})\b(?!:\d|\s*(?:am|pm|%|months?|years?|days?|weeks?)\b)|\b(noon|midday|midnight)\b/.exec(text);
   if (!one) return null;
-  if (one[7]) return { at: one.index, from: one[7] === 'midnight' ? 0 : 720, to: null };
+  const at = one.index, end = at + one[0].length;
+  if (one[7]) return { at, end, from: one[7] === 'midnight' ? 0 : 720, to: null };
   const h = one[1] ?? one[4] ?? one[6] ?? '0';
-  return Number(h) <= 24 ? { at: one.index, from: minutes(h, one[2], one[3] ?? one[5]), to: null } : null;
+  return Number(h) <= 24 && Number(one[2] ?? 0) < 60 ? { at, end, from: minutes(h, one[2], one[3] ?? one[5]), to: null } : null;
 }
 
-const HER_SIDE = /\b(her time|for her|for neha|neha's time|her end|her side|ist|in india|india time|indian time|in pune)\b/g;
-const MANY_ZONES = /\b(the us|usa|u\.s\.?|united states|america|canada|australia|russia|brazil)\b/i;
+const HER_SIDE = /\b(her time|her clock|for her|for neha|neha's time|her end|her side|ist|in india|india time|indian time|in pune)\b/g;
+const US = /\b(the us|usa|u\.s\.a?|united states|america|(?:us|american)(?= (?:hours|time|times|timings|shifts?|office|working|business|team|based|clients?|company)))\b/;
+const MANY_ZONES = /\b(canada|australia|russia|brazil)\b/;
+// "9am in London" is London's time. "9am, what's that in London" asks for London's time, so the 9am is hers.
+const ASKS = /\b(what|whats|which|how|when|convert\w*|translates?)\b|[=>→?]/, ASKS_HER = /\b(what|whats|which|how|when|convert\w*|translates?|that|too|early|late|ok|okay|fine|good|works?|suits?|possible|alright|convenient|doable)\b|[=>→?]/;
 
 export function zone(message: string, places: Places, now: Date, hers: string | null): Worked | null {
-  const names = Object.fromEntries(Object.entries(places).map(([n, p]) => [n, p.also])), all = find(message, names);
-  const away = all.filter((p) => places[p.name]!.zone !== HOME), place = away[0], time = times(message), home = offset(HOME, now);
-  const read = hers ? [hers] : [], right = `It's ${clock(Math.floor(now.getTime() / 60_000) + home)} for her right now.`;
+  const text = tidy(message), names = Object.fromEntries(Object.entries(places).map(([n, p]) => [n, p.also])), all = find(text, names);
+  const away = all.filter((p) => places[p.name]!.zone !== HOME), place = away[0], time = times(text), t = today(now);
+  // A meeting in July happens in summer time, even if it's December now.
+  const named = months(text)[0], day = named ? new Date(Date.UTC(named.year || t.year + (named.month < t.month ? 1 : 0), named.month, 15, 12)) : now, on = named ? `in ${MONTHS[named.month]}` : 'today';
+  const home = offset(HOME, day), read = hers ? [hers] : [], right = `It's ${clock(Math.floor(now.getTime() / 60_000) + home)} for her right now.`;
+  const office = !time && /\b(overlap|(working|office|business|work) (hours|day)|(work|cover|do|manage|handle) .{0,24}\bhours|us hours)\b/.test(text), when = time ?? (office ? { at: 0, end: 0, from: 540, to: 1020 } : null);
+  const show = (move: number) => (when === null ? '' : when.to === null ? clock(when.from + move) : `${clock(when.from + move)} to ${clock(when.to + move)}`);
   if (!place) {
     if (all[0]) return { text: `That's the same time zone as hers. ${right}`, steps: [`${all[0].name} is ${utc(home)}`, `so is she`], read };
-    const wide = MANY_ZONES.test(message) ? 'That country has more than one time zone. ' : '';
+    const coasts = US.test(text) ? ['New York', 'San Francisco'].filter((c) => places[c]).map((c) => ({ c, there: offset(places[c]!.zone, day) })) : [];
+    if (when && coasts.length === 2) {
+      return { text: `The US has more than one time zone. ${show(0)} in ${and(coasts.map(({ c, there }, i) => `${i ? 'in ' : ''}${c} is ${show(home - there)}`))} for her.`, steps: [...coasts.map(({ c, there }) => `${c} is ${utc(there)} ${on}`), `she is ${utc(home)}`, ...coasts.map(({ there }) => `${show(0)} plus ${span(home - there)} is ${show(home - there)}`)], read };
+    }
+    const wide = coasts.length || MANY_ZONES.test(text) ? 'That country has more than one time zone. ' : '';
     return { text: `${wide}Tell me a city and a time, and I'll work it out. ${hers ?? right}`, steps: [], read };
   }
-  const there = offset(places[place.name]!.zone, now), ahead = home - there, apart = span(Math.abs(ahead)) || 'no time';
-  const steps = [`${place.name} is ${utc(there)} today, she is ${utc(home)}`, `that's ${apart} apart`];
-  const day = (shift: number) => (shift > 0 ? ', the next day' : shift < 0 ? ', the day before' : '');
-  const office = !time && /\b(overlap|(working|office|business|work) (hours|day)|(work|cover|do|manage|handle) .{0,24}\bhours)\b/i.test(message), when = time ?? (office ? { at: 0, from: 540, to: 1020 } : null);
+  const there = offset(places[place.name]!.zone, day), ahead = home - there, apart = span(Math.abs(ahead)) || 'no time';
+  const steps = [`${place.name} is ${utc(there)} ${on}, she is ${utc(home)}`, `that's ${apart} apart`];
   if (!when) {
     if (!ahead) return { text: `Same time as ${place.name}. ${right}`, steps, read };
     return { text: `She's ${apart} ${ahead > 0 ? 'ahead of' : 'behind'} ${place.name}. ${right}`, steps, read };
   }
-  // Whose clock is it? The first place named after the time, or else the last one before it.
-  const said = [...away.map((p) => ({ at: p.at, her: false })), ...[...message.toLowerCase().matchAll(HER_SIDE)].map((m) => ({ at: m.index, her: true }))].sort((a, b) => a.at - b.at);
-  const her = !office && (said.find((s) => s.at >= when.at) ?? said.filter((s) => s.at < when.at).at(-1))?.her === true, move = her ? -ahead : ahead;
-  const was = when.to === null ? clock(when.from) : `${clock(when.from)} to ${clock(when.to)}`, is = when.to === null ? clock(when.from + move) : `${clock(when.from + move)} to ${clock(when.to + move)}`;
-  const tail = when.to === null ? day(Math.floor((when.from + move) / 1440)) : '';
-  return { text: her ? `${was} for her is ${is} in ${place.name}${tail}.` : `${was} in ${place.name} is ${is} for her${tail}.`, steps: [...steps, `${was} ${move < 0 ? 'minus' : 'plus'} ${apart} is ${is}`], read };
+  // Whose clock is it? The first one named after the time, unless that's the one asked about. Or else the last one before it.
+  const said = [...away.map((p) => ({ at: p.at, her: false })), ...[...text.matchAll(HER_SIDE)].map((m) => ({ at: m.index, her: true }))].sort((a, b) => a.at - b.at);
+  const after = said.find((s) => s.at >= when.at), asked = after !== undefined && (after.her ? ASKS_HER : ASKS).test(text.slice(when.end, after.at));
+  const her = !office && (after ? after.her !== asked : said.at(-1)?.her === true), move = her ? -ahead : ahead;
+  const shift = when.to === null ? Math.floor((when.from + move) / 1440) : 0, tail = shift > 0 ? ', the next day' : shift < 0 ? ', the day before' : '';
+  return { text: her ? `${show(0)} for her is ${show(move)} in ${place.name}${tail}.` : `${show(0)} in ${place.name} is ${show(move)} for her${tail}.`, steps: [...steps, `${show(0)} ${move < 0 ? 'minus' : 'plus'} ${apart} is ${show(move)}`], read };
 }
 
 // ---------- counting ----------
@@ -171,71 +204,120 @@ export function sum(items: { name: string; line: string; sum: Sum }[]): Worked |
 }
 
 // ---------- does she fit the job? ----------
-export type Sheet = { stack: string | null; used: Map<string, string>; window: string | null; student: string | null; classOf: string | null; tools: Names; places: Places };
+export type Sheet = { stack: string | null; used: Map<string, string>; window: string | null; student: string | null; classOf: string | null; cgpa: string | null; tools: Names; places: Places };
 export const stackOf = (line: string | null): string[] => (line ?? '').replace(/^Her stack: /, '').replace(/\.$/, '').replace(/ and /g, ', ').toLowerCase().split(', ').filter(Boolean);
-const ASK_HER: [RegExp, string][] = [[/\b(salary|stipend|ctc|pay|compensation|paid)\b/i, 'pay'], [/\b(relocat\w*)\b/i, 'moving'], [/\b(on-?site|in.office|in.person|hybrid)\b/i, 'working on site'], [/\b(visa|work permit|sponsorship)\b/i, 'a visa'], [/\b(notice period)\b/i, 'a notice period'], [/\b(full.?time|permanent)\b/i, 'a full-time job']];
+// What people ask for that the sheet says nothing about.
+const ASK_HER: [RegExp, string][] = [[/\b(salary|stipend|ctc|pay(?! attention)|compensation|paid)\b/, 'pay'], [/\brelocat\w*\b/, 'moving'], [/\b(on[\s-]?site|in[\s-]office|in[\s-]person|hybrid(?! cloud| search| retrieval))\b/, 'working on site'], [/\b(visa|work permit|sponsorship)\b/, 'a visa'], [/\bnotice period\b/, 'a notice period'], [/\b(full[\s-]?time|permanent)\b/, 'working full time'], [/\bbacklogs?\b/, 'backlogs']];
+const num = (s: string): number => (NUMBERS.includes(s) ? NUMBERS.indexOf(s) : Number(s));
+
+// How long. "6 months of experience" and "within 2 weeks" are not how long the job is.
+const LENGTH = new RegExp(`\\b(\\d{1,2}|${NUMBERS.slice(1).join('|')})\\)?(?:\\s*(?:-|–|to|or)\\s*(\\d{1,2})\\)?)?[\\s-]*(month|week)s?\\b`, 'g');
+const NO_LENGTH_BEFORE = /(\b(within|every|last|past|next|each|per|in|after)( the)?|\bexperience\s*:?|\b(notice|probation)( period)?( is| of|:)?)\s*$/, NO_LENGTH_AFTER = /^['’]?\s*(of\s+)?((prior|relevant|work|professional|industry|practical|hands-on)\s+)*(experience|exp\b|notice|vacation|holidays?|leave|probation|ago|old)/;
+function length(text: string): { low: number; high: number; unit: 'month' | 'week' } | null {
+  const m = [...text.matchAll(LENGTH)].find((x) => !NO_LENGTH_BEFORE.test(text.slice(0, x.index)) && !NO_LENGTH_AFTER.test(text.slice(x.index + x[0].length)));
+  return m ? { low: num(m[1]!), high: num(m[2] ?? m[1]!), unit: m[3] as 'month' | 'week' } : null;
+}
+
+// From when. "Apply by 15 January" and "graduating in June 2028" are not when the job starts.
+const STARTS = /\b(start\w*|begin\w*|join\w*|commenc\w*|onboard\w*|from|available)\b[^.;!?\n]{0,25}$/, NO_START = /\b(appl(y|ications?)|deadline|clos(es|ing)|last date|posted|updated|published|due|expires?|founded|since|graduat\w*|batch|pass(ing|ed)?[\s-]?outs?|valid|shortlist\w*|interviews?|results?)\b[^.;!?\n]{0,40}$/;
+const SEASONS = /\b(summer|winter|autumn|(?:fall|spring)(?= (?:20\d\d|intern|semester|term)))\b(?:[\s:–-]+(?:intern\w*|program\w*|training|of|semester|term))*[\s:–-]*(20\d\d)?/, FIRST: Record<string, number> = { spring: 2, summer: 5, autumn: 8, fall: 8, winter: 11 };
+const NOW = /(?<!\bapply )\b(asap|immediately|immediate|right away)\b|\b(start|join|begin|available)\w*\b.{0,25}\b(right now|this month)\b/, SOON = /\b(start|join|begin|available)\w*\b.{0,25}\bnext month\b/;
+function from(text: string, t: { year: number; month: number }): { month: number; year: number; what: string } | null {
+  const all = months(text), m = all.find((x) => STARTS.test(x.before)) ?? all.find((x) => !NO_START.test(x.before)), season = SEASONS.exec(text);
+  const found = m ? { ...m, what: '' } : season ? { month: FIRST[season[1]!]!, year: Number(season[2] ?? 0), what: season[1]! } : NOW.test(text) ? { month: t.month, year: t.year, what: 'right away' } : SOON.test(text) ? { month: (t.month + 1) % 12, year: t.year + (t.month === 11 ? 1 : 0), what: 'next month' } : null;
+  if (!found) return null;
+  const year = found.year || t.year + (found.month < t.month ? 1 : 0);
+  return { month: found.month, year, what: found.what === '' ? `${MONTHS[found.month]} ${year}` : season && !m ? `${found.what} ${year}` : found.what };
+}
+
+// "2027 batch", "graduating in 2027 or 2028", "class of 2028 or later"
+const YEARS = '20\\d\\d(?:\\s*(?:,? or|,? and|,|/|-|–|&|to)\\s*20\\d\\d)*', LEAVERS = 'batch(?:es)?|class|graduat\\w*|grads?|pass(?:ing|ed)?[\\s-]?outs?|yop';
+const BATCH = [new RegExp(`\\b(?:${LEAVERS})\\b([^\\d.;]{0,30})(${YEARS})([^.;,]{0,14})`), new RegExp(`()\\b(${YEARS})((?:\\s+\\w+){0,2}?\\s*(?:${LEAVERS})\\b)`)];
+function batch(text: string): { what: string; has: (year: number) => boolean } | null {
+  const m = BATCH.map((b) => b.exec(text)).find(Boolean);
+  if (!m) return null;
+  const [, lead = '', list = '', tail = ''] = m, years = (list.match(/20\d\d/g) ?? []).map(Number), low = Math.min(...years), high = Math.max(...years), what = list.replace(/\s*(-|–)\s*/g, ' to ');
+  if (/\b(later|onwards?|beyond|above)\b|^\s*\+/.test(tail) || /\bafter\b/.test(lead)) return { what: `${what} or later`, has: (y) => (/\bafter\b/.test(lead) ? y > low : y >= low) };
+  if (/\b(earlier|before)\b/.test(tail) || /\b(by|before|until)\b/.test(lead)) return { what: `${what} or earlier`, has: (y) => (/\bbefore\b/.test(lead) ? y < high : y <= high) };
+  return { what, has: (y) => (/\d\s*(-|–|to)\s*\d/.test(list) ? y >= low && y <= high : years.includes(y)) };
+}
 
 export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
-  const text = message.toLowerCase(), t = today(now), stack = stackOf(sheet.stack), checks: Check[] = [], say: string[] = [], read = new Set<string | null>();
+  const text = message.toLowerCase().replace(/[\u2018\u2019]/g, "'"), t = today(now), stack = stackOf(sheet.stack), checks: Check[] = [], say: string[] = [], read = new Set<string | null>();
+  const check = (line: string | null, what: string, ok: boolean | null, why: string, ...words: string[]) => { read.add(line); checks.push({ what, ok, why }); say.push(...words); };
 
+  // the tools, one by one
   const names: Names = { ...sheet.tools };
   for (const s of stack) if (!Object.keys(names).some((k) => k.toLowerCase() === s)) names[s] = [s];
-  const tools = find(message, names).map((x) => x.name), yes = tools.filter((x) => stack.includes(x.toLowerCase())), used = tools.filter((x) => !yes.includes(x) && sheet.used.has(x)), no = tools.filter((x) => !yes.includes(x) && !used.includes(x));
-  yes.forEach((x) => checks.push({ what: x, ok: true, why: sheet.used.has(x) ? `on her list, shows up in ${sheet.used.get(x)}` : 'on her list' }));
-  used.forEach((x) => checks.push({ what: x, ok: null, why: `not on her list, but it shows up in ${sheet.used.get(x)}` }));
-  no.forEach((x) => checks.push({ what: x, ok: false, why: 'not on her list' }));
-  if (tools.length) read.add(sheet.stack);
+  const hits = find(text, names), tools = hits.map((x) => x.name), yes = tools.filter((x) => stack.includes(x.toLowerCase()));
+  const either = new Set<string>(); // "Go, Java or Python": one of them is enough
+  hits.forEach((h, i) => {
+    if (!hits[i + 1] || !/^\s*,?\s*(and\/)?or\s*$/.test(text.slice(h.end, hits[i + 1]!.at))) return;
+    let first = i;
+    while (first > 0 && /^\s*,\s*$/.test(text.slice(hits[first - 1]!.end, hits[first]!.at))) first--;
+    const list = hits.slice(first, i + 2).map((x) => x.name);
+    if (list.some((x) => yes.includes(x))) list.filter((x) => !yes.includes(x)).forEach((x) => either.add(x));
+  });
+  const enough = tools.filter((x) => either.has(x)), used = tools.filter((x) => !yes.includes(x) && !either.has(x) && sheet.used.has(x)), no = tools.filter((x) => !yes.includes(x) && !either.has(x) && !used.includes(x));
   const shows = (x: string) => `it shows up in ${sheet.used.get(x)}`;
+  yes.forEach((x) => check(sheet.stack, x, true, sheet.used.has(x) ? `on her list, shows up in ${sheet.used.get(x)}` : 'on her list'));
+  enough.forEach((x) => check(sheet.stack, x, null, `not on her list, but you said "or"`));
+  used.forEach((x) => check(sheet.stack, x, null, `not on her list, but ${shows(x)}`));
+  no.forEach((x) => check(sheet.stack, x, false, 'not on her list'));
   if (tools.length === 1) say.push(yes[0] ? `${yes[0]} is on her list.` : used[0] ? `${used[0]} isn't on her list, but ${shows(used[0])}.` : `${no[0]} isn't on her list.`);
   else if (tools.length) {
     if (!yes.length) say.push(`None of those are on her list: ${and(tools)}.`, ...used.slice(0, 2).map((x) => `But ${x} shows up in ${sheet.used.get(x)}.`));
     else {
       say.push(yes.length < tools.length ? `${yes.length} of ${tools.length} ${yes.length === 1 ? 'is' : 'are'} on her list: ${and(yes)}.` : `${tools.length === 2 ? 'Both' : `All ${tools.length}`} are on her list: ${and(yes)}.`);
+      if (enough.length) say.push(`${and(enough)} ${enough.length === 1 ? "isn't" : "aren't"}, but you said "or".`);
       used.slice(0, 2).forEach((x) => say.push(`${x} isn't, but ${shows(x)}.`));
       if (no.length) say.push(`${and(no)} ${no.length === 1 ? "isn't" : "aren't"}.`);
     }
   }
 
   // how long, and from when
-  const [, least, most] = /(\d+) to (\d+) month/.exec(sheet.window ?? '') ?? [], starts = dates(sheet.window ?? '')[0];
-  const word = new RegExp(`\\b(\\d{1,2}|${NUMBERS.slice(1).join('|')})(?:\\s*(?:-|–|to)\\s*(\\d{1,2}))?[\\s-]*(month|week)s?\\b`).exec(text);
-  if (word && least && most) {
-    const n = Number(word[2] ?? (NUMBERS.includes(word[1]!) ? NUMBERS.indexOf(word[1]!) : word[1])), low = word[2] ? Number(word[1]) : n, week = word[3] === 'week', size = week ? n / 4.345 : n, small = week ? low / 4.345 : low;
-    const what = `${word[2] ? `${low} to ` : ''}${many(n, word[3]!)}`, wants = `the ${least} to ${most} ${week ? 'months ' : ''}she's looking for`;
+  const [, least, most] = /(\d+) to (\d+) month/.exec(sheet.window ?? '') ?? [], starts = dates(sheet.window ?? '')[0], long = length(text), begin = from(text, t);
+  if (long && least && most) {
+    const week = long.unit === 'week', size = week ? long.high / 4.345 : long.high, small = week ? long.low / 4.345 : long.low;
+    const what = `${long.low === long.high ? '' : `${long.low} to `}${many(long.high, long.unit)}`, wants = `the ${least} to ${most} ${week ? 'months ' : ''}she's looking for`, than = `${size > Number(most) ? 'longer' : 'shorter'} than ${wants}`;
     const ok = size >= Number(least) - 0.3 && small <= Number(most) + 0.3;
-    read.add(sheet.window);
-    checks.push({ what, ok: ok || null, why: ok ? `fits ${wants}` : `${size > Number(most) ? 'longer' : 'shorter'} than ${wants}` });
-    say.push(ok ? `${start(what)} fits ${wants}.` : `${start(what)} is ${size > Number(most) ? 'longer' : 'shorter'} than ${wants}, so ask her.`);
+    check(sheet.window, what, ok || null, ok ? `fits ${wants}` : than, ok ? `${start(what)} fits ${wants}.` : `${start(what)} is ${than}, so ask her.`);
   }
-  if (starts && starts.month !== null) {
-    const m = new RegExp(`\\b(${MONTHS.map((x) => `${x.slice(0, 3)}(?:${x.slice(3) || '(?!\\w)'})?`).join('|')})\\b\\.?,?\\s*(20\\d\\d)?`, 'i').exec(text), summer = /\bsummer\b\s*(20\d\d)?/.exec(text), soon = /\b(asap|immediately|immediate|right away|right now|this month)\b/.test(text) ? 0 : /\bnext month\b/.test(text) ? 1 : -1;
-    const plain = m && (m[1] !== 'may' || m[2] || /\b(from|in|start|starts|starting|begin|beginning|by|since|mid|early|late|end of|1st?|of)\s*$/.test(text.slice(0, m.index).trimEnd())) ? m : null;
-    const month = plain ? MONTHS.findIndex((x) => x.toLowerCase().startsWith(plain[1]!.slice(0, 3))) : summer ? 5 : soon >= 0 ? (t.month + soon) % 12 : -1;
-    if (month >= 0) {
-      const given = Number(plain?.[2] ?? summer?.[1] ?? 0), year = given || t.year + (month < t.month ? 1 : 0), at = year * 12 + month, from = starts.year * 12 + starts.month, last = from + (/ or /.test(starts.text) ? 1 : 0);
-      const what = plain ? `${MONTHS[month]} ${year}` : summer ? `summer ${year}` : soon ? 'next month' : 'right away', ok = at >= from && at <= last;
-      read.add(sheet.window);
-      checks.push({ what, ok: ok || null, why: ok ? 'when she wants to start' : `${at < from ? 'before' : 'after'} she wants to start: ${starts.text}` });
-      say.push(ok ? `${start(what)} is when she wants to start.` : `${start(what)} is ${at < from ? 'before' : 'after'} she wants to start, which is ${starts.text}.`);
-    }
+  if (begin && starts && starts.month !== null) {
+    const at = begin.year * 12 + begin.month, first = starts.year * 12 + starts.month, last = first + (/ or /.test(starts.text) ? 1 : 0), ok = at >= first && at <= last, side = at < first ? 'before' : 'after';
+    check(sheet.window, begin.what, ok || null, ok ? 'when she wants to start' : `${side} she wants to start: ${starts.text}`, ok ? `${start(begin.what)} is when she wants to start.` : `${start(begin.what)} is ${side} she wants to start, which is ${starts.text}.`);
   }
 
-  // where, and the things a sheet of facts can't settle
-  const place = find(message, Object.fromEntries(Object.entries(sheet.places).map(([n, p]) => [n, p.also])))[0];
-  if (place) {
-    const ahead = offset(HOME, now) - offset(sheet.places[place.name]!.zone, now), hours = `9:00 to 17:00 there is ${clock(540 + ahead)} to ${clock(1020 + ahead)} for her`;
-    checks.push({ what: place.name, ok: ahead ? null : true, why: ahead ? hours : 'the same time zone as hers' });
-    say.push(ahead ? `9:00 to 17:00 in ${place.name} is ${clock(540 + ahead)} to ${clock(1020 + ahead)} for her.` : `${place.name} is in her time zone.`);
+  // her studies
+  const still = `she is still a student${sheet.classOf ? `, class of ${sheet.classOf}` : ''}`, wanted = batch(text), hers = /CGPA is (.+?)\.?$/.exec(sheet.cgpa ?? '')?.[1];
+  if (wanted && sheet.classOf) {
+    const ok = wanted.has(Number(sheet.classOf));
+    check(sheet.student, `the ${wanted.what} batch`, ok, `she is in the class of ${sheet.classOf}`, ok ? `She is in the class of ${sheet.classOf}, so the batch fits.` : `She is in the class of ${sheet.classOf}, so the batch doesn't fit.`);
   }
-  if (sheet.student && /\b(bachelor|b\.?tech|undergrad|pursuing|enrolled|currently studying|degree in|final.year|students?)\b/.test(text)) read.add(sheet.student), checks.push({ what: 'a student', ok: true, why: `computer engineering${sheet.classOf ? `, class of ${sheet.classOf}` : ''}` });
-  const years = /(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?(?:years?|yrs?)\b/.exec(text);
-  if (years && /exp/.test(text) && sheet.student) {
-    read.add(sheet.student);
-    checks.push({ what: `${many(Number(years[1]), 'year')} of experience`, ok: null, why: `she is still a student${sheet.classOf ? `, class of ${sheet.classOf}` : ''}` });
-    say.push(`You asked for ${many(Number(years[1]), 'year')} of experience. She is still a student${sheet.classOf ? `, class of ${sheet.classOf}` : ''}.`);
+  const grade = /\b(c?gpa)\b[^.;\d]{0,25}(\d{1,2}(?:\.\d+)?)|(\d{1,2}(?:\.\d+)?)\s*(?:\+|or (?:above|more|higher)|and above|(?:\/|out of)\s*10)?\s*(c?gpa)\b/.exec(text);
+  if (grade && hers) {
+    const need = Number(grade[2] ?? grade[3]), scale = need <= 4 && (grade[1] ?? grade[4]) === 'gpa', ok = parseFloat(hers) >= need;
+    if (need <= 10) check(sheet.cgpa, `${scale ? 'GPA' : 'CGPA'} ${need}`, scale ? null : ok, scale ? `hers is ${hers}, on another scale` : `hers is ${hers}`, scale ? `Her CGPA is ${hers}, which is another scale.` : `Her CGPA is ${hers}, ${ok ? `and you asked for ${need}` : `but you asked for ${need}`}.`);
   }
+  if (sheet.student) {
+    const degree = /\b(bachelor|b\.?\s?tech|b\.?\s?e\b|b\.?\s?sc|undergrad\w*|degree)\b/.test(text);
+    if (!degree && /\b(ph\.?\s?d|doctora\w+|master's|masters|m\.?\s?tech|m\.?\s?sc|post-?\s?graduates?|mba)\b/.test(text)) check(sheet.student, "a master's or PhD", null, still);
+    else if (/\b(pursuing|enrolled|currently studying|undergrad\w*|final.year|pre-?final|students?)\b/.test(text)) check(sheet.student, 'a student', true, `computer engineering${sheet.classOf ? `, class of ${sheet.classOf}` : ''}`);
+    else if (degree) check(sheet.student, 'a degree', null, still);
+    const years = /(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?(?:years?|yrs?)\b[^.;\n]{0,45}?\bexp(?:erience|\b)|\bexp(?:erience|\b)[^.;\n\d]{0,20}(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?(?:years?|yrs?)\b/.exec(text), n = Number(years?.[1] ?? years?.[2] ?? 0);
+    if (years && n) check(sheet.student, `${many(n, 'year')} of experience`, null, still, `You asked for ${many(n, 'year')} of experience. ${start(still)}.`);
+  }
+
+  // where: office hours there, on her clock, in the month she would start
+  const month = begin ?? (starts && starts.month !== null ? { year: starts.year, month: starts.month } : null), day = month ? new Date(Date.UTC(month.year, month.month, 15, 12)) : now, zones = new Set<string>();
+  const cities = find(text, Object.fromEntries(Object.entries(sheet.places).map(([n, p]) => [n, p.also]))).filter((p) => { const z = sheet.places[p.name]!.zone; return !zones.has(z) && zones.add(z); });
+  for (const { name } of cities.slice(0, 3)) {
+    const { zone: z } = sheet.places[name]!, ahead = offset(HOME, day) - offset(z, day), hours = `${clock(540 + ahead)} to ${clock(1020 + ahead)} for her${month && offset(z, day) !== offset(z, now) ? ` in ${MONTHS[month.month]}` : ''}`;
+    check(null, name, ahead ? null : true, ahead ? `9:00 to 17:00 there is ${hours}` : 'the same time zone as hers', ahead ? `9:00 to 17:00 in ${name} is ${hours}.` : `${name} is in her time zone.`);
+  }
+
   const open = ASK_HER.flatMap(([words, what]) => (words.test(text) ? [what] : []));
-  open.forEach((what) => checks.push({ what, ok: null, why: 'not on my sheet, so ask her' }));
+  open.forEach((what) => check(null, what, null, 'not on my sheet, so ask her'));
   if (open.length) say.push(`My sheet says nothing about ${and(open)}, so ask her.`);
 
   if (!checks.length) return null;
