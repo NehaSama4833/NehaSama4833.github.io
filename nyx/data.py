@@ -469,7 +469,7 @@ class Teacher:
     def example(self, rng, whole=False):
         while True:
             topics, prev, wrap = [], None, True
-            if not whole and rng.random() < 0.22:
+            if not whole and rng.random() < 0.14:
                 q, topics, prev, wrap = self.plan(rng)
                 if prev is None and rng.random() < 0.5:
                     prev = rng.choice(self.names)
