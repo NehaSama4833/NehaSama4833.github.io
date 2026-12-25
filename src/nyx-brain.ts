@@ -5,7 +5,7 @@
 // What keeps her honest:
 //   1. She can only say a digit if it follows the same words on the fact sheet.
 //   2. Every sentence must be word for word from the fact sheet, or one she was taught in nyx/lessons.txt.
-//   3. She can't say the same sentence twice, and a question about two things gets something about both.
+//   3. She can't say the same sentence twice, and a question about two things gets the main fact about each.
 //   4. If an answer fails any of that, visitors get the fact-sheet lines themselves instead (or a fixed line, for small talk).
 
 type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; plain?: string };
@@ -30,6 +30,7 @@ export type Reply = {
 export type Options = { earlier?: string | null; now?: Date; random?: () => number };
 
 const LOOKS_LIKE_LINK = /https?:\/\/\S+/g;
+const TWO_THINGS = /\w (and|plus|also|&|\+) \w|\w ?[,;?] \w/;
 const PIECES = / ?[A-Za-z]+| ?[0-9]| ?[^\sA-Za-z0-9]|\s/gu;
 
 // Same steps as clean() in nyx/data.py. Keep the two in step.
@@ -255,8 +256,9 @@ export class Nyx {
     // 1. pick a topic
     const foreign = this.topics.findIndex((t) => t.id === 'hindi');
     if (!/[a-z0-9]/.test(text) && /\p{L}/u.test(question)) return done({ topic: 'hindi', text: this.topics[foreign]!.plain!, topics: [guess(foreign, 1)], source: 'nyx' }); // a script she can't read
-    const before = this.topics.findIndex((t) => t.id === earlier);
-    feed([...(before >= 0 ? [s['<prev>']!, lo + before] : []), s['<q>']!, ...this.encode(text).slice(0, 72), s['<look>']!]);
+    const before = this.topics.findIndex((t) => t.id === earlier), words = [s['<q>']!, ...this.encode(text).slice(0, 72), s['<look>']!];
+    // "cgpa and email" stands on its own, so what came before would only distract her
+    feed(before >= 0 && !(TWO_THINGS.test(text) && this.asksTwoThings(words)) ? [s['<prev>']!, lo + before, ...words] : words);
     const odds = softmax(mind.scores(lo, lo + count));
     const order = [...odds.keys()].sort((a, b) => odds[b]! - odds[a]!);
     const first = order[0]!;
@@ -266,10 +268,8 @@ export class Nyx {
     }
     const chosen = [first];
     feed([lo + first]);
-    const next = mind.scores(0, lo + count);
-    let more = s['<facts>']!;
-    for (let i = lo; i < lo + count; i++) if (next[i]! > next[more]!) more = i;
-    if (more >= lo && more !== lo + first) { chosen.push(more - lo); feed([more]); }
+    const more = this.second(mind.scores(0, lo + count), first);
+    if (more !== null) { chosen.push(more); feed([lo + more]); }
 
     // 2. read the fact sheet
     const found = chosen.map((i) => ({ facts: this.facts[i]!.filter((l) => l !== null), extra: this.workedOut(this.topics[i]!, text, now) }));
@@ -302,6 +302,25 @@ export class Nyx {
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);
   }
 
+  // After her first topic she can pick another one, or go straight to the facts.
+  private second(next: Float32Array, first: number): number | null {
+    const lo = this.header.special.length;
+    let more = this.special['<facts>']!;
+    for (let i = lo; i < lo + this.topics.length; i++) if (next[i]! > next[more]!) more = i;
+    return more >= lo && more !== lo + first ? more - lo : null;
+  }
+
+  private asksTwoThings(words: number[]): boolean {
+    const mind = this.thought(), lo = this.header.special.length, count = this.topics.length;
+    words.forEach((id) => mind.push(id));
+    const odds = softmax(mind.scores(lo, lo + count));
+    let first = 0;
+    odds.forEach((p, i) => { if (p > odds[first]!) first = i; });
+    if (odds[first]! < this.header.unsure) return false;
+    mind.push(lo + first);
+    return this.second(mind.scores(0, lo + count), first) !== null;
+  }
+
   // Rule 1 at the top of this file: a digit is only allowed right after the same two pieces that come before it on the fact sheet.
   private follows(facts: number[], said: number[], id: number): boolean {
     const same = (x: number | undefined, y: number | undefined) => y === undefined || (x !== undefined && this.list[x]!.trimStart() === this.list[y]!.trimStart());
@@ -321,11 +340,12 @@ export class Nyx {
   }
 }
 
-// Rule 3: never the same sentence twice, and when someone asks two things at once, something about both.
+// Rule 3: never the same sentence twice, and when someone asks two things at once, the main fact about each:
+// how that topic starts on the sheet. Her email address, not just "she replies within a day".
 function complete(answer: string, asked: string[][]): boolean {
   const told = sentences(answer);
   if (new Set(told).size < told.length) return false;
-  return asked.length < 2 || asked.every((facts) => !facts.length || facts.some((l) => sentences(l.replace(LOOKS_LIKE_LINK, '<link>')).some((s) => told.includes(s))));
+  return asked.length < 2 || asked.every((facts) => !facts.length || told.includes(sentences(facts[0]!.replace(LOOKS_LIKE_LINK, '<link>'))[0]!));
 }
 
 function choose(scores: Float32Array, warmth: number, random: () => number): number {

@@ -42,7 +42,7 @@ test('everything she says is on the fact sheet or in her lessons', () => {
 test('asked two things at once, she covers both and never repeats herself', () => {
   const things: [string, RegExp][] = [['cgpa', /CGPA is/], ['email', /nehasharma\.byte@/], ['diploma', /diploma/], ['which college', /NMIET/], ['when does she graduate', /class of 2028/]];
   for (const [a, sayA] of things) for (const [b, sayB] of things) if (a !== b) {
-    const { text, topic } = nyx.ask(`${a} and ${b}`, { random }), told = sentences(text);
+    const { text, topic } = nyx.ask(`${a} and ${b}`, { random, earlier: [null, 'internships', 'github', 'r:osen'][random() * 4 | 0] }), told = sentences(text); // cold, or in the middle of a chat
     if (!topic) continue; // asking back is fine
     assert.equal(new Set(told).size, told.length, `"${a} and ${b}" -> ${text}`);
     assert.match(text, sayA);
