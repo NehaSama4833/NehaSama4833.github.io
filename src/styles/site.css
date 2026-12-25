@@ -27,7 +27,7 @@ main{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:
 main{pointer-events:none}main>*{pointer-events:auto}
 header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
 header h1{margin:0;font:400 clamp(34px,4.6vw,56px)/1 "Instrument Serif",serif;letter-spacing:-.01em}
-header h1 em{color:var(--poppy)}
+header h1 em{color:#ee4527}html.dark header h1 em{color:var(--poppy)}
 header p{margin:0;font:400 13px "JetBrains Mono",monospace;color:var(--dim)}
 header p b{color:var(--ink);font-weight:500}
 
@@ -153,7 +153,7 @@ html.dark .rbs{background:rgba(0,0,0,.45)}
 .back{height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(21,23,58,.18);background:rgba(255,255,255,.75);cursor:pointer;font:500 14px Geist,sans-serif}
 .back:hover{border-color:var(--ink)}
 .vtop h2{margin:0;font:400 clamp(36px,5vw,64px)/1 "Instrument Serif",serif;letter-spacing:-.01em}
-.vtop h2 em{color:var(--poppy)}
+.vtop h2 em{color:#ee4527}html.dark .vtop h2 em{color:var(--poppy)}
 .vtop .st{font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
 .vtop .st b{color:var(--ink);font-weight:500}
 .vbody{position:relative;min-height:0;padding:8px clamp(16px,3vw,36px) clamp(16px,3vw,32px)}
@@ -510,10 +510,10 @@ html.dark .chartp{--night:#8f7bff;--push:#98a33e;--off:#55536e}html.dark .gl{bac
 .nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
 .nd2{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--dim)}
 .kn pre{margin:8px 0 0;font-size:12px;line-height:1.8;white-space:pre;overflow:auto}
-.ev h4{font-size:clamp(19px,1.7vw,24px)!important;line-height:1.15!important}
+.ev h3{font-size:clamp(19px,1.7vw,24px)!important;line-height:1.15!important}
 .node{position:relative;overflow:hidden;padding:16px 18px;display:grid;grid-template-rows:auto auto auto 1fr;animation:pop2 .5s backwards}
 .node .mono{font-size:12px;color:var(--dim)}
-.node h4,.ev h4{margin:8px 0 2px;font:400 clamp(22px,2.2vw,30px)/1.05 "Instrument Serif",serif}
+.node h3,.ev h3{margin:8px 0 2px;font:400 clamp(22px,2.2vw,30px)/1.05 "Instrument Serif",serif}
 .node .role{margin:0;font-size:14px;color:var(--dim)}
 .nv{align-self:end;display:flex;align-items:baseline;gap:8px}
 .nv b{font:400 clamp(36px,4vw,56px)/1 "Instrument Serif",serif;color:var(--ink)}
@@ -566,7 +566,7 @@ html.dark .fresh a{background:rgba(255,255,255,.05)}
 /* how she worked it out */
 .askchecks,.asksteps{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(21,23,58,.05);font-size:13px;line-height:1.45}
 .askchecks{list-style:none}.askchecks li{position:relative;padding:3px 0 3px 22px}.askchecks li::before{position:absolute;left:0;font-weight:700}.askchecks b{font-weight:600;margin-right:6px}.askchecks span,.asksteps li{color:var(--dim)}
-.askchecks .yes::before{content:"\2713";color:#546c16}.askchecks .no::before{content:"\2717";color:#c23a1e}.askchecks .maybe::before{content:"?";color:#6d55d8}
+.askchecks .yes::before{content:"\2713";color:#4c6212}.askchecks .no::before{content:"\2717";color:#c23a1e}.askchecks .maybe::before{content:"?";color:#6d55d8}
 .asksteps{padding-left:30px;font:400 12px/1.6 "JetBrains Mono",monospace}
 html.dark .askchecks,html.dark .asksteps{background:rgba(255,255,255,.06)}html.dark .askchecks .yes::before{color:#b9cc62}html.dark .askchecks .no::before{color:#ff8a70}html.dark .askchecks .maybe::before{color:#b9a3ff}
 .askgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ask .btn{white-space:nowrap}
