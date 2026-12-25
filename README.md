@@ -10,6 +10,7 @@ I didn't want a site that only lists what I built. So this one is a project too:
 - **The pod:** 7 containers (Projects, Socials, Research, Writing, Résumé, Contact, Community). Each one opens as a pipeline stage.
 - **Security:** the threat model lives at [/security/](https://nehavoc.dev/security/), linked from the pod/neha notebook.
 - **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click to let her roam again. Click her and ask about me, or paste a job ad and she checks it line by line. Her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/projects/nyx/). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).
+- **Try it yourself:** the [plumbline](https://nehavoc.dev/projects/plumbline/) and [mihari](https://nehavoc.dev/projects/mihari/) notebooks have a slider that runs the experiment again in your browser. Tests check that it agrees with the real results.
 - **Links:** every page, notebook and study has its own address, like [/projects/plumbline/](https://nehavoc.dev/projects/plumbline/) or [/research/osen/](https://nehavoc.dev/research/osen/). Each one is a real page with its own text and preview, so Google can read it and a shared link shows what it's about. The browser's Back button works everywhere, and old links with a `#` still open.
 - **Notebooks:** one per project, with diagrams drawn using Rough.js. Every number in them comes from the project's own repo.
 - **Night mode:** the darkness spreads out from the moon button.
@@ -41,6 +42,8 @@ The résumé people can download is made from my résumé doc: export the doc as
 npm test                 # data contract, links, layout, résumé and Nyx's honesty tests
 npm run exam             # grades Nyx on questions she never studied
 npm run ingest:fixtures  # run the pipeline on sample data, offline
+npm run claims           # is every number on this site still true in its repo?
+npm run previews         # redraw the preview cards after changing a result
 ```
 
 GitHub pauses scheduled runs if a repo has no activity for 60 days. If the nightly update stops, re-enable it from the Actions tab.
