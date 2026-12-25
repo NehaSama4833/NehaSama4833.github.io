@@ -1,9 +1,11 @@
 // The "ask Nyx" panel. It opens when someone clicks the robot, and only then is her brain downloaded.
 // Everything she says is put on the page as plain text, never as HTML.
 import type { Guess, Reply } from './nyx-brain.ts';
+import { isLetterRequest } from './letter.ts';
 
 type Site = {
   go: (view: string, item?: string | null) => void;
+  write: (text: string) => void; // to the Contact page, with what they want to tell Neha already filled in
   mood: (mood: string, ms: number) => void;
   moved: () => void; // the panel opened or closed, so the robot may need to step aside
 };
@@ -95,6 +97,12 @@ export function nyxChat(site: Site) {
     for (let i = 0; i < 3; i++) add(dots, 'i');
     site.mood('think', 4000);
     try {
+      if (isLetterRequest(question)) { // "draft a letter to ask neha if..." is a job for the Contact page, not a question
+        await write(b, "Happy to! I'll turn that into a letter, you can change anything you like, and it goes out from your own email.");
+        button(add(b, 'div', 'askgo'), 'btn', 'Write that letter', () => { close(false); site.write(question); });
+        offer(STARTERS.filter((q) => !asked.has(q)).slice(0, 2));
+        return;
+      }
       const reply = await think(question);
       speed.textContent = `${Math.round((reply.tokens / reply.ms) * 1000)} tok/s`;
       earlier = reply.topic ?? earlier;
