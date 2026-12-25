@@ -13,7 +13,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "exam": "node nyx/exam.ts",
-    "resume": "node scripts/resume.ts"
+    "resume": "node scripts/resume.ts",
+    "previews": "node scripts/previews.ts"
   },
   "engines": {
     "node": ">=22"

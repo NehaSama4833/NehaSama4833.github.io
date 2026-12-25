@@ -45,7 +45,7 @@ li::before{content:"•";position:absolute;left:0;color:#ff5a3c}
 </style><body>${body}</body></html>`;
 }
 
-function chrome(): string {
+export function chrome(): string {
   const found = [process.env.CHROME, '/opt/pw-browsers/chromium', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'].find((p) => p && existsSync(p));
   if (!found) throw new Error('Chrome not found. Put its path in the CHROME variable.');
