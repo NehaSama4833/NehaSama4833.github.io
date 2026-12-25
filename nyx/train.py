@@ -20,7 +20,7 @@ import data
 from model import Nyx
 from tokens import Tokens, learn_merges
 
-WEIGHT = {"question": 0.1, "topic": 6.0, "next": 1.5, "facts": 0.0, "answer": 1.0}
+WEIGHT = {"question": 0.1, "topic": 6.0, "next": 1.5, "about": 4.0, "facts": 0.0, "answer": 1.0}
 
 
 def to_ids(e, tok, whole):
@@ -38,7 +38,7 @@ def to_ids(e, tok, whole):
     add([s["<q>"]], 0)
     add(tok.encode(e["q"]) + [s["<look>"]], WEIGHT["question"])
     add([tok.topic(e["topics"][0])], WEIGHT["topic"])
-    add([tok.topic(t) for t in e["topics"][1:]] + [s["<facts>"]], WEIGHT["next"])
+    add([tok.topic(t) for t in e["topics"][1:]] + [s["<facts>"]], WEIGHT["about" if e["topics"][0].startswith("do:") else "next"])
     if not whole:
         return ids, worth
     for line in e["facts"]:
@@ -113,23 +113,37 @@ class Pile:
 
 
 @torch.no_grad()
-def topics(model, tok, questions):
-    """[(topic, how sure)] for [(question, earlier topic)]"""
+def picks(model, tok, questions):
+    """["certs" or "do:until certs"] for [(question, earlier topic)]: her topic, or her plan if the question needs thinking"""
     model.eval()
     lo, n, out = len(tok.special), len(tok.topics), []
+    plain = [i for i, t in enumerate(tok.topics) if not t.startswith("do:")]
     for q, prev in questions:
         ids = ([tok.id["<prev>"], tok.topic(prev)] if prev else []) + [tok.id["<q>"]] + tok.encode(data.clean(q)) + [tok.id["<look>"]]
-        p = model.logits(model(torch.tensor([ids]))[0, -1]).float()[lo : lo + n].softmax(-1)
-        out.append((tok.topics[int(p.argmax())], float(p.max())))
+        plan = [int(model.logits(model(torch.tensor([ids]))[0, -1]).float()[lo : lo + n].argmax())]
+        while tok.topics[plan[0]].startswith("do:") and len(plan) < 3:
+            ids.append(lo + plan[-1])
+            score = model.logits(model(torch.tensor([ids]))[0, -1]).float()
+            best = max((i for i in plain if i not in plan), key=lambda i: score[lo + i])
+            if score[lo + best] < score[tok.id["<facts>"]]:
+                break
+            plan.append(best)
+        out.append(" ".join(tok.topics[i] for i in plan))
     model.train()
     return out
 
 
+def right(got, want):
+    return got in want or any(t in want for t in got.split()[1:])
+
+
 def exam(model, tok, name="practice"):
+    """-> share right on the questions she answers from the sheet, the same for the ones that need thinking, and the misses"""
     paper = data.read_exam((data.HERE / f"exam/{name}.txt").read_text(encoding="utf8"))
-    got = topics(model, tok, [(q, prev) for q, _, prev in paper])
-    wrong = [(q, want, g, round(p, 2)) for (q, want, _), (g, p) in zip(paper, got) if g not in want]
-    return 1 - len(wrong) / len(paper), wrong
+    got = picks(model, tok, [(q, prev) for q, _, prev in paper])
+    marks = [(any(w.startswith("do:") for w in want), right(g, want), q, want, g) for (q, want, _), g in zip(paper, got)]
+    share = lambda steps: (lambda m: sum(m) / max(1, len(m)))([ok for s, ok, *_ in marks if s == steps])
+    return share(False), share(True), [(q, want, g) for _, ok, q, want, g in marks if not ok]
 
 
 def earlier(path):
@@ -180,8 +194,12 @@ def main():
         if a.resume:
             t, weights = earlier(Path(a.resume))
             swapped = [f"{old} is now {new}" for old, new in zip(t["topics"], teacher.names) if old != new]  # a topic can be swapped for another one in the same place
-            assert len(t["topics"]) == len(teacher.names) and len(swapped) <= 3, "the topics changed too much, so she has to start again: leave out --resume"
-            print(*swapped, sep="\n", flush=True)
+            added = teacher.names[len(t["topics"]):]  # and new ones can be added at the end of lessons.txt
+            assert len(t["topics"]) <= len(teacher.names) and len(swapped) <= 3, "the topics changed too much, so she has to start again: leave out --resume"
+            print(*swapped, *(f"new: {name}" for name in added), sep="\n", flush=True)
+            first, at, words_of = len(t["special"]), len(t["special"]) + len(t["topics"]), weights["embed.weight"]
+            fresh = words_of[first:at].mean(0) + 0.02 * torch.randn(len(added), words_of.shape[1])  # a new topic starts out as an average one
+            weights["embed.weight"] = torch.cat([words_of[:at], fresh, words_of[at:]])
             tok = Tokens(t["special"], teacher.names, t["chars"], [tuple(m) for m in t["merges"]])
         else:
             tok = Tokens(data.SPECIAL, teacher.names, chars, learn_merges(words, a.vocab - base))
@@ -201,8 +219,8 @@ def main():
     plain = [p for p in model.parameters() if p.dim() < 2]
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.05}, {"params": plain, "weight_decay": 0.0}], lr=a.lr, betas=(0.9, 0.98))
     learn(model, tok, opt, short, whole, a.minutes, a.lr, a, context, out / "nyx.pt")
-    score, wrong = exam(model, tok)
-    print(f"GRADED practice topics {100 * score:.1f}%", flush=True)
+    score, steps, wrong = exam(model, tok)
+    print(f"GRADED practice topics {100 * score:.1f}%  thinking {100 * steps:.1f}%", flush=True)
     for w in wrong:
         print("  wrong:", *w)
 
@@ -244,10 +262,10 @@ def learn(model, tok, opt, short, whole, minutes, top, a, context, file):
             looked = time.time()
             now = {k: v.detach().clone() for k, v in model.state_dict().items()}
             model.load_state_dict(slow)
-            score, _ = exam(model, tok)
+            score, steps, _ = exam(model, tok)
             model.load_state_dict(now)
             torch.save({"shape": model.shape, "weights": slow}, file)
-            print(f"step {step}  {100 * part:.0f}%  loss: topic {np.mean([l for i, l in enumerate(losses) if i % 3 != 2][-40:]):.3f} answer {np.mean([l for i, l in enumerate(losses) if i % 3 == 2][-20:]):.3f}  practice topics {100 * score:.1f}%  {seen / (time.time() - start):,.0f} tok/s", flush=True)
+            print(f"step {step}  {100 * part:.0f}%  loss: topic {np.mean([l for i, l in enumerate(losses) if i % 3 != 2][-40:]):.3f} answer {np.mean([l for i, l in enumerate(losses) if i % 3 == 2][-20:]):.3f}  practice topics {100 * score:.1f}%  thinking {100 * steps:.1f}%  {seen / (time.time() - start):,.0f} tok/s", flush=True)
     model.load_state_dict(slow)
     torch.save({"shape": model.shape, "weights": slow}, file)
     print(f"{file.name}: {step} steps, {seen:,} tokens", flush=True)
