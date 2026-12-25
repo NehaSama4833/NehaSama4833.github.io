@@ -20,6 +20,14 @@ test('the grades on file are real: some of them get marked again', () => {
   paper('steps').forEach((q, i) => { if (i % 6 === 0) assert.equal(mark(nyx, q), live[0]!.thinking?.[i], q.q); });
 });
 
+test('what the site and the model card say about her is what the registry says', () => {
+  const { results, thinking = '', invented } = live[0]!, one = (r: string, c = 'r') => (100 * share(r, c)).toFixed(1), app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), card = readFileSync(new URL('../nyx/README.md', import.meta.url), 'utf8');
+  assert.ok(app.includes(`${Math.round(100 * share(results, 'r'))}% right on questions she had never seen, and ${invented.found} of ${invented.answers} answers made up.`));
+  assert.ok(card.includes(`| ${one(results)}% | ${one(results, 'a')}% | ${one(results, 'w')}% |`), 'fresh paper');
+  assert.ok(card.includes(`| ${one(thinking)}% | ${one(thinking, 'a')}% | ${one(thinking, 'w')}% |`), 'thinking paper');
+  assert.ok(card.includes(`a separate check of ${invented.answers} answers`));
+});
+
 test('luck passes, a real drop does not', () => {
   const was = 'r'.repeat(200) + 'w'.repeat(31), now = (lost: number, won: number) => 'w'.repeat(lost) + 'r'.repeat(200 - lost) + 'r'.repeat(won) + 'w'.repeat(31 - won);
   assert.deepEqual(compare(was, was), { better: 0, worse: 0, luck: 1 });
