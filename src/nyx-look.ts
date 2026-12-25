@@ -26,7 +26,7 @@ export function lookInside(root: HTMLElement, draw: Draw): () => void {
     const cut = add(step(1, 'cuts it into pieces'), 'span', 'pcs');
     pieces.forEach((p) => add(cut, 'i', p.startsWith(' ') ? 'gap' : '', p.trim() || '·'));
     if (!pieces.length) add(cut, 'span', '', "nothing she can read");
-    const guess = step(2, 'guesses the topic'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const guess = step(2, reply.source === 'steps' && !reply.rule ? `makes a plan: ${reply.topics.map((t) => t.label).join(' + ')}` : 'guesses the topic'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'dia');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', topics.map((t) => `${t.label} ${percent(t.sure)}`).join(', '));
