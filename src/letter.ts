@@ -132,9 +132,11 @@ export function letterBody(text: string): string {
   return polish(/\b(she|her|neha)\b/i.test(plain) && !/\byou(rs?|'\w+)?\b/i.test(plain) ? toYou(plain) : plain);
 }
 
+// A job ad says "send your résumé and a cover letter" too, but that is for the person applying.
 export const isLetterRequest = (text: string): boolean => {
+  if (text.length > 250 || /\bcover letter\b/i.test(text)) return false;
   const t = tidy(text);
-  return t.split(' ').length > 4 && letterBody(t) !== '' && /\b(draft|write|compose|send|prepare)\b.*\b(letter|e-?mail|mail|message|note|invite|invitation)\b|^(?:please |pls |can you |could you )?(ask|tell|invite|message|email|write to) (her|neha)\b/i.test(t);
+  return t.split(' ').length > 4 && letterBody(t) !== '' && /\b(draft|write|compose|send|prepare)\b(?! (us|your)\b).*\b(letter|e-?mail|mail|message|note|invite|invitation)\b|^(?:please |pls |can you |could you )?(ask|tell|invite|message|email|write to) (her|neha)\b/i.test(t);
 };
 
 // ---------- the letter ----------

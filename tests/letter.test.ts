@@ -75,4 +75,5 @@ test('she works out what it is about', () => {
   assert.ok(wantsNoName("no thanks") && wantsNoName('anonymous') && !wantsNoName('Noah'));
   assert.ok(asksWhy('why do you need my name?') && saysNothing('ok') && saysNothing('9876543210') && !saysNothing('hire me') && !saysNothing(REAL));
   assert.ok(isLetterRequest(REAL) && isLetterRequest('can you ask her if she is free next week') && !isLetterRequest('what is her cgpa') && !isLetterRequest('write an email'));
+  for (const ad of ['We are hiring! Send your resume and a letter. Skills: Python', 'ML Intern at Acme. Python and AWS. Write a cover letter and email it to us.', `Intern wanted. ${'We build things. '.repeat(20)} Write an email to our team`]) assert.equal(isLetterRequest(ad), false, ad);
 });
