@@ -14,7 +14,7 @@ export type Version = {
   date: string;
   status: 'live' | 'retired' | 'never live';
   note: string;
-  brain: string;                                              // fingerprint of what she learned and the paper it was graded on
+  brain: string;                                              // fingerprint of what she learned and the papers it was graded on
   results: string;                                            // one letter per question on the fresh paper: r right, a asked back, w wrong topic
   thinking?: string;                                          // the same for the questions that need thinking (she learned that in v3)
   invented: { answers: number; found: number };               // sentences or numbers that are not on the sheet or in her lessons
@@ -33,7 +33,8 @@ export function fingerprint(brain: Uint8Array): string {
   const end = 4 + new DataView(brain.buffer, brain.byteOffset).getUint32(0, true);
   const { shape, unsure, special, chars, merges, topics, tensors } = JSON.parse(new TextDecoder().decode(brain.subarray(4, end))) as Nyx['header'];
   const learned = JSON.stringify([shape, unsure, special, chars, merges, topics.map((t) => t.id), tensors]);
-  return createHash('sha256').update(learned).update(brain.subarray(end)).update(text('exam/fresh.txt')).digest('hex').slice(0, 12);
+  const papers = text('exam/fresh.txt') + (topics.some((t) => t.id.startsWith('do:')) ? text('exam/steps.txt') : '');
+  return createHash('sha256').update(learned).update(brain.subarray(end)).update(papers).digest('hex').slice(0, 12);
 }
 
 export function open(file: Uint8Array): Nyx {
@@ -85,7 +86,7 @@ export function grounded(question: string, reply: Reply, nyx: Nyx): boolean {
 
 // Everything she says on all the papers, checked by code that shares nothing with the check inside nyx-brain.ts.
 export function invented(nyx: Nyx): { answers: number; found: number } {
-  const known = `${text('fact-sheet.md')} ${nyx.header.said.join(' ')} ${GONE}`.replace(/\s+/g, ' '), workedOut = /^(It's \d{1,2}:\d\d for her right now\.|.+ (is|isn't) on her list\.)$/;
+  const known = `${text('fact-sheet.md')} ${nyx.header.said.join(' ')} ${nyx.topics.map((t) => t.plain ?? '').join(' ')} ${GONE}`.replace(/\s+/g, ' '), workedOut = /^(It's \d{1,2}:\d\d for her right now\.|.+ (is|isn't) on her list\.)$/;
   const number = (n: string) => new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?!\\d)`).test(known);
   let answers = 0, found = 0;
   for (const name of ['practice', 'final', 'fresh', 'steps'] as const) for (const { q, earlier } of paper(name)) {
@@ -112,11 +113,11 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   const file = readFileSync(here('brain.bin')), all = versions(), live = all.find((v) => v.status === 'live')!, at = process.argv.indexOf('--release');
   if (at < 0) {
     const known = all.find((v) => v.brain === fingerprint(file));
-    console.log(known ? `nyx/brain.bin is ${known.version}, ${known.status}` : 'nyx/brain.bin is a new version. Release it with: node nyx/gate.ts --release v3 "what changed"');
+    console.log(known ? `nyx/brain.bin is ${known.version}, ${known.status}` : `nyx/brain.bin is a new version. Release it with: node nyx/gate.ts --release v${all.length + 1} "what changed"`);
     process.exit(known ? 0 : 1);
   }
   const [name = '', note = ''] = process.argv.slice(at + 1);
-  if (!name || !note || all.some((v) => v.version === name)) throw new Error('give it a new name and say what changed: --release v3 "what changed"');
+  if (!name || !note || all.some((v) => v.version === name)) throw new Error(`give it a new name and say what changed: --release v${all.length + 1} "what changed"`);
   const nyx = open(file), results = paper('fresh').map((q) => mark(nyx, q)).join(''), thinks = nyx.topics.some((t) => t.id.startsWith('do:'));
   const thinking = thinks ? paper('steps').map((q) => mark(nyx, q)).join('') : '', made = invented(nyx), { passed, why, gate } = verdict(live, results, made, thinking);
   console.log(`${name}: ${['r', 'a', 'w'].map((c, i) => `${(100 * share(results, c)).toFixed(1)}% ${['right', 'asked back', 'wrong topic'][i]}`).join(', ')}, made up ${made.found} of ${made.answers} answers`);

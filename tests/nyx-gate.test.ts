@@ -7,10 +7,10 @@ const file = readFileSync(new URL('../nyx/brain.bin', import.meta.url)), all = v
 
 test('the brain in this repo is the version that passed the release gate', () => {
   assert.equal(live.length, 1, 'exactly one version is live');
-  assert.equal(live[0]!.brain, fingerprint(file), 'this brain was never graded. Run: node nyx/gate.ts --release v3 "what changed"');
+  assert.equal(live[0]!.brain, fingerprint(file), 'this brain was never graded. Run: node nyx/gate.ts --release v4 "what changed"');
   assert.equal(live[0]!.invented.found, 0);
   const before = all.find((v) => v.version === live[0]!.gate?.against);
-  if (before) assert.equal(verdict(before, live[0]!.results, live[0]!.invented).passed, true);
+  if (before) assert.equal(verdict(before, live[0]!.results, live[0]!.invented, live[0]!.thinking).passed, true);
 });
 
 test('the grades on file are real: some of them get marked again', () => {
