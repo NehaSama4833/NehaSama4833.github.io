@@ -1,4 +1,5 @@
 // The "ask Nyx" panel. It opens when someone clicks the robot, and only then is her brain downloaded.
+// If she had to think in steps, the steps are shown under the answer.
 // Everything she says is put on the page as plain text, never as HTML.
 import type { Guess, Reply } from './nyx-brain.ts';
 import { isLetterRequest } from './letter.ts';
@@ -10,7 +11,7 @@ type Site = {
   moved: () => void; // the panel opened or closed, so the robot may need to step aside
 };
 
-export const STARTERS = ['What has she built?', 'Open to internships?', 'What is she working on now?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Are you ChatGPT?', 'How do I reach her?'];
+export const STARTERS = ['Check a job against her', 'What has she built?', 'What is she working on now?', 'Open to internships?', 'How long until her AWS exam?', '9am in New York, what time is that for her?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Are you ChatGPT?', 'How do I reach her?'];
 const SECTIONS: Record<string, string> = { projects: 'See her projects', research: 'See her research', resume: 'Open the résumé', contact: 'Write to Neha', community: 'See her community work', socials: 'See all her links', security: 'Open the Security page', writing: 'See her writing' };
 
 export function nyxChat(site: Site) {
@@ -61,9 +62,26 @@ export function nyxChat(site: Site) {
     }
   }
 
+  // How she worked it out: a job gets one line per requirement, everything else its steps in order.
+  function working(b: Element, { checks, steps }: Reply) {
+    if (checks?.length) {
+      const list = add(b, 'ul', 'askchecks');
+      for (const { what, ok, why } of checks) {
+        const row = add(list, 'li', ok ? 'yes' : ok === false ? 'no' : 'maybe');
+        row.setAttribute('aria-label', `${what}: ${ok ? 'yes' : ok === false ? 'no' : 'ask her'}, ${why}`);
+        add(row, 'b', '', what);
+        add(row, 'span', '', why);
+      }
+    } else if (steps?.length) {
+      const list = add(b, 'ol', 'asksteps');
+      for (const step of steps) add(list, 'li', '', step);
+    }
+  }
+
   // Under an answer: how she got there, a button to the matching part of the site, and any link from the fact sheet.
   function extras(b: Element, reply: Reply) {
-    add(b, 'div', 'mono asktrace', [...reply.topics.map((t) => t.label), `${Math.round(reply.topics[0]!.sure * 100)}% sure`, `${Math.round(reply.ms)} ms`, ...(reply.source === 'sheet' ? ['quoted from the fact sheet'] : [])].join(' · '));
+    working(b, reply);
+    add(b, 'div', 'mono asktrace', [...reply.topics.map((t) => t.label), `${Math.round(reply.topics[0]!.sure * 100)}% sure`, `${Math.round(reply.ms)} ms`, ...(reply.source === 'sheet' ? ['quoted from the fact sheet'] : reply.source === 'steps' ? ['worked out from the fact sheet'] : [])].join(' · '));
     const places = [...new Map(reply.topics.filter((t): t is Guess & { go: string } => !!t.go).map((t) => [t.go, t])).values()];
     if (!places.length && !reply.links.length) { down(); return; }
     const row = add(b, 'div', 'askgo');
@@ -106,7 +124,7 @@ export function nyxChat(site: Site) {
       const reply = await think(question);
       speed.textContent = `${Math.round((reply.tokens / reply.ms) * 1000)} tok/s`;
       earlier = reply.topic ?? earlier;
-      await write(b, reply.text);
+      await write(b, (reply.checks?.length ?? 0) > 3 ? reply.text.split(/(?<=\.) (?=[A-Z])/)[0]! : reply.text); // a long job ad: the headline, the list below has the rest
       if (reply.topic === 'care') { offer([]); return; } // someone having a hard time doesn't need statistics and suggestions
       if (reply.source !== 'ask') extras(b, reply);
       offer(next(reply));

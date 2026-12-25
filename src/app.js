@@ -229,7 +229,7 @@ const PROJ=[
   ['regress','Is a retrained model\'s drop a real regression or seed noise?','Comparing to one run falsely flagged 47% of clean retrains.',['200 seeded retrains|+ planted regressions','6 gates|naive · paired · noise · churn · class','calibrate|equal 5% false alarms']],
   ['tsunagi','Learns a data contract from training data, checks serving batches.','Structural bugs caught 99–100%; mild shift only 36–62%.',['training table','learn contract|types · ranges · nulls','serving batch|check + flag column']],
   ['driftbench','Five drift detectors, calibrated to the same false-alarm rate.','A default KS p<0.05 rule flagged 74% of clean streams.',['synthetic streams|known change point','PSI · KS · Wasserstein · MMD · z','calibrate → power']],
-  ['nyx','A tiny language model, trained from scratch, that answers questions about me in your browser.','87% right on questions she had never seen, and 0 of 927 answers made up.',['question|cut into pieces','topic|1 of 100, or she asks back','fact sheet|the only thing she may say','answer|every sentence checked']],
+  ['nyx','A tiny language model, trained from scratch, that answers questions about me in your browser.','87% right on questions she had never seen, and 0 of 927 answers made up.',['question|cut into pieces','plan|a topic, or steps to work out','fact sheet|the only thing she may use','answer|every sentence checked']],
   ['mihari','Monte Carlo study of canary rollout stopping rules.','Hourly peeking raises false rollbacks from 5% to ~22%.',['canary vs baseline|error rates','rules|fixed · naive peek · calibrated · SPRT','20,000 rollouts per cell']]]}
 ];
 const STAGES={
@@ -586,7 +586,7 @@ const NOTES={
 
  nyx:{date:'25 Dec 2026',title:'nyx',kanji:'= goddess of the night',q:'Can a language model be tiny enough for your browser and honest enough to talk about me?',
   why:'Chatbots make things up. One that talks about <span class="u">me</span> really can\'t. So Nyx may only say what\'s on <span class="hl">my fact sheet</span>, and she has to pass an exam before every release.',
-  sticky:['one topic: me. English only','combines sentences, can\'t reason','my own exam: real visitors are harder'],
+  sticky:['one topic: me. English only','thinks in five kinds of steps, no more','my own exam: real visitors are harder'],
   lab:true,repo:'NehaSama4833.github.io/tree/main/nyx'},
 
  fuuin:{date:'06 Nov 2026',title:'fuuin',kanji:'封印 = "seal"',q:'Can I tell if a model file is evil… without opening it?',
@@ -774,12 +774,13 @@ function learning(svg){ // her exam score during the first 40 minutes, from rand
  svg.appendChild(rc.linearPath(P.map(([m,p])=>[x(m),y(p)]),{stroke:'#7a63f5',strokeWidth:2.6,roughness:.5,bowing:.4}));
  [P[0],P[1],P.at(-1)].forEach(([m,p])=>svg.appendChild(rc.circle(x(m),y(p),11,{fill:'#ff5a3c',fillStyle:'solid',stroke:pen,strokeWidth:1.3,roughness:.6})));
  T(svg,x(P[0][0])+16,y(P[0][1])+1,`${Math.round(P[0][1])}% after 10 seconds`,{a:'start',c:red});T(svg,x(P[1][0])+16,y(P[1][1])+16,`${Math.round(P[1][1])}% after 2 minutes`,{a:'start',c:red});T(svg,x(40),y(97)+34,`${Math.round(P.at(-1)[1])}% after 40`,{a:'end',c:red})}
-function versionBars(svg){
- const rc=rough.svg(svg),few=small(svg),W=few?230:390,row=few?92:66;svg.setAttribute('viewBox',`0 0 ${few?390:600} ${VERSIONS.length*row}`);
- VERSIONS.forEach((v,i)=>{const y=i*row+6;let x=46;T(svg,0,y+22,v.version,{a:'start',s:27,w:700});
-  MARKS.forEach(([c,,fill])=>{const w=part(v,c)*W;svg.appendChild(rc.rectangle(x,y,w,28,{fill,fillStyle:c==='w'?'cross-hatch':'hachure',hachureGap:5,stroke:pen,strokeWidth:1.3,roughness:.9}));x+=w});
-  T(svg,60+W,y+21,v.status==='live'?'live now':v.status,{a:'start',s:23,w:700,c:v.status==='live'?red:'#7a7896'});
-  MARKS.forEach(([c,name,fill],j)=>{const k=few?[46,170,46][j]:[46,164,310][j],d=few&&j===2?22:0;svg.appendChild(rc.rectangle(k,y+37+d,11,11,{fill,fillStyle:'solid',stroke:pen,strokeWidth:1,roughness:.5}));T(svg,k+17,y+49+d,`${pct(part(v,c))} ${name}`,{a:'start',s:18,w:400,c:'#5b5a7a'})})})}
+function versionBars(svg){ // one row per version: how much of the exam she got right, and what happened with the rest
+ const rc=rough.svg(svg),few=small(svg),W=few?228:380,row=38,end=VERSIONS.length*row+4;svg.setAttribute('viewBox',`0 0 ${few?390:600} ${end+20}`);
+ VERSIONS.forEach((v,i)=>{const y=i*row+3;let x=46;T(svg,0,y+22,v.version,{a:'start',s:27,w:700});
+  MARKS.forEach(([c,,fill])=>{const w=part(v,c)*W;svg.appendChild(rc.rectangle(x,y,w,28,{fill,fillStyle:c==='w'?'cross-hatch':'hachure',hachureGap:c==='r'?7:5,stroke:pen,strokeWidth:1.3,roughness:.9}));x+=w});
+  svg.appendChild(rc.rectangle(54,y+4,62,20,{fill:'#fffdf6',fillStyle:'solid',stroke:'none'}));T(svg,85,y+20,pct(part(v,'r')),{s:20,w:700});
+  T(svg,60+W,y+21,v.status==='live'?'live now':v.status,{a:'start',s:23,w:700,c:v.status==='live'?red:'#7a7896'})});
+ MARKS.forEach(([,name,fill],j)=>{const k=(few?[46,116,212]:[46,126,236])[j];svg.appendChild(rc.rectangle(k,end+3,11,11,{fill,fillStyle:'solid',stroke:pen,strokeWidth:1,roughness:.5}));T(svg,k+17,end+15,name,{a:'start',s:18,w:400,c:'#5b5a7a'})})}
 function labPages(d){const g=NOW.gate,before=g?.against;
  return `<div class="pg"><span class="dt">${d.date}</span><h1>${d.title}<small>${d.kanji}</small></h1>
   <p style="margin-top:8px"><span class="q">${d.q}</span></p><p class="h">why I care</p><p>${d.why}</p>
@@ -788,7 +789,7 @@ function labPages(d){const g=NOW.gate,before=g?.against;
   <div class="pg"><p class="h" style="margin-top:0">how she learned</p><svg class="dia" id="learn" role="img" aria-label="Her score on a practice exam during the first training session: ${TRAINING.practice.map(([m,p])=>`${p}% after ${m} minutes`).filter((_,i)=>i%4===1||!i).join(', ')}, 97% after 40 minutes"></svg>
   <p class="side">Practice exam score, starting from random numbers. No GPU.</p>
   <p class="h">her versions</p><svg class="dia" id="vers" role="img" aria-label="${VERSIONS.map(v=>`${v.version}, ${v.status}: ${MARKS.map(([c,name])=>`${pct(part(v,c))} ${name}`).join(', ')}`).join('. ')}"></svg>
-  <p class="h">the release gate</p><ul class="gate"><li>made nothing up: <b>${NOW.invented.found} of ${NOW.invented.answers}</b> answers</li><li>at least 80% right on questions she never studied: <b>${pct(part(NOW,'r'))}</b></li>${g?`<li>not worse than ${before}, or the gap could be luck: better on ${g.better} questions, worse on ${g.worse}. <b>Luck does that 1 time in ${Math.round(1/g.luck)}.</b></li>`:''}</ul>
+  <p class="h">the release gate</p><ul class="gate"><li>made nothing up: <b>${NOW.invented.found} of ${NOW.invented.answers}</b> answers</li><li>at least 80% right on questions she never studied: <b>${pct(part(NOW,'r'))}</b></li>${NOW.thinking?`<li>at least 80% right when she has to think in steps: <b>${pct([...NOW.thinking].filter(x=>x==='r').length/NOW.thinking.length)}</b></li>`:''}${g?`<li>not worse than ${before}${g.worse>g.better?`, or the gap could be luck: better on ${g.better} questions, worse on ${g.worse}. <b>Luck does that 1 time in ${Math.round(1/g.luck)}.</b>`:`: better on <b>${g.better}</b> questions, worse on ${g.worse}`}</li>`:''}</ul>
   <p class="side" style="margin-top:6px">Why not just "higher score wins"? <a href="#projects/regress">regress</a> taught me that two scores always differ a little. Only a gap too big to be luck stops a release.</p>
   <div class="sticky"><span class="tape"></span><b>honest limits</b>${[...d.sticky,`off topic about 1 time in ${Math.round(1/part(NOW,'w'))}`].map(x=>`– ${x}<br>`).join('')}</div>
   <a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a></div>`}

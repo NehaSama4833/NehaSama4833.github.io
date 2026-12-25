@@ -4,10 +4,10 @@ import type { Guess, Look } from './nyx-brain.ts';
 
 type Draw = (svg: SVGSVGElement, topics: Guess[], needs: number) => void; // the hand-drawn bars
 
-const TRY = ['cgpa and email', 'what did osen find', 'who won the match', 'zxcvbn'];
+const TRY = ['whats her cgpa', 'how long until devconf', '9am in new york', 'zxcvbn'];
 
 export function lookInside(root: HTMLElement, draw: Draw): () => void {
-  root.innerHTML = `<form class="lookin"><input value="whats her cgpa" maxlength="160" autocomplete="off" aria-label="A question for Nyx"><button type="submit">think</button></form>
+  root.innerHTML = `<form class="lookin"><input value="we need python and go" maxlength="160" autocomplete="off" aria-label="A question for Nyx"><button type="submit">think</button></form>
   <p class="try">or try ${TRY.map((q) => `<button type="button">${q}</button>`).join(' ')}</p><div class="steps" aria-live="polite"></div>`;
   const form = root.querySelector('form')!, box = root.querySelector('input')!, steps = root.querySelector<HTMLElement>('.steps')!;
   let brain: Worker | null = null, asked = 0;
@@ -31,12 +31,15 @@ export function lookInside(root: HTMLElement, draw: Draw): () => void {
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', topics.map((t) => `${t.label} ${percent(t.sure)}`).join(', '));
     guess.append(svg);
-    draw(svg, topics, needs);
+    draw(svg, reply.steps?.length ? topics.slice(0, 3) : topics, needs);
     const fact = step(3, 'reads my fact sheet');
     add(fact, 'span', read.length ? 'line' : '', !reply.topic ? `not yet, she has to be ${percent(needs)} sure first` : read.length ? read.join(' ') : 'nothing on it about this');
-    const said = step(4, reply.topic ? 'answers' : 'asks back');
+    if (reply.steps?.length) {
+      add(step(4, 'works it out'), 'span', '', reply.steps.join(' → '));
+    }
+    const said = step(steps.childElementCount + 1, reply.topic ? 'answers' : 'asks back');
     add(said, 'span', 'said', reply.text);
-    add(said, 'small', '', `${Math.round(reply.ms)} ms${reply.source === 'sheet' ? ', word for word from the sheet' : ''}`);
+    add(said, 'small', '', `${Math.round(reply.ms)} ms${reply.source === 'sheet' ? ', word for word from the sheet' : reply.source === 'steps' ? ', she planned it and code did the sums' : ''}`);
   }
 
   function ask(question: string) {
