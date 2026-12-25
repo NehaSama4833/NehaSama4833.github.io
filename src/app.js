@@ -325,7 +325,7 @@ function research(){
  const rb=$('rb'),rbp=$('rbp'),behind=[vb.firstElementChild,view.querySelector('.vtop')];
  window.closeBrief=()=>{rb.classList.remove('on');behind.forEach(b=>b.inert=false);setTimeout(()=>{if(!rb.classList.contains('on'))rb.hidden=true},300)};
  window.openBrief=n=>{const r=RUNS.find(x=>x[0]===n),d=B[n],run=r[1]==='run',mx=d.bars?Math.max(...d.bars.map(b=>b[1]))||1:1;
-  rbp.innerHTML=`<header><div><b class="mono">${n}</b> <span class="mono k">${d.m}</span></div><button class="x" id="rbx" aria-label="Close brief">×</button></header>
+  rbp.innerHTML=`<header><div><b class="mono">${n}</b> <span class="mono k">${d.m}</span></div><button class="copylink mono" type="button">copy link</button><button class="x" id="rbx" aria-label="Close brief">×</button></header>
   <span class="pill ${r[1]}">${run?'running · no public repo yet':'finished · '+d.run}</span>
   <h3 id="rbq">${d.q}</h3>
   ${run?`<p class="lbl">why it matters</p><p>${d.why}</p><p class="lbl">where it is now</p><p>${d.now}</p><p class="note">I\'ll share the results once I trust them. No numbers until then!</p>`:
@@ -661,6 +661,13 @@ window.up=()=>{
  history.replaceState(null,'',routePath({view:at.item?at.view:null,item:null}));sync();
 };
 addEventListener('popstate',sync);addEventListener('hashchange',sync);
+// "copy link" in a notebook or a study: the phone's own share sheet if there is one, or else the clipboard
+document.addEventListener('click',async e=>{
+ const b=e.target.closest?.('.copylink');if(!b)return;
+ const url=location.origin+location.pathname;let done='link copied ✓';
+ try{if(matchMedia('(pointer:coarse)').matches&&navigator.share){await navigator.share({title:document.title,url});done='copy link'}else await navigator.clipboard.writeText(url)}catch(err){if(err?.name==='AbortError')return;done=url.replace(/^https?:\/\//,'')}
+ b.textContent=done;clearTimeout(b.again);b.again=setTimeout(()=>{b.textContent='copy link'},2200);
+});
 // a link to another page of this site opens it right here, unless someone wants it in a new tab
 document.addEventListener('click',e=>{
  const a=e.target.closest?.('a[href]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')||a.origin!==location.origin)return;

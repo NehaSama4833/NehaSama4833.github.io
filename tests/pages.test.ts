@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { SITE, data, fill } from '../scripts/pages.ts';
+import { SITE, data, fill, preview } from '../scripts/pages.ts';
 import { PAGES, pageOf } from '../src/pages.ts';
 import { NOTES } from '../src/notes.ts';
 import { RUNS } from '../src/catalog.ts';
@@ -47,4 +47,14 @@ test('the menu in the page and the list of pages agree', () => {
   const menu = [...shell.matchAll(/<a class="ctr" data-id="(\w+)" href="([^"]+)"/g)];
   assert.equal(menu.length, 7);
   for (const [, id, href] of menu) assert.equal(PAGES.find((p) => p.view === id && !p.item)?.path, href);
+});
+
+test('every page has a preview of the right size (make them with: npm run previews)', () => {
+  for (const page of PAGES) {
+    const file = here(`public${preview(page)}`);
+    assert.ok(existsSync(file), `${page.path} has no preview yet`);
+    const jpg = readFileSync(file), at = jpg.findIndex((b, i) => b === 0xff && (jpg[i + 1] === 0xc0 || jpg[i + 1] === 0xc2)); // where a JPG says how big it is
+    assert.deepEqual([jpg.readUInt16BE(at + 7), jpg.readUInt16BE(at + 5)], [1200, 630], page.path);
+    assert.ok(jpg.length < 200_000, `${page.path}: ${Math.round(jpg.length / 1000)} KB`);
+  }
 });
