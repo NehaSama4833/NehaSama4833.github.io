@@ -4,7 +4,7 @@ import type { Guess, Look } from './nyx-brain.ts';
 
 type Draw = (svg: SVGSVGElement, topics: Guess[], needs: number) => void; // the hand-drawn bars
 
-const TRY = ['whats her cgpa', 'how long until she graduates', '9am in new york', 'zxcvbn'];
+const TRY = ['whats her cgpa', 'how long until she graduates', '9am in new york', 'is she free'];
 
 export function lookInside(root: HTMLElement, draw: Draw): () => void {
   root.innerHTML = `<form class="lookin"><input value="we need python and go" maxlength="160" autocomplete="off" aria-label="A question for Nyx"><button type="submit">think</button></form>

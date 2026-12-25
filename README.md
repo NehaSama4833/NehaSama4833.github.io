@@ -8,9 +8,9 @@ I didn't want a site that only lists what I built. So this one is a project too:
 
 - **Home:** about 1,500 words that swarm into shapes. Move your cursor through them.
 - **The pod:** 7 containers (Projects, Socials, Research, Writing, Résumé, Contact, Community). Each one opens as a pipeline stage.
-- **Security:** the threat model lives at [/#security](https://nehavoc.dev/#security), linked from the pod/neha notebook.
-- **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click to let her roam again. Click her and ask about me, or paste a job ad and she checks it line by line. Her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/#projects/nyx). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).
-- **Links:** every section, notebook and research brief has its own address, like [/#research](https://nehavoc.dev/#research) or [/#projects/plumbline](https://nehavoc.dev/#projects/plumbline). Back closes whatever is open.
+- **Security:** the threat model lives at [/security/](https://nehavoc.dev/security/), linked from the pod/neha notebook.
+- **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click to let her roam again. Click her and ask about me, or paste a job ad and she checks it line by line. Her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/projects/nyx/). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).
+- **Links:** every page, notebook and study has its own address, like [/projects/plumbline/](https://nehavoc.dev/projects/plumbline/) or [/research/osen/](https://nehavoc.dev/research/osen/). Each one is a real page with its own text and preview, so Google can read it and a shared link shows what it's about. The browser's Back button works everywhere, and old links with a `#` still open.
 - **Notebooks:** one per project, with diagrams drawn using Rough.js. Every number in them comes from the project's own repo.
 - **Night mode:** the darkness spreads out from the moon button.
 
@@ -53,7 +53,7 @@ GitHub pauses scheduled runs if a repo has no activity for 60 days. If the night
 - Nyx can only state what's on [her fact sheet](nyx/fact-sheet.md), and a test blocks the deploy if that breaks.
 - Another test reads the résumé PDF and blocks the deploy if there's a phone number in it.
 
-The full threat model, including what's still open, is on the site's [Security page](https://nehavoc.dev/#security). Found something? Email me at nehasharma.byte@gmail.com with "Security report" in the subject. I'll reply within a day.
+The full threat model, including what's still open, is on the site's [Security page](https://nehavoc.dev/security/). Found something? Email me at nehasharma.byte@gmail.com with "Security report" in the subject. I'll reply within a day.
 
 ## Where it's at
 

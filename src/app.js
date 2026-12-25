@@ -4,11 +4,12 @@ import rough from 'roughjs';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import TALKS_SRC from '../content/talks.json';
-import { parseRoute, routeHash } from './route.ts';
+import { parseRoute, routePath } from './route.ts';
+import { ITEMS, pageOf } from './pages.ts';
 import { pickSpot } from './nyx-spot.ts';
 import { spread } from './spread.ts';
 import { NOTES } from './notes.ts';
-import { PROJ, EXTRA, RUNS, BRIEFS as B } from './catalog.ts';
+import { PROJ, EXTRA, HOOK, START, RUNS, BRIEFS as B } from './catalog.ts';
 import { nyxChat } from './nyx-chat.ts';
 import { lookInside } from './nyx-look.ts';
 import VERSIONS from '../nyx/versions.json';
@@ -48,7 +49,6 @@ const S=[
  {id:'contact',n:'Contact',img:'inbox:open',c:'#15173a',shape:'HELLO'},
  {id:'community',n:'Community',img:'cluster:prod',c:'#ff8fc7',shape:'TEAM'}
 ];
-$('ctrs').innerHTML=S.map(s=>`<button class="ctr" data-id="${s.id}" style="--c:${s.c}"><span class="dot"></span><span class="nm">${s.n}<small>${s.img}</small></span><span class="tag">exec ↗</span></button>`).join('');
 
 const cv=$('swarm'),cx=cv.getContext('2d');
 let Wd=0,Ht=0,dpr=Math.min(devicePixelRatio,2);
@@ -116,13 +116,14 @@ function draw(t){
 morph('NEHA');requestAnimationFrame(draw);
 document.fonts?.ready.then(()=>{if(!locked)morph(shape)});
 
-$('ctrs').addEventListener('click',e=>{const b=e.target.closest('.ctr');if(b)window.go(b.dataset.id)});
 const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Hiring? Click me and paste your job ad, I\'ll check it.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'};
 window.nyxGreet=id=>nyxSay(GREET[id]);
 
 const nyxEl=$('nyx');
 if(LIVE){const f=document.querySelector('#pod .foot');if(f)f.textContent=`${$('ctrs').children.length}/${$('ctrs').children.length} containers ready · synced ${fmtDay(LIVE.syncedAt)}`}
-const NP={sc:1,x:innerWidth+160,y:innerHeight*.35,vx:0,vy:0,tx:innerWidth*.55,ty:innerHeight*.3,last:0,hold:0};window.NP=NP;
+// on the home page she comes in from the left, so she never flies across the menu
+const fromLeft=innerWidth>820&&!parseRoute(location.pathname,ITEMS).view&&!parseRoute(location.hash,ITEMS).view;
+const NP={sc:1,x:fromLeft?-160:innerWidth+160,y:innerHeight*.35,vx:0,vy:0,tx:innerWidth*(fromLeft?.42:.55),ty:innerHeight*.3,last:0,hold:0};window.NP=NP;
 function goTo(x,y,hold=0,force){if(NP.pin&&!force)return;NP.tx=Math.max(70,Math.min(innerWidth-70,x));NP.ty=Math.max(110,Math.min(innerHeight-110,y));NP.last=performance.now();NP.hold=hold}
 // The corner she parks in: beside the round buttons, or just above the pod on a phone's home page.
 function corner(){
@@ -207,7 +208,11 @@ thBtn.onclick=()=>{
 window.nyxPinned=on=>pkBtn.setAttribute('aria-pressed',on);
 pkBtn.onclick=()=>window.nyxPark(!NP.pin);
 window.nyxPark=on=>{if(on){NP.pin=2;settle();nyxSay('I\'ll sit in the corner. Drag me back whenever you want.')}else{NP.pin=0;NP.hold=0;NP.last=0;settle();nyxSay('Yay, free again!')}window.nyxPinned?.(!!on)};
-setTimeout(()=>{if(!window.viewOpen)nyxSay(`Hi, I'm Nyx! Pick anything from the pod ${innerWidth<=820?'below':'on the right'}, or click me and ask.`)},1800);
+// she says hello once she's there, not on the way
+let waits=12;setTimeout(function hello(){
+ if(window.viewOpen)return;
+ if(waits-->0&&Math.hypot(NP.tx-NP.x,NP.ty-NP.y)>240)return setTimeout(hello,300);
+ nyxSay(`Hi, I'm Nyx! Pick anything from the pod ${innerWidth<=820?'below':'on the right'}, or click me and ask.`)},1800);
 setTimeout(()=>{if(!NP.pin&&!NP.tuck&&!chat.box())nyxSay('Psst, if I\'m ever in your way, just drag me somewhere else.')},9000);
 }
 // ---- section ----
@@ -230,7 +235,7 @@ const clear=()=>{timers.forEach(clearInterval);timers=[]};
 
 function projects(){
  const fresh=(LIVE?.github.portfolio||[]).filter(r=>!window.hasNote?.(r.name)&&r.name.toLowerCase()!=='nehasama4833.github.io'&&r.url.startsWith('https://github.com/NehaSama4833/')).slice(0,4);
- vb.innerHTML='<div id="graph"><svg aria-hidden="true"></svg></div><p class="ghint">Pick any bubble to open my notes on it.</p>'+(fresh.length?`<aside class="fresh card" aria-label="New projects from GitHub"><p class="lbl">fresh from GitHub · added automatically</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?`<span>${escHTML(r.description)}</span>`:''}<small class="mono">${escHTML([r.language,'updated '+fmtDay(r.updated)].filter(Boolean).join(' · '))}</small></a>`).join('')}<p class="mono note">notebook coming when it's ready</p></aside>`:'');
+ vb.innerHTML='<div id="graph"><svg aria-hidden="true"></svg></div><p class="ghint">Pick any bubble to open my notes on it. Only got two minutes? Start with the ones marked <b>★</b></p>'+(fresh.length?`<aside class="fresh card" aria-label="New projects from GitHub"><p class="lbl">fresh from GitHub · added automatically</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?`<span>${escHTML(r.description)}</span>`:''}<small class="mono">${escHTML([r.language,'updated '+fmtDay(r.updated)].filter(Boolean).join(' · '))}</small></a>`).join('')}<p class="mono note">notebook coming when it's ready</p></aside>`:'');
  const g=$('graph'),svg=g.querySelector('svg');
  g.insertAdjacentHTML('beforeend','<button class="nd hub" tabindex="-1" style="left:50%;top:50%">neha</button>');
  function layout(){
@@ -238,7 +243,7 @@ function projects(){
   const list=SMALL.matches;g.classList.toggle('list',list);
   if(list){ // no room to scatter 13 bubbles on a phone, so each group becomes a branch you can scroll
    svg.innerHTML='';
-   g.insertAdjacentHTML('beforeend',PROJ.map(cl=>`<div class="branch" style="--cc:${cl.cc}"><span class="nd cl">${cl.c}</span>${cl.items.map(it=>`<button class="nd" data-r="${it[0]}">${it[0]}</button>`).join('')}</div>`).join('')+'<div class="branch"><button class="nd self" data-r="pod-neha">pod/neha<small>this website · you are here</small></button></div>');
+   g.insertAdjacentHTML('beforeend',PROJ.map(cl=>`<div class="branch" style="--cc:${cl.cc}"><span class="nd cl">${cl.c}</span>${cl.items.map(it=>`<button class="nd${START.includes(it[0])?' first':''}" data-r="${it[0]}">${it[0]}<small>${HOOK[it[0]]||''}</small></button>`).join('')}</div>`).join('')+'<div class="branch"><button class="nd self" data-r="pod-neha">pod/neha<small>this website · you are here</small></button></div>');
    return;
   }
   const W=g.clientWidth,H=g.clientHeight,cx=W*.47,cy=H*.5,R=Math.min(W*.27,H*.3),r=Math.min(W*.17,H*.27);
@@ -250,7 +255,7 @@ function projects(){
    const n=cl.items.length,spread=Math.PI*(n>4?1.25:.95);
    cl.items.forEach((it,i)=>{
     const b=a-spread/2+spread*(n===1?.5:i/(n-1)),px=Math.max(70,Math.min(W-70,x+Math.cos(b)*r)),py=Math.max(30,Math.min(H-30,y+Math.sin(b)*r*.9));
-    add(px,py,`<button class="nd" data-r="${it[0]}" style="animation-delay:${.5+ci*.15+i*.06}s,${(i+ci)*.7}s">${it[0]}<small>${cl.c.toLowerCase()}</small></button>`,n=>`<path d="M${group.x},${group.y} L${n.x},${n.y}" style="animation-delay:${.4+i*.08}s"/>`);
+    add(px,py,`<button class="nd${START.includes(it[0])?' first':''}" data-r="${it[0]}" style="animation-delay:${.5+ci*.15+i*.06}s,${(i+ci)*.7}s">${it[0]}<small>${HOOK[it[0]]||cl.c.toLowerCase()}</small></button>`,n=>`<path d="M${group.x},${group.y} L${n.x},${n.y}" style="animation-delay:${.4+i*.08}s"/>`);
    });
   });
   add(Math.min(W-100,W*.88),H*.5,'<button class="nd self" data-r="pod-neha" style="animation-delay:.9s,1.4s">pod/neha<small>this website · you are here</small></button>',n=>`<path class="self" d="M${cx},${cy} Q${(cx+n.x)/2},${cy+40} ${n.x},${n.y}"/>`);
@@ -524,7 +529,6 @@ const escHTML=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const vbg=b=>document.documentElement.classList.contains('dark')?b.replace(/(#[0-9a-f]{6}),transparent/gi,'$140,transparent').replace(/,#[0-9a-f]{6}$/i,',#06071a'):b;
 window.onTheme=()=>{if(curId&&view.classList.contains('on'))view.style.setProperty('--vbg',vbg(STAGES[curId].bg))};
 const R={projects,socials,research,writing,resume,contact,community,security};
-window.SECTIONS={...Object.fromEntries(Object.keys(R).map(id=>[id,[]])),projects:[...PROJ.flatMap(c=>c.items.map(it=>it[0])),'pod-neha'],research:RUNS.map(r=>r[0])};
 window.openView=id=>{
  const s=STAGES[id],r=(document.querySelector(`.ctr[data-id="${id}"]`)||$('pod')).getBoundingClientRect(); // Security has a page but no button
  view.style.setProperty('--ox',(r.left+r.width/2)+'px');view.style.setProperty('--oy',(r.top+r.height/2)+'px');
@@ -599,7 +603,7 @@ function labPages(d){const g=NOW.gate,before=g?.against;
   <p class="side">Practice exam score, starting from random numbers. No GPU.</p>
   <p class="h">her versions</p><svg class="dia" id="vers" role="img" aria-label="${VERSIONS.map(v=>`${v.version}, ${v.status}: ${MARKS.map(([c,name])=>`${pct(part(v,c))} ${name}`).join(', ')}`).join('. ')}"></svg>
   <p class="h">the release gate</p><ul class="gate"><li>made nothing up: <b>${NOW.invented.found} of ${NOW.invented.answers}</b> answers</li><li>at least 80% right on questions she never studied: <b>${pct(part(NOW,'r'))}</b></li>${NOW.thinking?`<li>at least 80% right when she has to think in steps: <b>${pct([...NOW.thinking].filter(x=>x==='r').length/NOW.thinking.length)}</b></li>`:''}${g?`<li>not worse than ${before}${g.worse>g.better?`, or the gap could be luck: better on ${g.better} questions, worse on ${g.worse}. <b>Luck does that 1 time in ${Math.round(1/g.luck)}.</b>`:`: better on <b>${g.better}</b> questions, worse on ${g.worse}`}</li>`:''}</ul>
-  <p class="side" style="margin-top:6px">Why not just "higher score wins"? <a href="#projects/regress">regress</a> taught me that two scores always differ a little. Only a gap too big to be luck stops a release.</p>
+  <p class="side" style="margin-top:6px">Why not just "higher score wins"? <a href="/projects/regress/">regress</a> taught me that two scores always differ a little. Only a gap too big to be luck stops a release.</p>
   <div class="sticky"><span class="tape"></span><b>honest limits</b>${[...d.sticky,`off topic about 1 time in ${Math.round(1/part(NOW,'w'))}`].map(x=>`– ${x}<br>`).join('')}</div>
   <a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a></div>`}
 let stopLooking=null;
@@ -629,10 +633,11 @@ $('nbback').onclick=()=>window.up();
 
 // ---- addresses: every section, notebook and brief has its own link, and Back closes what's open ----
 {
-const $=id=>document.getElementById(id),home=document.querySelector('main'),HOME_TITLE=document.title;
+const $=id=>document.getElementById(id),home=document.querySelector('main');
 let at=null,leaving=false;
 function sync(){
- const landing=!at,from=at||{view:null,item:null},to=parseRoute(location.hash,window.SECTIONS),moved=to.view!==from.view,item=moved||to.item!==from.item;
+ const old=parseRoute(location.hash,ITEMS);if(old.view)history.replaceState(history.state,'',routePath(old)); // a link from before pages had real addresses
+ const landing=!at,from=at||{view:null,item:null},to=parseRoute(location.pathname,ITEMS),moved=to.view!==from.view,item=moved||to.item!==from.item;
  at=to;leaving=false;
  if(item&&from.item)from.view==='projects'?window.closeNote():window.closeBrief();
  // whatever is covered up can't be tabbed into or read out
@@ -641,21 +646,27 @@ function sync(){
  if(moved)to.view?window.openView(to.view):window.closeView();
  if(item&&to.item)note?window.openNote(to.item):window.openBrief(to.item);
  window.nyxSettle();
- document.title=to.view?`${to.item||$('vtitle').firstChild.data.trim()} · Neha Sharma`:HOME_TITLE;
+ document.title=pageOf(to).title;
  // the keyboard follows: into what just opened, or back to what opened the thing that just closed
  if(landing||!item)return;
  if(!to.view)(home.querySelector(`[data-id="${from.view}"]`)||home.querySelector('.ctr')).focus();
  else if(!moved&&!to.item)$('view').querySelector(`[data-r="${from.item}"]`)?.focus({preventScroll:true});
  else setTimeout(()=>$(note?'nbback':to.item?'rbx':'vback')?.focus(),550);
 }
-window.go=(view,item=null)=>{history.pushState({inside:true},'',routeHash({view,item}));sync()};
+window.go=(view,item=null)=>{history.pushState({inside:true},'',routePath({view,item}));sync()};
 // Close the top layer. If this site opened it, that's the same as pressing Back; if someone arrived on a direct link, step up instead.
 window.up=()=>{
  if(leaving)return;
  if(history.state?.inside){leaving=true;history.back();return}
- history.replaceState(null,'',routeHash({view:at.item?at.view:null,item:null})||location.pathname);sync();
+ history.replaceState(null,'',routePath({view:at.item?at.view:null,item:null}));sync();
 };
 addEventListener('popstate',sync);addEventListener('hashchange',sync);
+// a link to another page of this site opens it right here, unless someone wants it in a new tab
+document.addEventListener('click',e=>{
+ const a=e.target.closest?.('a[href]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')||a.origin!==location.origin)return;
+ const to=parseRoute(a.pathname,ITEMS);if(!to.view&&a.pathname!=='/')return;
+ e.preventDefault();window.go(to.view,to.item);
+});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&at.view)window.up()});
 sync();
 }
