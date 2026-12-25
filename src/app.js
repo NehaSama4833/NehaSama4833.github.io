@@ -115,7 +115,7 @@ morph('NEHA');requestAnimationFrame(draw);
 document.fonts?.ready.then(()=>{if(!locked)morph(shape)});
 
 $('ctrs').addEventListener('click',e=>{const b=e.target.closest('.ctr');if(b)window.go(b.dataset.id)});
-const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'};
+const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Hiring? Click me and paste your job ad, I\'ll check it.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'};
 window.nyxGreet=id=>nyxSay(GREET[id]);
 
 const nyxEl=$('nyx');
@@ -229,7 +229,7 @@ const PROJ=[
   ['regress','Is a retrained model\'s drop a real regression or seed noise?','Comparing to one run falsely flagged 47% of clean retrains.',['200 seeded retrains|+ planted regressions','6 gates|naive · paired · noise · churn · class','calibrate|equal 5% false alarms']],
   ['tsunagi','Learns a data contract from training data, checks serving batches.','Structural bugs caught 99–100%; mild shift only 36–62%.',['training table','learn contract|types · ranges · nulls','serving batch|check + flag column']],
   ['driftbench','Five drift detectors, calibrated to the same false-alarm rate.','A default KS p<0.05 rule flagged 74% of clean streams.',['synthetic streams|known change point','PSI · KS · Wasserstein · MMD · z','calibrate → power']],
-  ['nyx','A tiny language model, trained from scratch, that answers questions about me in your browser.','87% right on questions she had never seen, and 0 of 927 answers made up.',['question|cut into pieces','plan|a topic, or steps to work out','fact sheet|the only thing she may use','answer|every sentence checked']],
+  ['nyx','A tiny language model, trained from scratch, that answers questions about me in your browser. Paste a job ad and she checks it line by line.','87% right on questions she had never seen, and 0 of 927 answers made up.',['question|cut into pieces','plan|a topic, or steps to work out','fact sheet|the only thing she may use','answer|every sentence checked']],
   ['mihari','Monte Carlo study of canary rollout stopping rules.','Hourly peeking raises false rollbacks from 5% to ~22%.',['canary vs baseline|error rates','rules|fixed · naive peek · calibrated · SPRT','20,000 rollouts per cell']]]}
 ];
 const STAGES={
