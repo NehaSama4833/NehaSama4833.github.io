@@ -48,7 +48,7 @@ test('words that only look like tools or places, in the sentences job ads are fu
 test('three job ads, the way people paste them', () => {
   const linkedin = job("About the job Acme is a payments company, founded in March 2019. We're hiring a DevOps Intern in Berlin (hybrid). Posted 3 December 2026. Apply by 15 January 2027. You may work with many teams. You have 6 months of experience with Docker or Kubernetes, Python and Go for tooling, and you excel in a fast-paced team of go-getters. Nice to have: multi-node training, Terraform. Duration: 6 months, starting June 2027. We pay fairly.")!;
   assert.deepEqual(linkedin.checks!.map((c) => [c.what, c.ok]), [['Kubernetes', true], ['Python', true], ['Terraform', true], ['Docker', null], ['Go', false], ['6 months', true], ['June 2027', true], ['Berlin', null], ['pay', null], ['working on site', null]]);
-  assert.match(linkedin.text, /^3 of 5 are on her list: Kubernetes, Python and Terraform\. Docker isn't, but you said "or"\. Go isn't\. 6 months fits/);
+  assert.match(linkedin.text, /^3 of 5 are on her list: Kubernetes, Python and Terraform\. Docker isn't, but it shows up in promptsentinel\. Go isn't\. 6 months fits/);
   assert.match(linkedin.text, /9:00 to 17:00 in Berlin is 12:30 to 20:30 for her in June\. My sheet says nothing about pay and working on site, so ask her\.$/);
 
   const indian = job('MLOps Intern | Bangalore, India | Stipend ₹40,000 /month | 2027 batch only, min CGPA 7.5, no active backlogs | Skills: Python, PyTorch, AWS, SQL | 6 months from January 2027 | Immediate joiners preferred')!;
@@ -57,6 +57,7 @@ test('three job ads, the way people paste them', () => {
 
   const newgrad = job("Software Engineer, Early Career (New York or Remote). Bachelor's degree in CS, 3+ years experience with Go, Java, or C++. Visa sponsorship available. Full-time.")!;
   assert.deepEqual(newgrad.checks!.map((c) => [c.what, c.ok]), [['Java', true], ['C++', true], ['Go', null], ['a degree', null], ['3 years of experience', null], ['New York', null], ['a visa', null], ['working full time', null]]);
+  assert.match(newgrad.text, /^2 of 3 are on her list: Java and C\+\+\. Go isn't, but you said "or"\./);
   assert.match(newgrad.text, /9:00 to 17:00 in New York is 18:30 to 2:30 for her in May\./);
 
   assert.deepEqual(marks('PhD students only: JAX, 12 weeks, summer 2027, Zurich'), { JAX: false, '12 weeks': true, 'summer 2027': true, "a master's or PhD": null, Zurich: null });
@@ -77,6 +78,20 @@ test('six more, in other styles', () => {
   assert.equal(rows('Role: Cloud Engineering Trainee. Eligibility: B.E./B.Tech (CS/IT), 2028 batch, 60% throughout or 6.5 CGPA, no standing backlogs. Bond: 2 years. Skills: Java, SQL, Linux basics, any cloud (AWS/Azure). Training for 3 months followed by a 6-month internship from Jan 2028 at Hyderabad. CTC 6 LPA after conversion.'),
     '+Java, +AWS, ?SQL, -Linux, -Azure, +6 months, ?January 2028, +the 2028 batch, +CGPA 6.5, +a student, +Hyderabad, ?pay, ?backlogs');
   assert.match(job('python, docker, sql and fastapi')!.text, /^1 of 4 is on her list: Python\. Docker, SQL and FastAPI aren't, but they show up in her projects\.$/);
+});
+
+test('and six that are not from big companies', () => {
+  const rows = (text: string) => job(text)!.checks!.map((c) => `${c.ok ? '+' : c.ok === false ? '-' : '?'}${c.what}`).join(', ');
+  assert.equal(rows("Marketing Intern (part-time, 3 days a week). You'll run our Instagram, write newsletters and help at events in Mumbai. Great Excel and Canva skills, a love of storytelling. 8-10 weeks from April. ₹8,000 per month. Send your CV and a cover letter to our team by 20 March."),
+    '-Excel, ?8 to 10 weeks, ?April 2027, +Mumbai, ?pay, ?working part time');
+  assert.equal(rows('Freelance gig: need someone to containerize a small Flask app with Docker, set up GitHub Actions and deploy to AWS ECS. ~20 hours of work, budget $400, deadline 10 January.'), '+AWS, ?Docker, -Flask, ?pay');
+  assert.equal(rows('Campus drive: Infosys Springboard. Eligible: BE/BTech CSE/IT/AI-DS 2027 & 2028 batches, 60%+ or 6.75 CGPA throughout, no active backlogs. Skills: OOP, DBMS, SQL, Java or Python. Stipend 25k. Internship: Jan-June 2028. Register before 31 Dec 2026.'),
+    '+Java, +Python, ?SQL, +January to June, ?January 2028, +the 2027 & 2028 batch, +CGPA 6.75, +a student, ?pay, ?backlogs');
+  assert.equal(rows("hey, saw neha's site. we're 4 people in Lisbon doing LLM evals. python + typescript mostly, some rust. could be 4-5 months, may-sept 2027, remote ok. would she be into it?"), '+Python, +TypeScript, -Rust, +4 to 5 months, +May 2027, ?Lisbon');
+  assert.equal(rows('Data Analyst Intern. Must-haves: SQL, Excel, Tableau or Power BI, basic Python. Nice-to-haves: R, statistics. Minimum 6 months commitment. Work from office - Gurgaon. PPO based on performance.'),
+    '+Python, ?SQL, -Excel, -Tableau, -Power BI, -R, +6 months, +Gurgaon, ?working on site');
+  assert.equal(rows("Senior MLOps Engineer. 5+ years of experience in production ML, deep knowledge of Kubernetes, Kubeflow, MLflow, Airflow, Terraform and AWS SageMaker. Bachelor's degree required, Master's preferred. Hybrid in Toronto. $170k-$210k CAD."),
+    '+Kubernetes, +Terraform, +AWS, -Kubeflow, -MLflow, -Airflow, ?a degree, ?5 years of experience, ?Toronto, ?pay, ?working on site');
 });
 
 test('batch, grades and dates that are not the start', () => {
