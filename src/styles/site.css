@@ -338,7 +338,11 @@ html.dark .spec .tags span{background:rgba(255,255,255,.05);border-color:rgba(25
 .b{max-width:85%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.45;animation:rowin .4s}
 .b.n{background:#fff;border:1px solid rgba(21,23,58,.1);border-bottom-left-radius:4px;align-self:flex-start}
 .b.u{background:var(--ink);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
-.b.req{max-width:95%;background:#fbf9ff;border-color:rgba(255,90,60,.35)}
+.b.req{width:95%;max-width:95%;background:#fbf9ff;border-color:rgba(255,90,60,.35)}
+.req .lt{font-size:12px;margin-bottom:6px;color:#4d5a12}
+.req textarea{display:block;width:100%;min-height:120px;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(21,23,58,.16);background:#fff;color:var(--ink);font:400 16px/1.5 Geist,sans-serif;resize:vertical}
+.ltb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html.dark .req .lt{color:#cfdc80}html.dark .req textarea{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
 .typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:pulse 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 .chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px}
 .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,90,60,.45);background:#fff4f1;color:#a3260f;cursor:pointer;font:500 14px Geist,sans-serif;margin-bottom:8px}
