@@ -179,8 +179,10 @@ def main():
         base = len(data.SPECIAL) + len(teacher.names) + len(chars)
         if a.resume:
             t, weights = earlier(Path(a.resume))
-            assert t["topics"] == teacher.names, "the topics changed, so she has to start again: leave out --resume"
-            tok = Tokens(t["special"], t["topics"], t["chars"], [tuple(m) for m in t["merges"]])
+            swapped = [f"{old} is now {new}" for old, new in zip(t["topics"], teacher.names) if old != new]  # a topic can be swapped for another one in the same place
+            assert len(t["topics"]) == len(teacher.names) and len(swapped) <= 3, "the topics changed too much, so she has to start again: leave out --resume"
+            print(*swapped, sep="\n", flush=True)
+            tok = Tokens(t["special"], teacher.names, t["chars"], [tuple(m) for m in t["merges"]])
         else:
             tok = Tokens(data.SPECIAL, teacher.names, chars, learn_merges(words, a.vocab - base))
         (out / "tokens.json").write_text(json.dumps({"special": tok.special, "topics": tok.topics, "chars": tok.chars, "merges": tok.merges}))

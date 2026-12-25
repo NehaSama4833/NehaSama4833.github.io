@@ -599,62 +599,70 @@ say: You can check every one. {1}
 [now] what she's doing now > research
 fact: deadheat (running)
 fact: batch-leak (running)
-fact: Neha is working on KServe
+fact: Neha is assigned to llm-d router issue
 ask: what (is|'s) {S} (working on|doing|building|up to|busy with|cooking|researching|studying) (now|right now|currently|these days|at the moment|today|this month|lately|next)
 ask: (what's|whats|what is) (new|next|cooking|in progress|happening|keeping her busy) (with neha|with her|for her|)
 ask: {P} (current|ongoing|latest|newest|recent|present) (work|project|projects|research|focus|experiments|stuff)
 ask: (any|anything|something) (new|in progress|ongoing|unfinished|coming soon|currently running)
 ask: (current work|work in progress|wip|running experiments|recent work|right now)
 ask: (which|what) (experiments|studies|runs) are (still running|running|not finished|in progress|unfinished)
-say: The experiments still running are deadheat and batch-leak. {3}
-say: Right now it's two studies, deadheat and batch-leak, plus open source work on KServe and llm-d.
+say: The experiments still running are deadheat and batch-leak. {3.1} {3.3}
+say: Right now it's two studies, deadheat and batch-leak, plus open source work on llm-d.
 
 # ---------- open source ----------
-[oss] open source > community
-fact: Neha is working on KServe
-fact: Neha is working on llm-d
+[oss] open source > resume
+fact: Neha has a docs pull request open in llm-d
+fact: Neha is assigned to llm-d router issue
 ask: (does|is|has|did|do) {S} (contribute|contributing|contributed|work|worked|do) (to|on|in|any|) (open source|oss|open-source|open source projects|open source work|public repos)
 ask: {P} (open source|open-source|oss) (work|contributions|contribution|projects|experience|prs|issues|involvement|)
 ask: (what|which|any|show me|list|) (open source|open-source|oss) (work|contributions|projects|issues|repos|contribution)
 ask: (is|are|was|were|has|have|did) (any|any of her|her|one of her) (prs|pr|pull requests|pull request|patches|contributions) (merged|accepted|get merged|been accepted|gone in|landed)
 ask: (merged|pull requests|prs|open source|open-source|contributions|github contributions)
 ask: is {S} (an open source contributor|a maintainer|a contributor|part of any open source project)
-say: Yes, on KServe and llm-d. {1.1} {2.1} {2.3}
-say: {1} {2}
+ask: (tell me about|what about|explain|what is|describe|) (her|the|neha's|) (llm-d|llmd|llm d|kserve|k serve) (work|contribution|contributions|stuff|thing|project|)
+ask: (what|how) (did|does|is) {S} (do|doing|contribute|contributing|work on|working on) (in|on|to|for|at) (llm-d|llmd|llm d|kserve|k serve)
+ask: (has|did|does|is) {S} (contributed|contribute|worked|work|working|helped|help) (to|on|with|in) (llm-d|llmd|kserve|k serve|vllm|kubeflow|any big project|any cncf project)
+ask: (llm-d|llmd|llm d|kserve|k serve) (contribution|contributions|work|issue|progress)
+say: Her open source work is on llm-d right now. {1.1} {2.1}
+say: Right now it's all llm-d. {1.1} {1.3} {2.1} {2.3}
 
-[oss:kserve] KServe > community
-fact: Neha is working on KServe
-ask: (issue|ticket|pr|kserve issue|kserve|github issue|kserve ticket) (no |number |#|)6713
-ask: 6713
-ask: (tell me about|what about|explain|what is|describe|) (her|the|neha's|) (kserve|k serve|k-serve) (work|issue|contribution|pr|thing|fix|project|ticket|)
-ask: (what|how) (did|does|is) {S} (do|doing|contribute|contributing|work on|working on) (in|on|to|for|at) (kserve|k serve)
-ask: (kserve|k serve) (contribution|issue|pr|work|image versions|image tags|progress|status)
-ask: (is|has|was) (the|her) kserve (pr|issue|fix|work|patch) (merged|done|finished|accepted|closed|been merged)
-ask: (managing|centralizing|central place for|tracking) (image versions|external image versions|image tags|docker image versions)
-say: {1}
-say: {1} One tidy place instead of many.
---
-after: (is it merged|is it done|status|what's the status|did it get merged|is that finished|merged)
-after: (tell me more|more|go on|explain|what's the issue about|details|link|why)
-say: {1.2} {1.1}
-say: {1}
-
-[oss:llmd] llm-d router > community
-fact: Neha is working on llm-d
-ask: (issue|ticket|pr|llm-d issue|llm-d|github issue|router issue) (no |number |#|)5131
-ask: (what|which|the|what was the) (503|503 issue|503 bug|503 problem|503 fix) (about|issue|in llm-d|she worked on|)
-ask: (tell me about|what about|explain|what is|describe|) (her|the|neha's|) (llm-d|llmd|llm d|llm-d router) (work|issue|contribution|pr|thing|fix|project|router|ticket|)
-ask: (what|how) (did|does|is) {S} (do|doing|contribute|contributing|work on|working on) (in|on|to|for|at) (llm-d|llmd|llm d)
-ask: (llm-d|llmd|llm d) (contribution|issue|pr|work|router|health filter|progress|status)
-ask: (endpoint|router) (health|health check|health filter|filter) (issue|bug|fix|problem|project)
-ask: (healthy endpoint|a healthy endpoint|endpoints|the endpoint) (being ejected|ejected|gets ejected|kicked out|removed) (by one error|after one error|by the health filter|after a single error|)
-ask: (issue 5131|5131|single 503|one 503|503 error)
+[oss:docs] llm-d docs fix > resume
+fact: Neha has a docs pull request open in llm-d
+ask: (issue|ticket|pr|llm-d pr|pull request|llm-d pull request|github pr|number) (no |number |#|)3285
+ask: 3285
+ask: (tell me about|what about|explain|what is|describe|) (her|the|neha's|) (docs|documentation|dashboard|dashboards|grafana|llm-d docs) (fix|pr|pull request|contribution|change|patch|note)
+ask: (tell me about|what is|what's|explain|) (her|the|neha's) (llm-d|open|first|) (pull request|pr) (about|in llm-d|on llm-d|for llm-d|)
+ask: (what|which) (pr|pull request|docs pr|patch) (has|did) {S} (opened|open|sent|send|made|make|submitted|submit|raise)
+ask: (why|when) (are|would|do|did) (the|my|her|) (dashboard|dashboards|grafana) (panels|charts|graphs|) (be empty|be blank|stay empty|show nothing|show no data|look empty)
+ask: (empty|blank|missing) (dashboard|grafana) (panels|panel|charts)
+ask: (namespace|pod|namespace and pod) (label|labels) (issue|fix|note|missing|)
+ask: (is|has|was) (the|her) (docs pr|pull request|docs fix|llm-d pr|dashboard fix|docs change) (merged|done|finished|accepted|closed|been merged|in)
 say: {1}
 say: {1.1} {1.2}
 --
-after: (is it merged|is it done|status|what's the status|did it get merged|is that finished|merged)
-after: (tell me more|more|go on|explain|what's the issue about|details|link|why|what's the fix|what did she propose)
-say: {1.2} {1.3}
+after: (is it merged|is it done|status|what's the status|did it get merged|is that finished|merged|is it in)
+after: (tell me more|more|go on|explain|what's the pr about|what does it change|details|link|why)
+say: {1.3} {1.2}
+say: {1}
+
+[oss:llmd] llm-d router > resume
+fact: Neha is assigned to llm-d router issue
+ask: (issue|ticket|llm-d issue|llm-d router issue|github issue|router issue|number) (no |number |#|)3895
+ask: 3895
+ask: (tell me about|what about|explain|what is|describe|) (her|the|neha's|) (llm-d router|router|llmd router) (work|issue|contribution|thing|fix|project|ticket|)
+ask: (which|what) (issue|github issue|router issue|ticket) (is|was) {S} (assigned to|assigned|working on|on|taking)
+ask: (which|what) (issue|ticket) (is|was|got) assigned to {O}
+ask: (the|her|) (plugin|plugins|request body|response phase) (issue|problem|thing|bug|work|fix)
+ask: (why|how) (can't|shouldn't|do|would) plugins (read|see|use) (the|a) (request body|request|body)
+ask: (reading|using) (a|the) request body (after it's released|that's been released|that's gone|too late)
+ask: (what|how many) (files|questions) did {S} (trace|check|look at|read|ask|ask the maintainers)
+ask: (is|has|was) (the|her) (router issue|router fix|router work|llm-d router issue) (merged|done|finished|accepted|closed|fixed|solved)
+say: {1}
+say: {1.1} {1.2}
+--
+after: (is it merged|is it done|status|what's the status|did it get merged|is that finished|merged|is it fixed)
+after: (tell me more|more|go on|explain|what's the issue about|details|link|why|what's the fix|what did she find|what did she ask)
+say: {1.3} {1.2}
 say: {1}
 
 # ---------- talks ----------
@@ -1304,6 +1312,8 @@ ask: what (school|high school|junior college|city|hospital) (did|was) {S} (go to
 ask: is {S} (vegetarian|left handed|tall|short|a gamer|a morning person|a night owl|fluent in english|on vacation|sick|busy|famous|a genius|better than me|better than chatgpt|a virgo|a leo|a foodie|scared of anything|allergic to anything|good at math|good at sports|good at chess)
 ask: (how many|how much) (people|visitors|views|traffic) (visit|does|has) (this site|the site|this website) (get|have|had|)
 ask: (what|how much) (does it cost|would she charge|does she charge|is her rate|are her rates|is her fee|is her hourly rate|did this site cost)
+ask: (what's|what is|tell me about|) (issue|ticket|pr|github issue|) (no |number |#|)(6713|5131|1234|4021|512|7788)
+ask: (the|her|) (endpoint|health|health check) (filter|check|bug) (issue|bug|fix|problem|)
 say: I don't know that one. It's not on my fact sheet, and I never guess about Neha. You could ask her.
 say: That's not on my sheet, so I won't guess. Neha would know, and she answers her email.
 say: No idea, honestly. My fact sheet doesn't cover it. Ask Neha?
