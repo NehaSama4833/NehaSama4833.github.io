@@ -39,6 +39,7 @@ export type Options = { earlier?: string | null; now?: Date; random?: () => numb
 
 export const GONE = "That's not on my sheet any more. Neha would know."; // when a fact she learned about has been taken off the sheet
 const LOOKS_LIKE_LINK = /https?:\/\/\S+/g;
+const LONGEST = 6000, JOB_WORDS = /\b(intern|internship|role|responsibilities|requirements?|required|qualifications?|hiring|position|candidate|stipend|salary|apply|skills|duration|eligibility|looking for|about us|about the job|job description)\b/g;
 const ABOUT = new Set(['do:until', 'do:count', 'do:sum']); // these need to know what they are about
 const TWO_THINGS = /\w (and|plus|also|&|\+) \w|\w ?[,;?] \w/;
 const PIECES = / ?[A-Za-z]+| ?[0-9]| ?[^\sA-Za-z0-9]|\s/gu;
@@ -332,8 +333,9 @@ export class Nyx {
 
   // A few tools in one message is a job to check, even if she would have picked something close to it.
   private jobCheck(question: string, topic: string, sure: boolean, earlier: string | null): boolean {
-    if (topic === 'do:fit') return sure;
-    const tools = find(question, this.header.tech).length;
+    const tools = find(question.slice(0, LONGEST), this.header.tech).length;
+    if (question.length > 250 && new Set(question.toLowerCase().match(JOB_WORDS)).size > 1) return true; // nobody asks that much: it's a pasted job ad
+    if (topic === 'do:fit') return sure || tools > 1;
     if (earlier === 'do:fit' && topic === 'skills') return tools > 0;
     return tools >= (topic === 'skills' || !sure ? 3 : 2) && (!sure || ['skills', 'internships', 'hire', 'collab'].includes(topic));
   }
@@ -343,7 +345,7 @@ export class Nyx {
     const mine = read(own), line = (has: RegExp) => mine.find((l) => has.test(l)) ?? null, places = this.header.places ?? {};
     if (skill === 'do:fit') {
       const used = new Map(this.sheet.flatMap(([, l]) => { const m = /^(.+?) shows up in (.+?)\.?$/.exec(l); return m ? [[m[1]!, m[2]!] as [string, string]] : []; }));
-      return fit(question.slice(0, 6000), now, { stack: line(/^Her stack: /), window: line(/\d+ to \d+ month/), student: line(/\bstudent\b/), classOf: /class of (\d{4})/.exec(mine.join(' '))?.[1] ?? null, used, tools: this.header.tech, places });
+      return fit(question.slice(0, LONGEST), now, { stack: line(/^Her stack: /), window: line(/\d+ to \d+ month/), student: line(/\bstudent\b/), cgpa: line(/\bCGPA is /), classOf: /class of (\d{4})/.exec(mine.join(' '))?.[1] ?? null, used, tools: this.header.tech, places });
     }
     if (skill === 'do:zone') return zone(question, places, now, line(/time zone/i));
     if (skill === 'do:until') return until(about.map((i) => ({ name: this.topics[own]!.args?.[this.topics[i]!.id] ?? this.topics[i]!.label, lines: read(i) })), question, now);
