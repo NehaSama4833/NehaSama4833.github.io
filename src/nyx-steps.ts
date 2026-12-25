@@ -150,7 +150,7 @@ export function zone(message: string, places: Places, now: Date, hers: string | 
       return { text: `The US has more than one time zone. ${show(0)} in ${and(coasts.map(({ c, there }, i) => `${i ? 'in ' : ''}${c} is ${show(home - there)}`))} for her.`, steps: [...coasts.map(({ c, there }) => `${c} is ${utc(there)} ${on}`), `she is ${utc(home)}`, ...coasts.map(({ there }) => `${show(0)} plus ${span(home - there)} is ${show(home - there)}`)], read };
     }
     const wide = coasts.length || MANY_ZONES.test(text) ? 'That country has more than one time zone. ' : '';
-    return { text: `${wide}Tell me a city and a time, and I'll work it out. ${hers ?? right}`, steps: [], read };
+    return { text: `${wide}Tell me a big city and a time, and I'll work it out. ${right}${hers ? ` ${hers}` : ''}`, steps: [], read };
   }
   const there = offset(places[place.name]!.zone, day), ahead = home - there, apart = span(Math.abs(ahead)) || 'no time';
   const steps = [`${place.name} is ${utc(there)} ${on}, she is ${utc(home)}`, `that's ${apart} apart`];

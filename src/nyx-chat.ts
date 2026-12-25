@@ -81,7 +81,7 @@ export function nyxChat(site: Site) {
   // Under an answer: how she got there, a button to the matching part of the site, and any link from the fact sheet.
   function extras(b: Element, reply: Reply, go = true) {
     working(b, reply);
-    add(b, 'div', 'mono asktrace', [...reply.topics.map((t) => t.label), `${Math.round(reply.topics[0]!.sure * 100)}% sure`, `${Math.round(reply.ms)} ms`, ...(reply.source === 'sheet' ? ['quoted from the fact sheet'] : reply.source === 'steps' ? ['worked out from the fact sheet'] : [])].join(' · '));
+    add(b, 'div', 'mono asktrace', [...reply.topics.map((t) => t.label), reply.rule ? 'read as a job ad' : `${Math.round(reply.topics[0]!.sure * 100)}% sure`, `${Math.round(reply.ms)} ms`, ...(reply.source === 'sheet' ? ['quoted from the fact sheet'] : reply.source === 'steps' ? ['worked out from the fact sheet'] : [])].join(' · '));
     const places = !go ? [] : [...new Map(reply.topics.filter((t): t is Guess & { go: string } => !!t.go).map((t) => [t.go, t])).values()];
     if (!places.length && !reply.links.length) { down(); return; }
     const row = add(b, 'div', 'askgo');

@@ -31,6 +31,7 @@ export type Reply = {
   steps?: string[];                // how it was worked out
   checks?: Check[];                // a job, one requirement at a time
   read?: string[];                 // the lines that went into the sums
+  rule?: boolean;                  // it was a rule that saw a job in this message, not her brain
   tokens: number;
   ms: number;
 };
@@ -262,7 +263,7 @@ export class Nyx {
     const feed = (ids: number[]) => ids.forEach((id) => mind.push(id));
     const lo = this.header.special.length, count = this.topics.length;
     const guess = (i: number, sure: number): Guess => { const { id, label, go } = this.topics[i]!; return { id, label, go, sure }; };
-    const done = (r: Pick<Reply, 'topic' | 'text' | 'topics' | 'source' | 'steps' | 'checks' | 'read'>, links: Reply['links'] = []): Reply => ({ ...r, links, tokens: mind.length, ms: performance.now() - began });
+    const done = (r: Pick<Reply, 'topic' | 'text' | 'topics' | 'source' | 'steps' | 'checks' | 'read' | 'rule'>, links: Reply['links'] = []): Reply => ({ ...r, links, tokens: mind.length, ms: performance.now() - began });
 
     // 1. pick a topic
     const foreign = this.topics.findIndex((t) => t.id === 'hindi');
@@ -273,9 +274,13 @@ export class Nyx {
     const odds = softmax(mind.scores(lo, lo + count));
     const order = [...odds.keys()].sort((a, b) => odds[b]! - odds[a]!);
     const first = order[0]!;
-    const skill = this.jobCheck(question, this.topics[first]!.id, odds[first]! >= this.header.unsure, earlier) ? 'do:fit' : this.topics[first]!.id;
-    if (text && skill.startsWith('do:') && (odds[first]! >= this.header.unsure || skill === 'do:fit')) {
-      const own = this.topics.findIndex((t) => t.id === skill), about: number[] = [];
+    const skill = this.topics[first]!.id, sure = odds[first]! >= this.header.unsure, job = text ? this.jobIn(question, skill, sure, earlier, now) : null;
+    if (job) {
+      const fit = this.topics.findIndex((t) => t.id === 'do:fit');
+      return done({ topic: 'do:fit', text: job.text, topics: [guess(fit, odds[fit]!)], source: 'steps', steps: job.steps, read: job.read, checks: job.checks!, rule: true });
+    }
+    if (text && sure && skill.startsWith('do:')) {
+      const own = first, about: number[] = [];
       feed([lo + own]);
       while (ABOUT.has(skill) && about.length < 2) { // what the step is about: one thing, or two to put side by side
         const next = mind.scores(0, lo + count);
@@ -291,7 +296,7 @@ export class Nyx {
       const facts = about.flatMap((i) => this.facts[i]!).filter((l) => l && !/https?:/.test(l)).join(' '); // nothing to work out: then just what the sheet says about it
       return done({ topic, text: facts || this.topics[own]!.plain || GONE, topics: about.length ? topics.slice(1) : topics, source: facts ? 'sheet' : 'nyx' });
     }
-    if (!text || odds[first]! < this.header.unsure) {
+    if (!text || !sure) {
       const likely = order.filter((i) => this.topics[i]!.facts.length && this.topics[i]!.go).slice(0, 3).map((i) => guess(i, odds[i]!));
       return done({ topic: null, text: "I'm not sure I got that. Did you mean one of these?", topics: likely, source: 'ask' });
     }
@@ -331,13 +336,14 @@ export class Nyx {
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);
   }
 
-  // A few tools in one message is a job to check, even if she would have picked something close to it.
-  private jobCheck(question: string, topic: string, sure: boolean, earlier: string | null): boolean {
-    const tools = find(question.slice(0, LONGEST), this.header.tech).length;
-    if (question.length > 250 && new Set(question.toLowerCase().match(JOB_WORDS)).size > 1) return true; // nobody asks that much: it's a pasted job ad
-    if (topic === 'do:fit') return sure || tools > 1;
-    if (earlier === 'do:fit' && topic === 'skills') return tools > 0;
-    return tools >= (topic === 'skills' || !sure ? 3 : 2) && (!sure || ['skills', 'internships', 'hire', 'collab'].includes(topic));
+  // Several tools in one message, or a long text full of job words: that's a job to check, even if she would have picked something close to it.
+  private jobIn(question: string, picked: string, sure: boolean, earlier: string | null, now: Date): Worked | null {
+    if (picked === 'do:fit' && sure) return null; // she saw it herself
+    const tools = find(question.slice(0, LONGEST), this.header.tech).length, ad = question.length > 250 && new Set(question.toLowerCase().match(JOB_WORDS)).size > 1, more = earlier === 'do:fit' && picked === 'skills' && tools > 0;
+    const job = ad || more || (picked === 'do:fit' ? tools > 1 : tools >= (picked === 'skills' || !sure ? 3 : 2) && (!sure || ['skills', 'internships', 'hire', 'collab'].includes(picked)));
+    const worked = job ? this.workOut('do:fit', [], question, now) : null;
+    if (!worked || (!tools && worked.checks!.length < 3)) return null; // a long letter to Neha is not a job ad
+    return { ...worked, steps: [ad ? "long and full of job words: that's a job ad" : more ? 'still about that job' : `${tools} tools in one message: that's a job to check`, ...worked.steps] };
   }
 
   private workOut(skill: string, about: number[], question: string, now: Date): Worked | null {
@@ -368,7 +374,7 @@ export class Nyx {
   private second(next: Float32Array, first: number): number | null {
     const lo = this.header.special.length;
     let more = this.special['<facts>']!;
-    for (let i = lo; i < lo + this.topics.length; i++) if (next[i]! > next[more]!) more = i;
+    for (let i = lo; i < lo + this.topics.length; i++) if (next[i]! > next[more]! && !this.topics[i - lo]!.id.startsWith('do:')) more = i;
     return more >= lo && more !== lo + first ? more - lo : null;
   }
 
