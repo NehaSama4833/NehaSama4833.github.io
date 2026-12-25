@@ -18,7 +18,7 @@ She is not trying to be ChatGPT. She has one job: answer questions about Neha **
 ## What keeps her honest
 
 - **Digits are locked.** While she writes, she can only pick a digit if it follows the same words on the fact sheet.
-- **Every sentence is checked.** It must be word for word from the fact sheet, or one she was taught in `lessons.txt`. She can't repeat herself either, and a question about two things has to get something about both. If an answer fails, visitors get the fact-sheet lines instead.
+- **Every sentence is checked.** It must be word for word from the fact sheet, or one she was taught in `lessons.txt`. She can't repeat herself either, and a question about two things has to get the main fact about each. If an answer fails, visitors get the fact-sheet lines instead.
 - **She reads, she doesn't memorise.** In training, the numbers and some of the words on the sheet kept being swapped at random, so copying what's in front of her was the only thing that worked. That's why editing the sheet changes her answers without training again.
 - **Trick messages have nothing to grab.** She has no hidden instructions to leak, and she can't write a sentence that isn't on the sheet or in her lessons.
 
@@ -36,6 +36,7 @@ Graded with the exact code visitors run. A wrong topic means she gave a true ans
 | The same fresh paper, taken by the Nyx on the site | 87.4% | 5.2% | 7.4% |
 
 - **Strangers:** of 2,200 questions by other people that have nothing to do with Neha ([Natural Questions](https://github.com/google-research-datasets/natural-questions) and the held-out part of CLINC150), she turned down or asked back on 96%. For the other 4% she offered a fact about Neha that had nothing to do with it.
+- **Two questions in one:** 360 of 360 answers to things like "diploma and email", asked in the middle of a chat, had the main fact about both.
 - **Nothing invented:** a separate check of 927 answers found no sentence and no number that wasn't on the fact sheet or in her lessons.
 - **Speed:** about 500 tokens a second and 0.15 seconds per answer on a cloud CPU. Not measured on a real phone yet.
 
