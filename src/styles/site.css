@@ -523,3 +523,22 @@ html.dark .fresh a{background:rgba(255,255,255,.05)}
 #ctrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .ctr{margin:0;grid-template-columns:auto minmax(0,1fr)}.ctr .tag,.ctr .nm small,#pod .top,#pod .foot,#cap{display:none}
 }
+
+/* ask Nyx */
+#ask{position:fixed;right:clamp(10px,1.6vw,20px);bottom:74px;z-index:8;width:min(390px,calc(100vw - 20px));height:min(560px,calc(100dvh - 96px));background:rgba(250,248,255,.97);box-shadow:0 34px 80px -30px rgba(21,23,58,.55);outline:0;animation:askin .35s cubic-bezier(.2,.8,.2,1)}
+#ask[hidden]{display:none}
+#ask .chips{padding-top:2px}#ask .chip{margin-bottom:6px;padding:0 13px}
+@keyframes askin{from{opacity:0;transform:translateY(18px) scale(.98)}}
+#ask .ch{padding:8px 8px 8px 18px}#ask .ch .mono{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#askclose{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);font-size:16px;cursor:pointer}#askclose:hover{background:rgba(21,23,58,.07)}
+#ask .b{overflow-wrap:anywhere;flex:none}#ask .b.n:empty{display:none}
+.asktrace{margin-top:6px;font-size:11px;color:var(--dim)}
+.askgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ask .btn{white-space:nowrap}
+#askaloud{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+html.dark #ask{background:rgba(16,17,40,.97)}html.dark #askclose:hover{background:rgba(255,255,255,.1)}
+@media (max-width:820px),(max-height:560px){.asking #ctl{display:none}#ask{bottom:12px}}
+/* Contact has its own chat with Nyx */
+body:has(#view.on .cx) #askbtn{display:none}
+/* a phone has room for two round buttons: on the home page Nyx herself is there to tap, and in a section she is already parked */
+@media (max-width:820px){body:has(#view.on) #park,html:not(.no-nyx) body:not(:has(#view.on)) #askbtn{display:none}}
+@media (max-width:820px){#ask .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ask .chip{flex:none}#ask{left:0;right:0;bottom:var(--lift,0px);width:auto;height:min(68dvh,540px);max-height:calc(100dvh - var(--lift,0px) - 12px);border-radius:22px 22px 0 0}}
