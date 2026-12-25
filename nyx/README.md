@@ -50,7 +50,8 @@ When the facts changed, the exam answers about them changed too (two questions o
 | --- | --- | --- |
 | Correct a fact | Edit the line in `fact-sheet.md` | No |
 | Remove a fact | Delete the line. She'll say it's not on her sheet | No |
-| Add a new fact or topic | Add the line, then a block in `lessons.txt` | Yes, from scratch for a new topic |
+| Give a topic one more fact | Add the line, add a `fact:` line to its block in `lessons.txt`, run `python nyx/facts.py` | No. She quotes it word for word until her next training |
+| Add a new topic | Add the lines, then a block in `lessons.txt` | Yes, from scratch |
 | Swap one topic for another | Put the new block where the old one was | Yes, `--resume` works |
 | Change her wording | Edit the `say:` lines in `lessons.txt` | Yes |
 
@@ -76,7 +77,7 @@ It has to pass three checks:
 2. **At least 80% right** on the fresh paper, which she never studies.
 3. **Not worse than the live version, beyond luck.** Both answer the same questions. If neither is really worse, the questions they disagree on should split like coin flips, so the gate only blocks when the odds of that are under 5%. "The higher score wins" would block good versions half the time: [regress](https://github.com/NehaSama4833/regress) measured that comparing against a single run falsely flags 47% of clean retrains.
 
-`npm test` checks before every deploy that `brain.bin` is the version that passed, and marks some of the recorded answers again.
+`npm test` checks before every deploy that `brain.bin` is the version that passed, and marks some of the recorded answers again. New facts don't make a new version: what she learned stays the same, and every answer is still checked against the fact sheet.
 
 ## What she learned from
 
@@ -99,7 +100,7 @@ No pretrained weights and no other model's answers were used in training. The le
 | `fact-sheet.md` | Everything she is allowed to state about Neha |
 | `lessons.txt`, `questions.txt`, `tech.txt` | Topics, ways to ask, what she may say, and tool names |
 | `exam/` | Practice papers, the sealed final, and a fresh paper she never studies |
-| `data.py`, `tokens.py`, `model.py`, `train.py`, `export.py` | Examples, tokenizer, transformer, training, packing |
+| `data.py`, `tokens.py`, `model.py`, `train.py`, `export.py`, `facts.py` | Examples, tokenizer, transformer, training, packing, new facts without training |
 | `exam.ts` | Grades her with the exact code visitors run |
 | `gate.ts`, `versions.json` | The release gate and the registry of her versions |
 | `training.json` | Her practice score during the first training session, from the log |

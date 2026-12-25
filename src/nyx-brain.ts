@@ -406,6 +406,7 @@ function times(m: Matrix, v: Float32Array, out: Float32Array): void {
 }
 
 function nameLink(url: string): string {
+  if (/resume\.pdf$/i.test(url)) return 'Résumé (PDF)';
   const host = new URL(url).hostname.replace(/^www\./, '');
   return { 'github.com': 'GitHub', 'linkedin.com': 'LinkedIn', 'x.com': 'X', 'medium.com': 'Medium', 'app.cal.com': 'Pick a time', 'sessionize.com': 'Sessionize' }[host] ?? host;
 }

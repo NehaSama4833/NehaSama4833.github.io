@@ -426,7 +426,8 @@ function resume(){
  const M=[['2025-11-01','Sarthi','first Android app'],['2026-01-12','AWS','first cloud deploys'],['2026-07-30','MLOps','first pipeline'],['2026-08-13','autoscaler','LSTM scales k8s'],['2026-09-06','promptsentinel','WAF for LLMs'],['2026-10-31','serving sims','plumbline · batchsim · routewise'],['2026-11-06','studies','7 honest experiments'],['2026-11-14','flowguard','IFC vs injection'],['2026-12-11','open source','first llm-d PR']];
  const STACK=['Python','PyTorch','Kubernetes','AWS','Terraform','TypeScript','Java','C / C++','JavaScript','Android','Git'];
  vb.innerHTML=`<div class="mc"><div class="mcl">
- <div class="card"><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span>
+ <div class="card"><div class="mctop"><div><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span></div>
+ <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><p class="lbl">one page · no phone number, bots read this too</p></div></div>
  <dl><dt>architecture</dt><dd>Computer engineering student at NMIET, Pune</dd>
  <dt>trained on</dt><dd>${REPO_N} public repos, a lot of late nights, and two open-source codebases (KServe and llm-d)</dd>
  <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
@@ -441,7 +442,7 @@ function resume(){
  </div></div>
  <div class="card th"><p class="lbl">training history · the dates are real, the loss is a joke</p><svg id="loss" role="img" aria-label="A joke training loss curve with real milestones, from Nov 2025 to Dec 2026"></svg>
  <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],['2','open-source contributions'],['1600+','community members led']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-  <div class="cta"><a class="btn" href="mailto:nehasharma.byte@gmail.com?subject=R%C3%A9sum%C3%A9%20request">Request full résumé (PDF)</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a></div></div></div>`;
+  <div class="cta"><a class="btn ghost" href="mailto:nehasharma.byte@gmail.com?subject=About%20your%20r%C3%A9sum%C3%A9">Email me</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a></div></div></div>`;
  const sv=$('loss');
  const draw=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const X=d=>{const i=M.findIndex(m=>m[0]===d);return 40+i/(M.length-1)*(W-80)};
   let p='',pts=[];for(let i=0;i<=120;i++){const x=18+i/120*(W-36),f=i/120,y=34+(H-96)*Math.pow(f,.55)+Math.sin(i*1.9)*7*(1-f)+Math.sin(i*.7)*3;pts.push([x,Math.max(14,Math.min(H-34,y))])}

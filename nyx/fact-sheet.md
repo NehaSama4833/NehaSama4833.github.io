@@ -81,6 +81,8 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 ## contact and links
 - The best way to reach Neha is email: nehasharma.byte@gmail.com. She replies within a day.
 - She's open to internships, research collaborations, talks, or just a good conversation about tech.
+- Her résumé is in the Résumé section, and you can download it there as a PDF.
+- Résumé as a PDF: https://nehavoc.dev/Neha-Sharma-Resume.pdf
 - GitHub: https://github.com/NehaSama4833
 - LinkedIn: https://www.linkedin.com/in/neha-sharma-b08737316
 - X: https://x.com/Nehaa_4833

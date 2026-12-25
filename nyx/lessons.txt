@@ -932,13 +932,15 @@ say: {1} {2}
 say: She'd want to hear about it. {1} {2.1}
 
 [resume] her résumé > resume
+fact: Her résumé is in the Résumé section
+fact: Résumé as a PDF:
 ask: {P} (resume|cv|résumé|curriculum vitae|resume pdf|biodata|resume link)
 ask: {SH} (her|neha's|the|a|) (resume|cv|résumé|curriculum vitae|resume pdf|biodata)
 ask: (resume|cv|résumé|biodata|curriculum vitae|her cv|neha resume)
 ask: (can|could|how do|where can) (i|we) (download|get|read|view|have|find) (her|the|neha's|a copy of her) (resume|cv|résumé)
 ask: (send|email|mail|forward|share) (me|us) (her|the|neha's|a) (resume|cv|résumé)
-say: It's in the Résumé section. You can request the full PDF by email.
-say: The Résumé section has the short version. The full PDF is one email away.
+say: {1}
+say: Sure. {1}
 
 # ---------- this website ----------
 [site] this website > projects/pod-neha

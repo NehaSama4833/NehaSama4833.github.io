@@ -34,8 +34,10 @@ The site has no server. Instead, a pipeline in GitHub Actions (`.github/workflow
 
 So new repos, new posts and the repo count update by themselves. To show a new project on the Projects page, add the `portfolio` topic to its GitHub repo. To add a talk, add one entry to `content/talks.json`.
 
+The résumé people can download is made from my résumé doc: export the doc as HTML, then run `npm run resume -- "the file.html"`. My phone number is cut out before the PDF is made.
+
 ```bash
-npm test                 # data contract, links, layout and Nyx's honesty tests
+npm test                 # data contract, links, layout, résumé and Nyx's honesty tests
 npm run exam             # grades Nyx on questions she never studied
 npm run ingest:fixtures  # run the pipeline on sample data, offline
 ```
@@ -49,6 +51,7 @@ GitHub pauses scheduled runs if a repo has no activity for 60 days. If the night
 - three.js, rough.js and the fonts are bundled at build time, so there's no CDN that could swap them.
 - The contact chat and Nyx run entirely in your browser. Nothing you type gets sent anywhere.
 - Nyx can only state what's on [her fact sheet](nyx/fact-sheet.md), and a test blocks the deploy if that breaks.
+- Another test reads the résumé PDF and blocks the deploy if there's a phone number in it.
 
 The full threat model, including what's still open, is on the site's [Security page](https://nehavoc.dev/#security). Found something? Email me at nehasharma.byte@gmail.com with "Security report" in the subject. I'll reply within a day.
 
