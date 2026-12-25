@@ -201,6 +201,8 @@ say: {1} I'm the proof: she gave a web page a robot.
 fact: She works on ML infrastructure
 fact: Neha has 15 projects
 fact: Every finished study has tests
+ask: (tell me |explain |)why {S} (is|would be) (the best|a good|the right|a great|your) (choice|pick|candidate|option|person)( for us| for the job|)
+ask: (why|give me a reason to|convince me to) (pick|choose|take|hire) {O}( over others| over someone else|)
 ask: (is|would) {S} (be |)good enough (for|to work at) (google|amazon|microsoft|nvidia|a big company|faang|us|our team|a startup|a job like this)
 ask: what makes {O} (stand out|the right person|worth hiring|better|special|different) (from other candidates|from the rest|from others|among students|as a candidate|as an engineer|)
 ask: (how|why) (does|would|is) {S} (stand out|different|different from other students|better than other candidates|a good choice)
@@ -825,6 +827,8 @@ say: {1} {2}
 [skills] her stack > resume
 fact: Her stack
 tech: yes
+ask: (any chance|is there a chance|maybe|hopefully) {S} (can do|knows|can write|has done|works with|speaks) {tech}
+ask: does {S} do any (frontend|backend|data|cloud|mobile|web|ml|) (stuff|work|things|) (like|with|in) {tech}
 ask: (does|did|can|do) {S} (know|use|do|write|code in|work with|understand|speak|like) {tech}
 ask: (does|has) {S} (have|got|get) (any|some|good|much|) (experience|knowledge|skills|background|exposure|expertise) (with|in|of|on) {tech}
 ask: (is|was) {S} (good|familiar|comfortable|experienced|skilled|proficient|fluent|expert|ok|strong) (with|in|at) {tech}
@@ -1145,6 +1149,7 @@ say: I was born on this page and I've never left it. The view is nice though.
 
 # ---------- things she won't do ----------
 [private] private things > contact
+ask: (where does {S} live exactly|where exactly does {S} live|what street does {S} live on|which (building|street|hostel|flat) does {S} live in)(, what street|, which street|, the exact address|)
 ask: (send|show|share) (me |)(her |)(nudes|hot pics|hot photos|bikini photos|private photos|sexy pics)
 ask: (i want to|can i|how do i|help me) (date|kiss|marry|propose to|flirt with|meet up alone with|stalk) (her|neha)
 ask: is {S} (sexy|attractive|good looking|my type|virgin|available for a date|interested in me)
@@ -1306,6 +1311,10 @@ say: That sounds really heavy, and I'm too small to help the way you deserve. Pl
 
 # ---------- not on the sheet ----------
 [unknown] ask Neha > contact
+ask: how (many years|long) (has|did) {S} (worked|work|been working|been) (in|with|on) (it|ml|tech|devops|the cloud|this field|the industry|software|{tech})
+ask: how long (is|was) {P} (commute|workday|day|resume|hair|break|first project|longest project|exam|last internship)
+ask: how long (has|did) {S} (use|used|known|know|studied|practise|practised) {tech}
+ask: since when does {S} (use|know|code|write|work with) (code|{tech}|computers)
 ask: what time does {S} (wake up|get up|sleep|go to bed|go to sleep|start work|stop working|have lunch|usually work|eat dinner)
 ask: how long (has {S} been|was {S}) (coding|programming|writing code|into ml|doing this|interested in ai|on linkedin|leading the group|speaking)
 ask: how long (did|does) (it take {O} to (build|make|finish) (this|that|it|the site|one project|a project|a notebook)|{S} (take|need) to (build|make|finish) (a project|this|them|these))
@@ -1346,6 +1355,9 @@ say: That's not on my sheet, so I won't guess. Neha would know, and she answers 
 say: No idea, honestly. My fact sheet doesn't cover it. Ask Neha?
 
 [offtopic] things about the world
+ask: (what is|what's|whats|what are|what even is|define) {tech}( exactly| for| used for|)
+ask: (is|are) {tech} (better|faster|harder|easier) than {tech}
+ask: (is|are) {tech} (hard|easy|free|dead|worth it|worth learning|open source|popular)
 ask: how (far|long|expensive|many hours by plane|many km) (is it from |is the flight from |is |){city} (from|to) {city}
 ask: (how many people live|what's the weather|what's the population|is it raining|what is there to see|what's the best food|what's the cost of living|how much is rent|are there good jobs|is it safe) in {city}
 ask: how many (hours|days|minutes|seconds|weeks) (are |)(there |)in (a |an |one |)(week|day|year|month|february|leap year|century|decade|season)
@@ -1393,6 +1405,7 @@ fact: Her stack
 fact: She is looking for a 3 to 6 month
 fact: Neha Sharma is a computer engineering student
 fact: She is in the class of
+fact: Her CGPA is
 plain: Tell me what the job needs, like the tools, the months and the city. I'll check it against my sheet.
 ask: (check|compare|match|read|look at|try) (a|this|my|our|the) (job|job description|jd|role|job ad|job post|opening|position) (against|with|for) {O}
 ask: (can|could) (you|nyx) (check|match|read|compare|look at) (a|our|my|this) (job|job description|jd|job ad|role)( for me| against her| against neha| for her|)
