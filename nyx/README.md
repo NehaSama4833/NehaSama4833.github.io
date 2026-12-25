@@ -11,9 +11,27 @@ She is not trying to be ChatGPT. She has one job: answer questions about Neha **
 ```
 
 1. Her own tokenizer cuts the question into pieces.
-2. The model picks one of 100 topics, or two if the question asks two things. If it is less than 65% sure, she asks back and offers her best guesses.
+2. The model picks one of 100 topics, or two if the question asks two things. Or it sees that this one needs thinking (next section). If it is less than 65% sure, she asks back and offers her best guesses.
 3. The site's code hands her that topic's lines from the fact sheet. It also works out two things for her: the time in India, and whether a tool someone asked about is in Neha's stack.
 4. The model writes the answer from those lines, one piece at a time.
+
+## When she has to think
+
+Some answers aren't written on the sheet. "How long until her AWS exam?" changes every month, and no sheet can cover every job ad. For those she makes a plan, and normal code does the maths:
+
+```
+"we need python, kubernetes and go"  ->  plan: check a job  ->  looks up all three  ->  "2 of 3 are on her list: Python and Kubernetes. Go isn't."
+```
+
+| She can | Try |
+| --- | --- |
+| Check a job against the sheet, one requirement at a time | paste the whole job ad |
+| Work out how long until something, or what comes first | "how long until her AWS exam?" |
+| Turn a time into Neha's, summer time included | "9am in New York" |
+| Count projects by kind | "which kind of project does she do the most?" |
+| Do sums with a result | "what percentage of the attacks did flowguard stop?" |
+
+Her brain makes the plan, because messy questions are what a language model is good at. `nyx-steps.ts` does the sums, because a million weights can't do maths you should trust. Every step is shown under the answer, so anyone can check her. What the sheet doesn't say, like pay, she leaves to Neha.
 
 ## What keeps her honest
 
@@ -42,7 +60,7 @@ Graded with the exact code visitors run. A wrong topic means she gave a true ans
 
 She was taught in four sessions: from scratch (40 minutes), with naturally worded questions (25), with unfamiliar words mixed in (18), and once more when Neha's open source work changed (16). Each one ended with a few minutes going over papers that had already been graded. The first version was the average of sessions two and three. `brain.bin` is four parts session four and one part that first version: more sure of the new facts, and steadier than session four alone.
 
-When the facts changed, the exam answers about them changed too (two questions on the fresh paper). Both versions above are graded with the current answers.
+When the facts changed, the exam answers about them changed too (two questions on the fresh paper). All versions above are graded with the current answers.
 
 ## Changing what she says
 
@@ -51,13 +69,13 @@ When the facts changed, the exam answers about them changed too (two questions o
 | Correct a fact | Edit the line in `fact-sheet.md` | No |
 | Remove a fact | Delete the line. She'll say it's not on her sheet | No |
 | Give a topic one more fact | Add the line, add a `fact:` line to its block in `lessons.txt`, run `python nyx/facts.py` | No. She quotes it word for word until her next training |
-| Add a new topic | Add the lines, then a block in `lessons.txt` | Yes, from scratch |
+| Add a new topic | Add the lines, then a block at the end of `lessons.txt` | Yes, `--resume` works |
 | Swap one topic for another | Put the new block where the old one was | Yes, `--resume` works |
 | Change her wording | Edit the `say:` lines in `lessons.txt` | Yes |
 
 ```bash
 pip install torch numpy
-python nyx/train.py --resume nyx/brain.bin --minutes 20 --study 6   # teach her more (extra topics need a fresh start: leave out --resume)
+python nyx/train.py --resume nyx/brain.bin --minutes 20 --study 6   # teach her more, new topics included
 python nyx/export.py nyx/build                                      # writes nyx/brain.bin
 npm test
 npm run exam                                                        # questions she never studied, with the code visitors run
@@ -68,20 +86,21 @@ npm run exam                                                        # questions 
 `versions.json` is her registry: every version with its answers to the fresh paper, question by question. A new brain only goes live through the gate:
 
 ```bash
-node nyx/gate.ts --release v3 "what changed"   # grades nyx/brain.bin, takes a few minutes
+node nyx/gate.ts --release v4 "what changed"   # grades nyx/brain.bin, takes a few minutes
 ```
 
-It has to pass three checks:
+It has to pass four checks:
 
-1. **Nothing made up** in any answer on the three papers.
+1. **Nothing made up** in any answer on all four papers.
 2. **At least 80% right** on the fresh paper, which she never studies.
-3. **Not worse than the live version, beyond luck.** Both answer the same questions. If neither is really worse, the questions they disagree on should split like coin flips, so the gate only blocks when the odds of that are under 5%. "The higher score wins" would block good versions half the time: [regress](https://github.com/NehaSama4833/regress) measured that comparing against a single run falsely flags 47% of clean retrains.
+3. **At least 80% right when she has to think**, on a paper she never studies either. There the plan and the answer both have to be right.
+4. **Not worse than the live version, beyond luck.** Both answer the same questions. If neither is really worse, the questions they disagree on should split like coin flips, so the gate only blocks when the odds of that are under 5%. "The higher score wins" would block good versions half the time: [regress](https://github.com/NehaSama4833/regress) measured that comparing against a single run falsely flags 47% of clean retrains.
 
 `npm test` checks before every deploy that `brain.bin` is the version that passed, and marks some of the recorded answers again. New facts don't make a new version: what she learned stays the same, and every answer is still checked against the fact sheet.
 
 ## What she learned from
 
-- `lessons.txt`: patterns for how people ask about each topic, and what she may say. `questions.txt`: 1,542 more questions in natural wording. `data.py` turns both into about 760,000 examples per session, with typos, chat spelling, unfamiliar words, follow-ups and two questions at once.
+- `lessons.txt`: patterns for how people ask about each topic, and what she may say. `questions.txt`: 1,669 more questions in natural wording. `data.py` turns both into about 760,000 examples per session, with typos, chat spelling, unfamiliar words, follow-ups and two questions at once.
 - Questions written by other people, so she knows what is *not* about Neha: [CLINC150](https://github.com/clinc/oos-eval) (CC BY 3.0), [HWU64](https://github.com/xliuhw/NLU-Evaluation-Data) (CC BY 4.0) and [Banking77](https://github.com/PolyAI-LDN/task-specific-datasets) (CC BY 4.0). They are downloaded for training and not stored here.
 
 No pretrained weights and no other model's answers were used in training. The lessons and exams were written with help from an AI assistant.
@@ -90,7 +109,8 @@ No pretrained weights and no other model's answers were used in training. The le
 
 - The exams were written by the same hand as the lessons. Real visitors will be harder, and what they ask is the best thing to teach her next.
 - She only knows this fact sheet, only speaks English, and only remembers the last topic.
-- She picks and combines sentences. She doesn't reason, and she can't rephrase a fact in a new way.
+- She thinks in the five kinds of steps above and no others. Everything else she picks and combines from sentences, and she can't rephrase a fact in a new way.
+- The job check looks for words. It knows 92 tools, and it can't tell a must-have from a nice-to-have.
 - She can still pick the wrong topic. Then the answer is true, but not what you asked.
 
 ## Files
@@ -98,11 +118,12 @@ No pretrained weights and no other model's answers were used in training. The le
 | File | What it is |
 | --- | --- |
 | `fact-sheet.md` | Everything she is allowed to state about Neha |
-| `lessons.txt`, `questions.txt`, `tech.txt` | Topics, ways to ask, what she may say, and tool names |
-| `exam/` | Practice papers, the sealed final, and a fresh paper she never studies |
+| `lessons.txt`, `questions.txt`, `tech.txt`, `places.txt` | Topics, ways to ask, what she may say, tool names, and cities with their time zones |
+| `exam/` | Practice papers, the sealed final, and two papers she never studies: `fresh.txt` and `steps.txt` |
 | `data.py`, `tokens.py`, `model.py`, `train.py`, `export.py`, `facts.py` | Examples, tokenizer, transformer, training, packing, new facts without training |
 | `exam.ts` | Grades her with the exact code visitors run |
 | `gate.ts`, `versions.json` | The release gate and the registry of her versions |
 | `training.json` | Her practice score during the first training session, from the log |
 | `brain.bin` | The trained model, 1.15 MB |
 | `../src/nyx-brain.ts` | The same transformer in plain TypeScript |
+| `../src/nyx-steps.ts` | The maths for questions that need thinking. No model in there |
