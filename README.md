@@ -1,6 +1,6 @@
 # pod/neha
 
-My portfolio, built like an MLOps system. Live at **https://nehasama4833.github.io**
+My portfolio, built like an MLOps system. Live at **https://nehavoc.dev**
 
 I didn't want a site that only lists what I built. So this one is a project too: every section is a container in a "pod", every project has a hand-drawn notebook, and there's a small robot called Nyx who follows you around. Feel free to poke around, and drag her out of the way if she gets annoying.
 
@@ -9,7 +9,7 @@ I didn't want a site that only lists what I built. So this one is a project too:
 - **Home:** about 1,500 words that swarm into shapes. Move your cursor through them.
 - **The pod:** 8 containers (Projects, Socials, Research, Writing, Résumé, Contact, Community, Security). Each one opens as a pipeline stage.
 - **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click to let her roam again. Click her and ask about me: her brain is a tiny language model trained from scratch that runs in your browser. How it works, and how well: [`nyx/`](nyx/README.md).
-- **Links:** every section, notebook and research brief has its own address, like [/#research](https://nehasama4833.github.io/#research) or [/#projects/plumbline](https://nehasama4833.github.io/#projects/plumbline). Back closes whatever is open.
+- **Links:** every section, notebook and research brief has its own address, like [/#research](https://nehavoc.dev/#research) or [/#projects/plumbline](https://nehavoc.dev/#projects/plumbline). Back closes whatever is open.
 - **Notebooks:** one per project, with diagrams drawn using Rough.js. Every number in them comes from the project's own repo.
 - **Night mode:** the darkness spreads out from the moon button.
 
