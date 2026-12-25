@@ -1,0 +1,256 @@
+"""Trains Nyx from random numbers to a working brain, on an ordinary CPU.
+
+    python nyx/train.py --minutes 60 --study 10                             # from scratch
+    python nyx/train.py --resume nyx/brain.bin --minutes 20 --study 6       # teach the current Nyx more
+    python nyx/export.py nyx/build                                          # pack the result into nyx/brain.bin
+"""
+import argparse
+import json
+import math
+import random
+import time
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+import data
+from model import Nyx
+from tokens import Tokens, learn_merges
+
+WEIGHT = {"question": 0.1, "topic": 6.0, "next": 1.5, "facts": 0.0, "answer": 1.0}
+
+
+def to_ids(e, tok, whole):
+    """One example -> token ids, and how much getting each token right is worth.
+    Half of her practice stops once the topic is picked: that is the hard part, and it is five times shorter."""
+    s = tok.id
+    ids, worth = [], []
+
+    def add(new, w):
+        ids.extend(new)
+        worth.extend([w] * len(new))
+
+    if e["prev"]:
+        add([s["<prev>"], tok.topic(e["prev"])], 0)
+    add([s["<q>"]], 0)
+    add(tok.encode(e["q"]) + [s["<look>"]], WEIGHT["question"])
+    add([tok.topic(e["topics"][0])], WEIGHT["topic"])
+    add([tok.topic(t) for t in e["topics"][1:]] + [s["<facts>"]], WEIGHT["next"])
+    if not whole:
+        return ids, worth
+    for line in e["facts"]:
+        add([s["<f>"]] + tok.encode(line), WEIGHT["facts"])
+    add([s["<say>"]], 0)
+    add(tok.encode(e["say"]) + [s["<end>"]], WEIGHT["answer"])
+    return ids, worth
+
+
+def make(job):
+    seed, count, questions, tok, whole, study = job
+    teacher, rng = data.load(data.outside(questions), study), random.Random(seed)
+    ids, worth, ends = [], [], []
+    for _ in range(count):
+        a, b = to_ids(teacher.example(rng, whole), tok, whole)
+        ids += a
+        worth += b
+        ends.append(len(ids))
+    return np.array(ids, np.uint16), np.array(worth, np.float32), np.array(ends)
+
+
+def texts(job):
+    seed, count, questions = job
+    teacher, rng = data.load(data.outside(questions)), random.Random(seed)
+    out = []
+    for _ in range(count):
+        e = teacher.example(rng)
+        out += [e["q"], *e["facts"], e["say"]]
+    return out
+
+
+class Pile:
+    """All examples end to end, handed out in batches of similar length."""
+
+    def __init__(self, shards):
+        self.ids = np.concatenate([s[0] for s in shards])
+        self.worth = np.concatenate([s[1] for s in shards])
+        ends, base = [], 0
+        for s in shards:
+            ends.append(s[2] + base)
+            base += len(s[0])
+        self.ends = np.concatenate(ends)
+        self.starts = np.concatenate([[0], self.ends[:-1]])
+
+    def batches(self, tokens, rng, context, smudge=0.0, unk=0):
+        while True:
+            order = rng.permutation(len(self.ends))
+            for chunk in np.array_split(order, max(1, len(order) // 8192)):
+                chunk = chunk[np.argsort((self.ends - self.starts)[chunk], kind="stable")]
+                groups, group, longest = [], [], 0
+                for i in chunk:
+                    n = min(self.ends[i] - self.starts[i], context)
+                    if group and max(longest, n) * (len(group) + 1) > tokens:
+                        groups.append(group)
+                        group, longest = [], 0
+                    group.append(i)
+                    longest = max(longest, n)
+                groups.append(group)
+                for g in rng.permutation(len(groups)):
+                    ids, worth = self.batch(groups[g], context)
+                    if smudge:  # blot out a few words of the question, so she doesn't lean on any single one
+                        ids[torch.from_numpy(rng.random(ids.shape) < smudge) & (worth > 0) & (worth < 1)] = unk
+                    yield ids, worth
+
+    def batch(self, rows, context):
+        n = min(max(self.ends[i] - self.starts[i] for i in rows), context)
+        ids, worth = np.zeros((len(rows), n), np.int64), np.zeros((len(rows), n), np.float32)
+        for r, i in enumerate(rows):
+            a, b = self.starts[i], min(self.ends[i], self.starts[i] + context)
+            ids[r, : b - a], worth[r, : b - a] = self.ids[a:b], self.worth[a:b]
+        return torch.from_numpy(ids), torch.from_numpy(worth)
+
+
+@torch.no_grad()
+def topics(model, tok, questions):
+    """[(topic, how sure)] for [(question, earlier topic)]"""
+    model.eval()
+    lo, n, out = len(tok.special), len(tok.topics), []
+    for q, prev in questions:
+        ids = ([tok.id["<prev>"], tok.topic(prev)] if prev else []) + [tok.id["<q>"]] + tok.encode(data.clean(q)) + [tok.id["<look>"]]
+        p = model.logits(model(torch.tensor([ids]))[0, -1]).float()[lo : lo + n].softmax(-1)
+        out.append((tok.topics[int(p.argmax())], float(p.max())))
+    model.train()
+    return out
+
+
+def exam(model, tok, name="practice"):
+    paper = data.read_exam((data.HERE / f"exam/{name}.txt").read_text(encoding="utf8"))
+    got = topics(model, tok, [(q, prev) for q, _, prev in paper])
+    wrong = [(q, want, g, round(p, 2)) for (q, want, _), (g, p) in zip(paper, got) if g not in want]
+    return 1 - len(wrong) / len(paper), wrong
+
+
+def earlier(path):
+    """The tokenizer and weights of a Nyx that already exists: a build folder, or the packed brain.bin."""
+    if path.is_dir():
+        return json.loads((path / "tokens.json").read_text()), torch.load(path / "nyx.pt")["weights"]
+    raw = path.read_bytes()
+    size = int.from_bytes(raw[:4], "little")
+    head, body, weights = json.loads(raw[4 : 4 + size]), raw[4 + size :], {}
+    for t in head["tensors"]:
+        rows, cols = (t["shape"] + [1])[:2]
+        first = np.frombuffer(body, np.float32, rows, t["at"])  # a plain list of numbers, or one scale per row
+        w = first if len(t["shape"]) == 1 else np.frombuffer(body, np.int8, rows * cols, t["at"] + rows * 4).reshape(rows, cols) * first[:, None]
+        weights[t["name"]] = torch.from_numpy(np.array(w, np.float32))
+    return {"special": head["special"], "topics": [t["id"] for t in head["topics"]], "chars": head["chars"], "merges": head["merges"]}, weights
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--questions", default=str(data.HERE / "build/questions"), help="folder for the public question sets, filled on the first run")
+    ap.add_argument("--out", default=str(data.HERE / "build"))
+    ap.add_argument("--short", type=int, default=600_000, help="question -> topic examples")
+    ap.add_argument("--whole", type=int, default=160_000, help="question -> topic -> facts -> answer examples")
+    ap.add_argument("--vocab", type=int, default=2048)
+    ap.add_argument("--dim", type=int, default=128)
+    ap.add_argument("--layers", type=int, default=4)
+    ap.add_argument("--heads", type=int, default=4)
+    ap.add_argument("--hidden", type=int, default=344)
+    ap.add_argument("--tokens", type=int, default=4096, help="tokens per step")
+    ap.add_argument("--lr", type=float, default=3e-3)
+    ap.add_argument("--drop", type=float, default=0.1)
+    ap.add_argument("--minutes", type=float, default=40)
+    ap.add_argument("--study", type=float, default=0, help="extra minutes going over the exam, after it has been graded")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--resume", help="nyx/brain.bin or a build folder: keep teaching that Nyx instead of starting from random numbers")
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    torch.manual_seed(a.seed)
+    began = time.time()
+    data.outside(a.questions)
+
+    with Pool(4) as pool:
+        words = [] if a.resume else [t for part in pool.map(texts, [(a.seed * 1000 + i, 25_000, a.questions) for i in range(4)]) for t in part]
+        teacher = data.load()
+        chars = sorted(set("".join(words)) | {chr(c) for c in range(32, 127)} | set("".join(l for _, l in teacher.sheet)))
+        base = len(data.SPECIAL) + len(teacher.names) + len(chars)
+        if a.resume:
+            t, weights = earlier(Path(a.resume))
+            assert t["topics"] == teacher.names, "the topics changed, so she has to start again: leave out --resume"
+            tok = Tokens(t["special"], t["topics"], t["chars"], [tuple(m) for m in t["merges"]])
+        else:
+            tok = Tokens(data.SPECIAL, teacher.names, chars, learn_merges(words, a.vocab - base))
+        (out / "tokens.json").write_text(json.dumps({"special": tok.special, "topics": tok.topics, "chars": tok.chars, "merges": tok.merges}))
+        short, whole = (Pile(pool.map(make, [(a.seed * 1000 + base + i, n // 16, a.questions, tok, full, False) for i in range(16)])) for base, n, full in [(100, a.short, False), (200, a.whole, True)])
+    for name, pile in (("short", short), ("whole", whole)):
+        lengths = pile.ends - pile.starts
+        print(f"{name}: {len(lengths):,} examples, mean length {lengths.mean():.0f}, longest {lengths.max()}", flush=True)
+    print(f"vocab {len(tok)}, ready in {time.time() - began:.0f}s", flush=True)
+
+    context = int(max(320, lengths.max()))
+    model = Nyx(len(tok), a.dim, a.layers, a.heads, a.hidden, context, a.drop)
+    if a.resume:
+        model.load_state_dict(weights)
+    print(f"{sum(p.numel() for p in model.parameters()):,} parameters", flush=True)
+    decay = [p for p in model.parameters() if p.dim() == 2]
+    plain = [p for p in model.parameters() if p.dim() < 2]
+    opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.05}, {"params": plain, "weight_decay": 0.0}], lr=a.lr, betas=(0.9, 0.98))
+    learn(model, tok, opt, short, whole, a.minutes, a.lr, a, context, out / "nyx.pt")
+    score, wrong = exam(model, tok)
+    print(f"GRADED practice topics {100 * score:.1f}%", flush=True)
+    for w in wrong:
+        print("  wrong:", *w)
+
+    if a.study:
+        print("now she goes over the exam papers", flush=True)
+        with Pool(4) as pool:
+            short, whole = (Pile(pool.map(make, [(a.seed * 1000 + base + i, n // 16, a.questions, tok, full, True) for i in range(16)])) for base, n, full in [(500, a.short // 2, False), (600, a.whole // 2, True)])
+        learn(model, tok, opt, short, whole, a.study, a.lr / 5, a, context, out / "nyx-studied.pt")
+    print("DONE", flush=True)
+
+
+def learn(model, tok, opt, short, whole, minutes, top, a, context, file):
+    slow = {k: v.detach().clone() for k, v in model.state_dict().items()}  # a running average of the weights: steadier than the last step
+    start, step, seen, losses, looked = time.time(), 0, 0, [], time.time()
+    rng = np.random.default_rng(a.seed)
+    turns = short.batches(a.tokens, rng, context, 0.06, tok.id["<unk>"]), whole.batches(a.tokens, rng, context)  # two short, one whole, two short...
+    while (part := (time.time() - start) / (minutes * 60)) < 1:
+        ids, worth = next(turns[step % 3 == 2])
+        for g in opt.param_groups:
+            g["lr"] = top * min(1, (step + 1) / 200) * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * part)))
+        with torch.autocast("cpu", torch.bfloat16):
+            hidden = model(ids[:, :-1])  # the processor has special circuits for this number format
+        target, w = ids[:, 1:], worth[:, 1:]
+        care = w > 0  # only score the places that count: far less work than the whole page
+        loss = F.cross_entropy(model.logits(hidden[care].float()), target[care], reduction="none")
+        loss = (loss * w[care]).sum() / w[care].sum()
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        step += 1
+        seen += ids.numel()
+        losses.append(loss.item())
+        with torch.no_grad():
+            keep = min(0.999, step / (step + 50))
+            for k, v in model.state_dict().items():
+                slow[k].lerp_(v, 1 - keep)
+        if step % 50 == 0 and (time.time() - looked > 120 or step == 50):
+            looked = time.time()
+            now = {k: v.detach().clone() for k, v in model.state_dict().items()}
+            model.load_state_dict(slow)
+            score, _ = exam(model, tok)
+            model.load_state_dict(now)
+            torch.save({"shape": model.shape, "weights": slow}, file)
+            print(f"step {step}  {100 * part:.0f}%  loss: topic {np.mean([l for i, l in enumerate(losses) if i % 3 != 2][-40:]):.3f} answer {np.mean([l for i, l in enumerate(losses) if i % 3 == 2][-20:]):.3f}  practice topics {100 * score:.1f}%  {seen / (time.time() - start):,.0f} tok/s", flush=True)
+    model.load_state_dict(slow)
+    torch.save({"shape": model.shape, "weights": slow}, file)
+    print(f"{file.name}: {step} steps, {seen:,} tokens", flush=True)
+    return slow
+
+
+if __name__ == "__main__":
+    main()
