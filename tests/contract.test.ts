@@ -86,3 +86,10 @@ test('a number on the site that is not true any more stops the deploy', () => {
   assert.throws(() => checkLive({ ...good(), claims: { checked: {}, wrong: ['mihari: the site says "21.5%", results/report.md says 23.1'] } }), /1 number on this site no longer true:\n {2}mihari: the site says "21\.5%"/);
   assert.throws(() => checkLive({ ...good(), claims: { checked: { '<img>': 1 }, wrong: [] } }), /claims: bad entry/);
 });
+
+test('the last push has to look like one', () => {
+  const at = new Date().toISOString();
+  assert.ok(checkLive({ ...good(), github: { ...good().github, lastPush: { repo: 'plumbline', at } } }));
+  assert.throws(() => checkLive({ ...good(), github: { ...good().github, lastPush: { repo: '<b>x</b>', at } } }), /odd repo name/);
+  assert.throws(() => checkLive({ ...good(), github: { ...good().github, lastPush: { repo: 'x', at: '2099-01-01T00:00:00Z' } } }), /future/);
+});

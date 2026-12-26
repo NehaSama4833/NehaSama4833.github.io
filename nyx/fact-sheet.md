@@ -81,13 +81,13 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Neha is assigned to llm-d router issue #3895: stopping plugins from reading a request body that has already been released. She traced about 21 files and asked the maintainers two design questions. It is still being discussed, with no code yet.
 
 ## talks
-- She gave "From Notebook to Production", a beginner's guide to MLOps, for college students at AWKUM, Pakistan, in 2026.
+- She gave "From Notebook to Production", a beginner's guide to MLOps, for college students at AWKUM, Pakistan, in November 2026.
 - She ran a session about AI for school and junior college students at Auxilium Convent.
 - Upcoming: at DevConf in February 2027 she will present "Six Alerts at 3 AM: Outage-Investigating Agents on a Dependency Graph (and What Beat the LLM)".
 - Her speaker profile is on Sessionize: https://sessionize.com/NehaSharma/
 
 ## community
-- She leads the AWS Student Builder Group at her college, which has 1600+ members.
+- She leads the AWS Student Builder Group at her college. It grew from zero in April 2026 to 1600+ members.
 - She runs the cloud track for Google Developer Groups on Campus (GDGoC) at her college.
 - She leads the social sector work at AMAR Media, a media team linked to the Salesian Sisters of Don Bosco.
 - She mentors juniors in her college's ACM chapter.

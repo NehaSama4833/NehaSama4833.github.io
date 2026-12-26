@@ -41,3 +41,10 @@ test('the site and the readme say how many numbers are checked, and they count r
   assert.ok(pages.get('pod-neha')?.includes(`${CLAIMS.length} of my own numbers`));
   assert.ok(readme.includes(`${CLAIMS.length} numbers, ${new Set(CLAIMS.map((c) => repoOf(c.on))).size} repos`));
 });
+
+test('the numbers on the home page are true', async () => {
+  const { readFileSync } = await import('node:fs'), { ITEMS } = await import('../src/pages.ts');
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), numbers = [...read('index.html').matchAll(/<li><b>([^<]+)<\/b>/g)].map((m) => m[1]);
+  assert.deepEqual(numbers, ['1600+', String(ITEMS.projects!.length), String(CLAIMS.length)]);
+  assert.match(read('nyx/fact-sheet.md'), /AWS Student Builder Group at her college\. It grew from zero in April 2026 to 1600\+ members/);
+});

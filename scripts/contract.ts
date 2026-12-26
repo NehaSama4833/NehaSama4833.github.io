@@ -12,7 +12,7 @@ export type Run = { at: string; trigger: 'nightly' | 'push' | 'manual'; result: 
 export type LogLine = { at: string; level: 'info' | 'warn'; text: string };
 export type Live = {
   syncedAt: string;
-  github: { publicRepos: number; createdDates: string[]; portfolio: Repo[] };
+  github: { publicRepos: number; createdDates: string[]; portfolio: Repo[]; lastPush?: { repo: string; at: string } };
   medium: { ok: boolean; articles: Article[] };
   talks: Talk[];
   pipeline: { ok: boolean; runs: Run[] }; // this site's own deploys, oldest first
@@ -83,6 +83,7 @@ export function checkLive(live: Live): Live {
   if (g.createdDates.length > g.publicRepos) fail('more repo dates than public repos');
   g.createdDates.forEach((d) => { if (!DAY.test(d)) fail(`bad repo date: ${d}`); notFuture(d, 'repo date'); });
   g.portfolio.forEach((r) => { if (!r.name) fail('portfolio repo without a name'); checkRepoUrl(r.url); notFuture(r.updated, `repo ${r.name}`); });
+  if (g.lastPush) { if (!/^[\w.-]+$/.test(g.lastPush.repo)) fail(`last push: odd repo name ${g.lastPush.repo}`); notFuture(g.lastPush.at, 'last push'); }
   live.medium.articles.forEach((a) => { if (!a.title) fail('article without a title'); checkMediumUrl(a.url); notFuture(a.date, `article ${a.title}`); });
   checkTalks(live.talks);
   live.pipeline.runs.forEach((r) => { notFuture(r.at, 'pipeline run'); if (!Number.isInteger(r.seconds) || r.seconds < 1) fail(`pipeline run ${r.at}: bad duration`); });

@@ -41,6 +41,7 @@ async function main() {
   }
   const own = repos.filter((r) => !r.fork);
   note(`github: ${many(user.public_repos, 'public repo')}, ${own.length} of them not forks`);
+  const latest = [...own].sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))[0];
   const portfolio: Repo[] = own
     .filter((r) => !r.archived && (r.topics ?? []).includes('portfolio'))
     .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))
@@ -77,7 +78,7 @@ async function main() {
 
   const live = checkLive({
     syncedAt: new Date().toISOString(),
-    github: { publicRepos: user.public_repos, createdDates: own.map((r) => r.created_at.slice(0, 10)), portfolio },
+    github: { publicRepos: user.public_repos, createdDates: own.map((r) => r.created_at.slice(0, 10)), portfolio, ...(latest && { lastPush: { repo: cleanText(latest.name, 80), at: latest.pushed_at } }) },
     medium,
     talks,
     pipeline,
