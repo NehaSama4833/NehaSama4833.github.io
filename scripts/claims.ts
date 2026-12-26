@@ -95,10 +95,16 @@ export function check(claim: Claim, file: string): string | null {
 }
 
 // Opens every file once and checks everything. A repo that can't be reached is only skipped: no answer is not a wrong answer.
-export async function checkAll(read: (url: string) => Promise<string>): Promise<Live['claims'] & { missing: string[] }> {
+// GitHub turns requests away when too many come at once, so: four at a time, and up to three tries each.
+export async function checkAll(read: (url: string) => Promise<string>, wait = 2000): Promise<Live['claims'] & { missing: string[] }> {
   const key = (c: Claim): string => `${repoOf(c.on)}/${c.file}`, files = new Map<string, string>(), missing: string[] = [], checked: Record<string, number> = {}, wrong: string[] = [];
-  await Promise.all([...new Set(CLAIMS.map(key))].map(async (path) => {
-    try { files.set(path, await read(`https://raw.githubusercontent.com/${GH_USER}/${path.replace('/', '/HEAD/')}`)); } catch { missing.push(path); }
+  const paths = [...new Set(CLAIMS.map(key))];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let path = paths.shift(); path; path = paths.shift()) {
+      for (let left = 2; left >= 0; left--) {
+        try { files.set(path, await read(`https://raw.githubusercontent.com/${GH_USER}/${path.replace('/', '/HEAD/')}`)); break; } catch { if (left) await new Promise((r) => setTimeout(r, wait * (3 - left))); else missing.push(path); }
+      }
+    }
   }));
   for (const claim of CLAIMS) {
     const file = files.get(key(claim)), problem = file === undefined ? undefined : check(claim, file);
