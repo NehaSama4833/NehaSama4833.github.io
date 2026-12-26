@@ -26,8 +26,6 @@ background-size:140% 140%;animation:drift 24s ease-in-out infinite alternate}
 main{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);grid-template-rows:auto minmax(0,1fr);gap:0 clamp(16px,3vw,40px);padding:clamp(16px,3vw,36px)}
 main{pointer-events:none}main>*{pointer-events:auto}
 header{display:flex;align-items:center;gap:clamp(14px,1.8vw,26px)}
-/* the jokes stay out of the way of her face and name */
-#memes{-webkit-mask-image:linear-gradient(transparent 40%,#000 56%);mask-image:linear-gradient(transparent 40%,#000 56%)}
 #face{flex:none;width:clamp(84px,9.4vw,132px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 0 0 2px #b9a3ff,0 22px 44px -20px rgba(21,23,58,.45)}html.dark #face{border-color:#0b0c22}
 .hi{display:block;font:italic 400 clamp(17px,1.7vw,24px)/1 "Instrument Serif",serif;color:var(--dim)}
 header h1{margin:2px 0 8px;font:400 clamp(44px,6.2vw,92px)/.92 "Instrument Serif",serif;letter-spacing:-.02em}
@@ -706,5 +704,7 @@ main,#view,#nb{position:static!important;display:block!important;clip-path:none!
 #rb:not([hidden]){position:static!important;display:block!important}#rb:not([hidden]) .rbs{display:none!important}.rbp{position:static!important;width:auto!important;max-height:none!important;overflow:visible!important;transform:none!important}
 .vbody:has(#rb:not([hidden]))>.full{display:none!important}
 }
-/* small screens stay calm: no flying words, no jokes in the background */
-@media (max-width:1024px),(max-height:500px){#swarm,#memes,.vfx span{display:none}}
+/* no jokes behind the home page. Small screens have no flying words at all */
+#memes{display:none}
+@media (max-width:1024px),(max-height:500px){#swarm,.vfx span{display:none}}
+@media (max-width:360px),(max-width:820px) and (max-height:620px){#stats{display:none}}
