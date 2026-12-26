@@ -22,3 +22,9 @@ test('between two spots over text she takes the one that hides less', () => {
 });
 
 test('no spots, no answer', () => { assert.equal(pickSpot([], 100, 200, [], []), null); });
+
+test('on a page that is full of text there is no good spot', () => {
+  const lines = Array.from({ length: 20 }, (_, i) => at(400, 210 + i * 10, 800, 8));
+  assert.equal(pickSpot([left, right], 100, 200, [], lines, 0.15), null);
+  assert.deepEqual(pickSpot([left, right], 100, 200, [], [at(100, 300), at(700, 300, 40, 20)], 0.15), right);
+});

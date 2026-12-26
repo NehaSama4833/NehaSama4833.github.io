@@ -123,13 +123,13 @@ export function nyxChat(site: Site) {
         return;
       }
       const reply = await think(question);
-      speed.textContent = `${Math.round((reply.tokens / reply.ms) * 1000)} tok/s`;
+      speed.textContent = `${Math.round((reply.tokens / reply.ms) * 1000)} tok/s, no server`;
       earlier = reply.topic ?? earlier;
       await write(b, (reply.checks?.length ?? 0) > 3 ? reply.text.split(/(?<=\.) (?=[A-Z])/)[0]! : reply.text, reply.text); // a long job ad: the headline, the list below has the rest
       if (reply.topic === 'care') { offer([]); return; } // someone having a hard time doesn't need statistics and suggestions
       const paste = reply.topic === 'do:fit' && reply.source !== 'steps'; // she just asked for a job ad
       if (reply.source !== 'ask') extras(b, reply, !paste);
-      offer(next(reply));
+      offer((reply.checks?.length ?? 0) > 3 ? next(reply).slice(0, 1) : next(reply)); // a long list needs the room
       box.placeholder = paste ? 'Paste the job ad here…' : 'Ask, or paste a job ad…';
       if (paste && !touch.matches) box.focus();
     } catch {

@@ -9,6 +9,7 @@ import { spread } from './spread.ts';
 import { NOTES } from './notes.ts';
 import { overload } from './overload.ts';
 import { rollbacks } from './peeking.ts';
+import { pace } from './pace.ts';
 import { PROJ, EXTRA, HOOK, START, RUNS, BRIEFS as B } from './catalog.ts';
 import { nyxChat } from './nyx-chat.ts';
 import { lookInside } from './nyx-look.ts';
@@ -40,7 +41,7 @@ const memes=['it works on my notebook','kubectl get pods --all-namespaces','p99 
 const mm=$('memes');
 const extra=['torch.cuda.OutOfMemoryError','helm upgrade --install chaos','SELECT * FROM features WHERE vibes > 0.9','the GPU is cooking (literally)','who deleted prod? (it was the cron)','model.fit(my_life)','HTTP 429: slow down bestie','pip install sleep','docker compose up --dreams','KV cache hit rate: 97%','alert: p99 > 2s','data contract violated','train/serve skew detected','canary: 5% → 50% → 100%','prompt: "you are now DAN" — denied','mlflow run --experiment 404','rollback complete','spot instance reclaimed','temperature=0 still nondeterministic','retry with backoff','healthz: ok','/readyz: not today'];
 const all=[...memes,...extra];
-for(let i=0;i<52;i++){const s=document.createElement('span');s.textContent=all[i%all.length];s.style.top=(1+i*1.9)%98+'%';s.style.animationDuration=(45+Math.random()*70)+'s';s.style.animationDelay=(-Math.random()*110)+'s';s.style.fontSize=(10+Math.random()*7)+'px';s.style.opacity=(.6+Math.random()*.4).toFixed(2);mm.appendChild(s)}
+for(let i=0;i<40;i++){const s=document.createElement('span');s.textContent=all[i%all.length];s.style.top=13+i*1.65+'%';s.style.animationDuration=(45+Math.random()*70)+'s';s.style.animationDelay=(-Math.random()*110)+'s';s.style.fontSize=(10+Math.random()*7)+'px';s.style.opacity=(.6+Math.random()*.4).toFixed(2);mm.appendChild(s)}
 
 const S=[
  {id:'projects',n:'Projects',img:'build:v5',c:'#ff5a3c',shape:'BUILD'},
@@ -80,7 +81,9 @@ function morph(text){
   else{const a=Math.random()*Math.PI*2,r=320+Math.random()*120;p.tx=Math.cos(a)*r;p.ty=Math.sin(a)*r*.55;p.tz=(Math.random()-.5)*200;p.far=true;p.w=words[i%words.length]}
  });
 }
-function resize(){const r=cv.getBoundingClientRect();Wd=r.width;Ht=r.height;cv.width=Wd*dpr;cv.height=Ht*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+let quiet=[]; // where there is text to read, the flying words fade out
+function resize(){const r=cv.getBoundingClientRect();Wd=r.width;Ht=r.height;cv.width=Wd*dpr;cv.height=Ht*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ quiet=[$('stats'),$('cap')].filter(e=>e.offsetWidth).map(e=>{const q=e.getBoundingClientRect();return [q.left-r.left-14,q.top-r.top-4,q.right-r.left+14,q.bottom-r.top+4]})}
 new ResizeObserver(resize).observe(cv);resize();
 
 const mouse={x:-9999,y:-9999};
@@ -89,26 +92,33 @@ cv.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999});
 
 let ang=0,tok=0;
 const cycle=['NEHA','MLOPS','LLM','SERVE','SECURE'];let ci=0,lastSwap=0,locked=false;
+const due=pace(),contrast=matchMedia('(forced-colors: active)').matches;
 function draw(t){
  requestAnimationFrame(draw);
- if(window.viewOpen){moveNyx(t);return}
+ const steps=due(t);if(!steps)return;
+ if(window.viewOpen){moveNyx(t,steps);return}
  if(!locked&&t-lastSwap>6500){lastSwap=t;ci=(ci+1)%cycle.length;morph(cycle[ci])}
- ang+=reduce?0:.004;
+ ang+=reduce?0:.004*steps;
  const sc=Math.min(Wd/620,Ht/290),cxm=Wd/2,cym=Ht/2,ca=Math.cos(Math.sin(ang)*.28),sa=Math.sin(Math.sin(ang)*.28);
- const cr=cv.getBoundingClientRect(),nxc=NP.x-cr.left,nyc=NP.y+20-cr.top;moveNyx(t);
+ const cr=cv.getBoundingClientRect(),nxc=NP.x-cr.left,nyc=NP.y+20-cr.top;moveNyx(t,steps);
  cx.clearRect(0,0,Wd,Ht);cx.textAlign='center';cx.textBaseline='middle';let lastSz=-1;
+ const loops=Math.min(steps,3);
  for(const p of P){
+  let sx,sy,f;
+  for(let i=0;i<loops;i++){
   p.vx+=(p.tx-p.x)*.012;p.vy+=(p.ty-p.y)*.012;p.vz+=(p.tz-p.z)*.012;
-  const rx=p.x*ca-p.z*sa,rz=p.x*sa+p.z*ca,f=600/(600+rz);
-  const sx=cxm+rx*sc*f,sy=cym+p.y*sc*f;
+  const rx=p.x*ca-p.z*sa,rz=p.x*sa+p.z*ca;f=600/(600+rz);
+  sx=cxm+rx*sc*f;sy=cym+p.y*sc*f;
   const dx=sx-mouse.x,dy=sy-mouse.y,d2=dx*dx+dy*dy;
   if(d2<9000){const k=(9000-d2)/9000*2.2;p.vx+=dx/Math.sqrt(d2+1)*k*4;p.vy+=dy/Math.sqrt(d2+1)*k*4}
   const ex=sx-nxc,ey=sy-nyc,e2=ex*ex+ey*ey;
   if(e2<14000){const k=(14000-e2)/14000*2.6;p.vx+=ex/Math.sqrt(e2+1)*k*4;p.vy+=ey/Math.sqrt(e2+1)*k*4}
-  p.vx*=.86;p.vy*=.86;p.vz*=.86;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;
+  p.vx*=.86;p.vy*=.86;p.vz*=.86;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz}
+  if(p.far&&contrast)continue;
+  let see=p.far?.28:Math.max(.55,Math.min(1,f*1.1));for(const q of quiet){const d=Math.max(q[0]-sx,sx-q[2],q[1]-sy,sy-q[3]);if(d<26)see*=Math.max(.07,d/26)}
   const sz=p.far?Math.max(8,Math.round(6*p.s*f)):Math.max(7,Math.min(13,Math.round(4.4*sc*f)));
   if(sz!==lastSz){cx.font='500 '+sz+'px "JetBrains Mono",monospace';lastSz=sz}
-  cx.globalAlpha=p.far?.28:Math.max(.55,Math.min(1,f*1.1));
+  cx.globalAlpha=see;
   cx.fillStyle=p.hot?'#ff3d1f':(p.z>0?(DK?'#c9b8ff':'#4b33c9'):(DK?'#efeaff':'#0e1030'));
   cx.fillText(p.w,sx,sy);
  }
@@ -116,7 +126,7 @@ function draw(t){
  tok+=Math.floor(Math.random()*9);$('tok').textContent=tok.toLocaleString('en-IN');
 }
 morph('NEHA');requestAnimationFrame(draw);
-document.fonts?.ready.then(()=>{if(!locked)morph(shape)});
+document.fonts?.ready.then(()=>{resize();if(!locked)morph(shape)});
 
 const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'};
 window.nyxGreet=id=>{if(!SMALL.matches)nyxSay(GREET[id])}; // on a phone the bubble would cover what they came for
@@ -148,24 +158,28 @@ function settle(){
  const layer=$('nb').classList.contains('on')?$('nb'):$('rb')&&!$('rb').hidden?$('rbp'):$('view'),hit=$('nyxhit');
  const buttons=[...layer.querySelectorAll('button,a,input'),...document.querySelectorAll('#ctl button')].map(b=>b.getBoundingClientRect()).filter(visible);
  const text=[...layer.children].filter(c=>c.id!=='vfx').flatMap(textBoxes);
- const xs=[80,innerWidth-80,innerWidth*.47,...Array.from({length:9},(_,i)=>80+i*(innerWidth-160)/8)],ys=[innerHeight-140,innerHeight*.62,innerHeight*.45,innerHeight*.3];
- const spot=pickSpot(ys.flatMap(y=>xs.map(x=>({x,y}))),hit.offsetWidth,hit.offsetHeight,buttons,text);
- goTo(spot.x,spot.y,1);
+ const xs=[80,innerWidth-80,innerWidth*.47,...Array.from({length:17},(_,i)=>80+i*(innerWidth-160)/16)],ys=[innerHeight-140,innerHeight*.7,innerHeight*.62,innerHeight*.53,innerHeight*.45,innerHeight*.37,innerHeight*.3];
+ const spot=pickSpot(ys.flatMap(y=>xs.map(x=>({x,y}))),hit.offsetWidth,hit.offsetHeight,buttons,text,.15);
+ if(spot){goTo(spot.x,spot.y,1);return}
+ NP.tuck=true;goTo(...corner(),1,true); // no room on this page: she makes herself small in the corner
 }
 window.nyxSettle=settle;
 const chat=nyxChat({go:(view,item)=>window.go(view,item),write:text=>{window.letterStart=text;window.go('contact')},mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>{say.classList.remove('on');NP.hold=0;settle()}});
 window.nyxChat=chat.open;window.nyxJob=from=>{chat.open(from);setTimeout(()=>chat.ask('Does she fit my job?'),350)};$('askbtn').addEventListener('click',e=>chat.open(e.currentTarget));
 let settleT;const resettle=()=>{clearTimeout(settleT);settleT=setTimeout(settle,200)};
 addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
-function moveNyx(t){
+function moveNyx(t,steps=1){
  if(window.viewOpen&&!NP.hold){NP.hold=1}
  if(!window.viewOpen&&NP.hold===1&&!document.querySelector('.ctr:hover'))NP.hold=0;
  if(!NP.hold&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();goTo(r.left+r.width*(.12+Math.random()*.76),r.top+r.height*(.15+Math.random()*.7))}
- NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
- const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
- NP.x+=NP.vx;NP.y+=NP.vy+Math.sin(t/500)*.15;
+ for(let i=0;i<steps;i++){
+  NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
+  const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
+  NP.x+=NP.vx;NP.y+=NP.vy+Math.sin(t/500)*.15;
+ }
+ say.classList.toggle('away',NP.x<0||NP.x>innerWidth); // no speech bubble without a robot
  const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight;
- NP.sc+=((NP.pin===2||NP.tuck?.6:1)-NP.sc)*.12;nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
+ NP.sc+=((NP.pin===2||NP.tuck?.6:1)-NP.sc)*(1-.88**steps);nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
  const left=NP.x>innerWidth*.6,hs=NP.sc;
  say.style.left=Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-w*.35-240:NP.x+w*.3))+'px';say.style.top=(NP.y-h*.55)+'px';
  say.style.borderRadius=left?'16px 16px 4px 16px':'16px 16px 16px 4px';
@@ -314,7 +328,9 @@ function socials(){
  <div class="rcol"><div class="ds card"><header><b>dataset: neha_public_v1</b><span class="mono" style="font-size:12px;color:var(--dim)">rows ingested <b id="rc" style="color:var(--ink)">0</b> · schema ok</span></header><div class="tw"><table><thead><tr><th>source</th><th>type</th><th>record</th></tr></thead><tbody id="rows"></tbody></table></div><p class="sample">These rows are a small preview of what's on each one. Click a card to visit the real thing.</p></div>${heat()}</div></div></div>`;
  let k=0,n=0;const tb=$('rows');
  const add=()=>{const r=R[k++%R.length];const tr=document.createElement('tr');tr.className='new';tr.innerHTML=`<td>${escHTML(r[0])}</td><td>${escHTML(r[1])}</td><td>${escHTML(r[2])}</td>`;tb.prepend(tr);while(tb.rows.length>9)tb.deleteRow(-1);$('rc').textContent=(++n).toLocaleString()};
- for(let i=0;i<7;i++)add();later(add,1400);
+ // only whole rows: one that is cut in half looks broken
+ const whole=()=>{const end=tb.closest('.tw').getBoundingClientRect().bottom+1;for(const tr of tb.rows)tr.style.visibility=tr.getBoundingClientRect().bottom>end?'hidden':''};
+ for(let i=0;i<7;i++)add();whole();later(()=>{add();whole()},1400);
 }
 
 function research(){
@@ -444,7 +460,7 @@ function security(){
  const OPEN=[['\'unsafe-inline\' is still allowed for styles','Scripts are fully locked down, but some animations set inline styles. Moving those into CSS classes will let me remove it.'],
   ['My email is public','Bots can read it, but I\'d rather real people can reach me.'],
   ['No anti-framing header','GitHub Pages can\'t send one. Low risk, since nothing here changes anything when clicked.']];
- const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own tiny LLM)','prompt injection, or saying wrong things about me','she can only state what\'s on her fact sheet, and a test blocks the deploy if that breaks. A public Break Nyx challenge is coming'],['the nightly data','hidden HTML in a repo description or feed, or broken data','escaping, a link allow-list, and a data contract that blocks the deploy'],['my reputation','a number on this site that isn\'t true','every result links to its repo, and is checked against it every night']];
+ const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own tiny LLM)','prompt injection, or saying wrong things about me','she can only state what\'s on her fact sheet, and a test blocks the deploy if that breaks. A public Break Nyx challenge is coming'],['the nightly data','hidden HTML in a repo description or feed, or broken data','escaping, a link allow-list, and a data contract that blocks the deploy'],['my reputation','a number on this site that isn\'t true','every result links to its repo, and 97 of the numbers get checked against it every night']];
  vb.innerHTML=`<div class="full secwrap">${kpis([['0','servers to hack'],['0','cookies or trackers'],['0','third-party scripts'],['1','way to report a bug','#ff5a3c']])}
  <div class="secg">
   <div class="card sec"><p class="lbl">what I protect</p><ul class="ck">${OK.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div>
@@ -537,7 +553,7 @@ window.openView=id=>{
  curId=id;view.style.setProperty('--vbg',vbg(s.bg));
  $('vtitle').innerHTML=`${s.t} <em>/ ${s.e}</em>`;$('vstage').innerHTML=`<b>${s.st}</b> · pod/neha`;
  clear();R[id]();vb.scrollTop=0;
- const fx=$('vfx');fx.innerHTML=`<span class="big">${escHTML(s.big)}</span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('')+Array.from({length:30},(_,i)=>`<span style="top:${(2+i*3.3)%97}%;font-size:${10+(i*7)%8}px;animation-duration:${50+(i*13)%60}s;animation-delay:${-(i*17)%90}s">${escHTML(s.fx[i%s.fx.length])}</span>`).join('');
+ const fx=$('vfx');fx.innerHTML=`<span class="big">${escHTML(s.big)}</span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('')+Array.from({length:30},(_,i)=>`<span style="top:${14+i*2.8}%;font-size:${10+(i*7)%8}px;animation-duration:${50+(i*13)%60}s;animation-delay:${-(i*17)%90}s">${escHTML(s.fx[i%s.fx.length])}</span>`).join('');
  view.classList.add('on');window.viewOpen=true;
  window.nyxGreet(id);window.nyxSettle();setTimeout(window.nyxSettle,900);
 };
@@ -550,7 +566,8 @@ const $=id=>document.getElementById(id);
 const ns='http://www.w3.org/2000/svg',pen='#1f2a6b',red='#d33a2c';
 function T(svg,x,y,t,o={}){const e=document.createElementNS(ns,'text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('font-family','Caveat');e.setAttribute('font-size',o.s||21);e.setAttribute('font-weight',o.w||600);e.setAttribute('fill',o.c||pen);e.setAttribute('text-anchor',o.a||'middle');e.textContent=t;e.classList.add('tx');svg.appendChild(e)}
 function diagram(svg,D){
- svg.setAttribute('viewBox',`0 0 640 ${Math.min(360,14+Math.max(...D.n.map(b=>b[1]+b[3]),...(D.o||[]).map(o=>o[1]+o[3]/2),...(D.t||[]).map(t=>t[1]+4)))}`); // no empty paper under a small drawing
+ const top=D.n.some(([x,y,w])=>x+w>470&&y<26)?-34:0; // the "View repo" stamp sits in the top right corner
+ svg.setAttribute('viewBox',`0 ${top} 640 ${-top+Math.min(360,14+Math.max(...D.n.map(b=>b[1]+b[3]),...(D.o||[]).map(o=>o[1]+o[3]/2),...(D.t||[]).map(t=>t[1]+4)))}`); // no empty paper under a small drawing
  const rc=rough.svg(svg);
  const arr=(x1,y1,x2,y2,c=pen)=>{svg.appendChild(rc.line(x1,y1,x2,y2,{stroke:c,strokeWidth:1.8,roughness:1.2}));const a=Math.atan2(y2-y1,x2-x1),Lh=11;[.45,-.45].forEach(d=>svg.appendChild(rc.line(x2,y2,x2-Lh*Math.cos(a+d),y2-Lh*Math.sin(a+d),{stroke:c,strokeWidth:1.8,roughness:.6})))};
  D.n.forEach(([x,y,w,h,t,s,f])=>{svg.appendChild(rc.rectangle(x,y,w,h,{roughness:1.3,stroke:pen,strokeWidth:1.7,fill:f,fillStyle:'hachure',hachureGap:7,fillWeight:1.2}));T(svg,x+w/2,y+h/2-(s?3:-6),t);if(s)T(svg,x+w/2,y+h/2+17,s,{s:16,w:400,c:'#5b5a7a'})});
@@ -644,12 +661,19 @@ window.openNote=n=>{
   <p class="side" style="margin-top:6px">${d.x2}</p>${proof(n)}
   ${d.repo?`<a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a>`:`<span class="stamp">repo soon</span>`}</div>`;
  if(d.lab){learning($('learn'));versionBars($('vers'));stopLooking=lookInside($('look'),odds)}else{diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d);if(d.toy)toy(n,d)}
- $('nb').classList.add('on');b.scrollTop=0;
+ $('nb').classList.add('on');b.scrollTop=0;pagesEnd(b);
  setTimeout(()=>{if(d.lab){animate($('learn'),.1);animate($('vers'),1.2);return}animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
  window.nyxSettle();setTimeout(window.nyxSettle,1000);
  window.nyxSay?.(['Her notes on ','Reading over her shoulder: ','Messy handwriting, honest numbers: '][Math.random()*3|0]+d.title+'.');
 };
-window.closeNote=()=>{$('nb').classList.remove('on');stopLooking?.();stopLooking=null};
+// a page that is longer than the book says so, instead of just stopping in the middle of a line
+let ends=null;
+function pagesEnd(book){
+ ends?.disconnect();ends=new ResizeObserver(all=>new Set(all.map(e=>e.target.closest('.pg'))).forEach(look));
+ const look=pg=>pg?.classList.toggle('cut',pg.scrollHeight-pg.clientHeight-pg.scrollTop>16);
+ for(const pg of book.querySelectorAll('.pg')){for(const c of [pg,...pg.children])ends.observe(c);const m=document.createElement('span');m.className='more';m.setAttribute('aria-hidden','true');m.textContent='there\'s more ↓';pg.append(m);pg.onscroll=()=>look(pg)}
+}
+window.closeNote=()=>{ends?.disconnect();$('nb').classList.remove('on');stopLooking?.();stopLooking=null};
 $('nbback').onclick=()=>window.up();
 }
 
@@ -661,6 +685,7 @@ function sync(){
  const old=parseRoute(location.hash,ITEMS);if(old.view)history.replaceState(history.state,'',routePath(old)); // a link from before pages had real addresses
  const landing=!at,from=at||{view:null,item:null},to=parseRoute(location.pathname,ITEMS),moved=to.view!==from.view,item=moved||to.item!==from.item;
  at=to;leaving=false;
+ if(landing){const c=document.documentElement.classList;c.add('landing');requestAnimationFrame(()=>requestAnimationFrame(()=>c.remove('landing','deep')))} // a shared link shows its page straight away, not the home page first
  if(item&&from.item)from.view==='projects'?window.closeNote():window.closeBrief();
  // whatever is covered up can't be tabbed into or read out
  const note=to.view==='projects'&&!!to.item;

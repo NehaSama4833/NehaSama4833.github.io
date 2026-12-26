@@ -10,7 +10,8 @@ const overlap = (a: Box, b: Box): number =>
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 // spots are centre points, best-liked first: an earlier one wins a tie.
-export function pickSpot(spots: Spot[], width: number, height: number, buttons: Box[], text: Box[]): Spot | null {
+// If even the best one hides more than `most` of her own size, there is no good place and the answer is null: she parks in the corner.
+export function pickSpot(spots: Spot[], width: number, height: number, buttons: Box[], text: Box[], most = Infinity): Spot | null {
   let best: Spot | null = null, lowest = Infinity;
   for (const s of spots) {
     const nyx = { left: s.x - width / 2, right: s.x + width / 2, top: s.y - height / 2, bottom: s.y + height / 2 };
@@ -18,5 +19,5 @@ export function pickSpot(spots: Spot[], width: number, height: number, buttons: 
     const cost = covered(buttons) * BUTTON_WEIGHT + covered(text);
     if (cost < lowest) { best = s; lowest = cost; }
   }
-  return best;
+  return lowest > most * width * height ? null : best;
 }
