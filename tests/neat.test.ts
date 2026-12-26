@@ -36,6 +36,11 @@ test('two messages in a row become one email', () => {
   assert.equal(neat(['we r hosting a workshop on ai safety in pune', '10 feb 2027, 200 students'], 'Speaking invite'), "We are hosting a workshop on AI safety in Pune. Here are the details: 10 Feb 2027, 200 students. Would you be up for it?");
 });
 
+test('a link never swallows the word after it', () => {
+  assert.equal(neat(['fill this form https://forms.example.com/a?b=1 so i can plan'], 'Something else'), 'Could you fill in this form https://forms.example.com/a?b=1 so I can plan?');
+  for (const w of ['so', 'ok', 'well', 'hey', 'yeah', 'lol', 'haha']) assert.match(neat([`the form is https://x.io/a?b=1 ${w} 9pm works`], 'Something else'), /https:\/\/x\.io\/a\?b=1[ .,]/, w);
+});
+
 test('symbols survive', () => {
   assert.equal(neat(['we have a role & it is "remote" at 100% pay'], 'Hiring an intern'), 'We have a role & it is "remote" at 100% pay. Would you be interested?');
   assert.equal(neat(['role: 100% "remote" & paid <b>x</b>'], 'Something else'), 'Role: 100% "remote" & paid <b>x</b>.');

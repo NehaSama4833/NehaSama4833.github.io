@@ -1,7 +1,7 @@
 // Gives every page its own address, after each build: /projects/plumbline/, /research/osen/ and so on.
 // Each one is the same site, but with its own name, its own preview when someone shares it, and its text already in it.
 // So Google can read every project, a shared link shows what it's about, and the site still says something if its scripts can't run.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { BRIEFS, PROJ, RUNS } from '../src/catalog.ts';
 import { ALSO, TIMELINE, month } from '../src/career.ts';
 import { NOTES } from '../src/notes.ts';
@@ -80,12 +80,16 @@ export function fill(shell: string, page: Page, hasPreview = true): string {
   return html;
 }
 
+// The letters a page starts with are fetched right away, so the text doesn't change shape while you're already reading.
+const FONTS = (page: Page): string[] => ['instrument-serif-latin-400-normal', ...(page.view === 'projects' && page.item ? ['caveat-latin-400-normal', 'caveat-latin-700-normal'] : ['geist-latin-400-normal'])];
+
 export function writePages(dist: URL): number {
-  const shell = readFileSync(new URL('index.html', dist), 'utf8');
+  const shell = readFileSync(new URL('index.html', dist), 'utf8'), files = existsSync(new URL('assets/', dist)) ? readdirSync(new URL('assets/', dist)) : [];
+  const early = (page: Page): string => FONTS(page).map((name) => files.find((f) => f.startsWith(name) && f.endsWith('.woff2'))).filter(Boolean).map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`).join('');
   for (const page of PAGES) {
     const folder = new URL(`.${page.path}`, dist);
     mkdirSync(folder, { recursive: true });
-    writeFileSync(new URL('index.html', folder), fill(shell, page, existsSync(new URL(`.${preview(page)}`, dist))));
+    writeFileSync(new URL('index.html', folder), fill(shell, page, existsSync(new URL(`.${preview(page)}`, dist))).replace('</head>', `${early(page)}</head>`));
   }
   writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((p) => `<url><loc>${SITE}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(new URL('robots.txt', dist), `User-agent: *\nDisallow: /me.jpg\nAllow: /\n\n# the photo is for people who visit, not for image search\nUser-agent: Googlebot-Image\nDisallow: /me.jpg\n\nSitemap: ${SITE}/sitemap.xml\n`);
