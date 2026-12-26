@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CLAIMS, check, repoOf } from '../scripts/claims.ts';
+import { CLAIMS, checkAll, check, repoOf } from '../scripts/claims.ts';
 import { text } from '../scripts/pages.ts';
 import { PAGES } from '../src/pages.ts';
 import { NOTES } from '../src/notes.ts';
@@ -49,4 +49,12 @@ test('the home page says what is really going on, and nobody shows off', async (
   assert.equal(home.match(/data-until="([^"]+)"/)![1], TIMELINE.find((s) => s.kind === 'exam')!.when);
   // no member counts: not on a page, not in what Nyx knows
   for (const f of ['index.html', 'nyx/fact-sheet.md', 'README.md', ...readdirSync(new URL('../src/', import.meta.url)).filter((n) => /\.(ts|js)$/.test(n) && n !== 'nyx-3d.js').map((n) => `src/${n}`)]) assert.ok(!/1[,.]?600(?:\+| (?:people|members|students))|\bmembers led\b/.test(read(f)), f);
+});
+
+test('a busy GitHub gets a second and a third chance, and never more than four requests at once', async () => {
+  const tries = new Map<string, number>(); let now = 0, most = 0;
+  const busy = await checkAll(async (url) => { now++; most = Math.max(most, now); await new Promise((r) => setTimeout(r, 1)); now--; const n = (tries.get(url) ?? 0) + 1; tries.set(url, n); if (n < 3) throw new Error('429'); return ''; }, 1);
+  assert.deepEqual(busy.missing, []); assert.ok(most <= 4, `${most} at once`);
+  const gone = await checkAll(async () => { throw new Error('404'); }, 1);
+  assert.equal(gone.missing.length, tries.size); assert.deepEqual(gone.wrong, []); // can't be reached is not the same as wrong
 });
