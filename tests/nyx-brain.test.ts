@@ -140,3 +140,19 @@ test('she still does well on questions that were never in her lessons', () => {
   const right = sample.filter(({ want, q }) => nyx.ask(q, { random }).topics.some((t) => want.includes(t.id))).length;
   assert.ok(right / sample.length > 0.8, `only ${right} of ${sample.length}`);
 });
+
+// "i love you nyx" got "I think so too. Tell her yourself": a line about Neha, for a compliment that was for Nyx.
+test('a compliment or an insult is answered by whoever it was for', () => {
+  const nyxs = ['i love you nyx', 'i love you', 'you are so cute', 'good bot', 'nyx you are adorable', 'i love this robot', 'i like you', 'this site is gorgeous', 'great site', "you're funny", 'love this', 'you are stupid', 'bad bot', 'stupid robot', 'i hate you', 'you are useless', 'this site is ugly', 'shut up', "you're so dumb", 'dumb bot'];
+  const hers = ['neha is amazing', 'she is brilliant', 'i love her work', 'great work by neha', "neha's work is great", "i'm impressed by her", 'she is so talented', 'i love her projects', 'she is stupid', 'neha is overrated', 'her work is copied', 'i hate neha', 'she is a fraud', 'neha is fake'];
+  const topic = (id: string) => nyx.topics.find((t) => t.id === id)!;
+  for (const id of ['compliment', 'insult']) { assert.equal(topic(id).her!.length, 2); for (const l of topic(id).her!) assert.ok(topic(id).says!.includes(l)); }
+  let answered = 0;
+  for (const [list, about] of [[nyxs, false], [hers, true]] as const) for (const q of list) for (let i = 0; i < 12; i++) {
+    const r = nyx.ask(q, { random });
+    if (r.topic !== 'compliment' && r.topic !== 'insult') continue; // asking back, or another topic, is fine
+    answered++;
+    assert.equal(topic(r.topic).her!.includes(r.text), about, `"${q}" -> ${r.text}`);
+  }
+  assert.ok(answered > 34 * 12 * 0.75, `only ${answered} answered`);
+});
