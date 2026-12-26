@@ -87,7 +87,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Her speaker profile is on Sessionize: https://sessionize.com/NehaSharma/
 
 ## community
-- She leads the AWS Student Builder Group at her college. It grew from zero in April 2026 to 1600+ members.
+- She leads the AWS Student Builder Group at her college. It started from zero in April 2026 and runs an event every month.
 - She runs the cloud track for Google Developer Groups on Campus (GDGoC) at her college.
 - She leads the social sector work at AMAR Media, a media team linked to the Salesian Sisters of Don Bosco.
 - She mentors juniors in her college's ACM chapter.

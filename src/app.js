@@ -90,6 +90,8 @@ function morph(text){
  });
 }
 let quiet=[]; // where there is text to read, the flying words fade out
+// "studying for an AWS exam" goes away by itself once that month is over
+for(const li of document.querySelectorAll('#stats [data-until]'))if(li.dataset.until<new Date().toISOString().slice(0,7))li.remove();
 function resize(){const r=cv.getBoundingClientRect();Wd=r.width;Ht=r.height;cv.width=Wd*dpr;cv.height=Ht*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
  quiet=[$('stats'),$('cap')].filter(e=>e.offsetWidth).map(e=>{const q=e.getBoundingClientRect();return [q.left-r.left-14,q.top-r.top-4,q.right-r.left+14,q.bottom-r.top+4]})}
 new ResizeObserver(resize).observe(cv);resize();
@@ -135,7 +137,7 @@ function draw(t){
 morph('NEHA');requestAnimationFrame(draw);
 document.fonts?.ready.then(()=>{resize();if(!locked)morph(shape)});
 
-const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. 1600+ people and counting.',security:'Her threat model. She tried to break her own site before anyone else could.'};
+const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. They meet a lot.',security:'Her threat model. She tried to break her own site before anyone else could.'};
 window.nyxGreet=id=>{if(!SMALL.matches)nyxSay(GREET[id])}; // on a phone the bubble would cover what they came for
 
 const nyxEl=$('nyx');
@@ -251,7 +253,7 @@ const STAGES={
  research:{t:'Research',e:'experiment tracking',st:'stage 02 · experiment',bg:'radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 0%,#d8e78a,transparent 70%),radial-gradient(30vmax 30vmax at 70% 75%,#ffc0a8,transparent 70%),#f8f6ff',fx:['run_id=7f2c status=FINISHED','p = 0.031','n_seeds = 200','loss 0.412 → 0.408','hypothesis: rejected','ci95 [0.02, 0.07]','mlflow.log_metric("p99")','param batch_size=8'],big:'H₀'},
  writing:{t:'Writing',e:'observability',st:'stage 06 · monitor',bg:'radial-gradient(45vmax 45vmax at 100% 100%,#d8e78a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 50% 50%,#bfe4ff,transparent 70%),#fbfaf2',fx:['level=info msg="draft saved"','alert: writer_block firing','trace_id=9d1e span=intro','scrape_interval: 15s','up{job="blog"} 1','latency_ms=420','level=warn msg="too many em dashes"','rate(words[5m])'],big:'LOGS'},
  resume:{t:'Résumé',e:'model card',st:'stage 04 · register',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#ffe27a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 45% 55%,#ffc0a8,transparent 70%),#fdfaf2',fx:['model_type: human','license: open to internships','weights: 0.73 -0.12 0.98','epochs: 2025 → 2026','optimizer: curiosity','lr: warmup → steady','eval: 7 studies','dtype: bf16 (brain float)'],big:'v2026'},
- community:{t:'Community',e:'cluster',st:'stage 07 · scale out',bg:'radial-gradient(45vmax 45vmax at 10% 10%,#ffb8a3,transparent 70%),radial-gradient(45vmax 45vmax at 95% 90%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 60% 40%,#dfe89b,transparent 70%),#fbf7ff',fx:['kubectl get nodes','node/sbg-nmiet Ready','members: 1600+','talks: 3','role=leader','replicas: growing','taint: none','join token: say hi'],big:'NODES'},
+ community:{t:'Community',e:'cluster',st:'stage 07 · scale out',bg:'radial-gradient(45vmax 45vmax at 10% 10%,#ffb8a3,transparent 70%),radial-gradient(45vmax 45vmax at 95% 90%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 60% 40%,#dfe89b,transparent 70%),#fbf7ff',fx:['kubectl get nodes','node/sbg-nmiet Ready','members: friendly','talks: 3','role=leader','replicas: growing','taint: none','join token: say hi'],big:'NODES'},
  security:{t:'Security',e:'threat model',st:'stage 08 · harden',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#c9b8ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#9fd6ff,transparent 70%),radial-gradient(30vmax 30vmax at 55% 50%,#ffc0a8,transparent 70%),#f6f4ff',fx:['Content-Security-Policy ✓','script-src self ✓','rel="noopener" ✓','escape(input) ✓','cookies: 0','servers: 0','threat: prompt injection','report: mailto','<img onerror> → blocked','base-uri none'],big:'CSP'},
  contact:{t:'Contact',e:'inference endpoint',st:'stage 05 · serve',bg:'radial-gradient(45vmax 45vmax at 0% 0%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 100%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 60% 30%,#d9ccff,transparent 70%),#f6f7ff',fx:['HTTP/1.1 200 OK','content-type: text/human','x-reply-p99: 24h','retry-after: never','POST /v1/neha','x-powered-by: curiosity','connection: keep-alive','x-nyx: online'],big:'PING'}
 };
@@ -412,9 +414,9 @@ function writing(){
 }
 
 function community(){
- const NODES=[['sbg-nmiet','AWS Student Builder Group','leader','1600+','members','#ffb8a3','I lead the AWS Student Builder Group at my college. We\'re 1600+ members now and still growing.'],['gdgoc','Google Developer Groups on Campus','cloud lead','cloud','track','#c9b8ff','I run the cloud track for Google\'s developer community on campus.'],['amar-media','AMAR Media','social sector lead','social','sector','#ffe27a','A media team linked to the Salesian Sisters of Don Bosco. I lead the social sector work there.'],['acm','ACM chapter','mentor','ACM','mentor','#dfe89b','I mentor juniors in my college\'s ACM chapter.'],['hertechera','HerTechEra · AWS User Group Pune','volunteer','Pune','community','#9fd6ff','I volunteer with HerTechEra at the AWS User Group Pune.']];
+ const NODES=[['sbg-nmiet','AWS Student Builder Group','leader','monthly','events','#ffb8a3','I lead the AWS Student Builder Group at my college. We started from zero in April and do something every month.'],['gdgoc','Google Developer Groups on Campus','cloud lead','cloud','track','#c9b8ff','I run the cloud track for Google\'s developer community on campus.'],['amar-media','AMAR Media','social sector lead','social','sector','#ffe27a','A media team linked to the Salesian Sisters of Don Bosco. I lead the social sector work there.'],['acm','ACM chapter','mentor','ACM','mentor','#dfe89b','I mentor juniors in my college\'s ACM chapter.'],['hertechera','HerTechEra · AWS User Group Pune','volunteer','Pune','community','#9fd6ff','I volunteer with HerTechEra at the AWS User Group Pune.']];
  const TALKS=TALKS_SRC.map(t=>[t.status==='upcoming'?'upcoming':'done',[t.where,fmtWhen(t.when)].filter(Boolean).join(' · '),t.title,t.status==='upcoming'?'hot':'']);
- vb.innerHTML=`<div class="full">${kpis([['5','nodes in the cluster'],['1600+','people reached','#ff5a3c'],[String(TALKS.length),'talks'],['Ready','node status','#4d5a12']])}
+ vb.innerHTML=`<div class="full">${kpis([['5','nodes in the cluster'],['1','event a month, at least','#ff5a3c'],[String(TALKS.length),'talks'],['Ready','node status','#4d5a12']])}
  <div class="cgrid"><div class="nodes">${NODES.map(([id,n,r,v,u,c,d],i)=>`<div class="node card" style="--nc:${c};animation-delay:${i*.08}s"><div class="rt"><span class="mono">node/${id}</span><span class="pill ok">Ready</span></div><h3>${n}</h3><p class="role">role: <b>${r}</b></p><p class="nd2">${d}</p><div class="nv"><b>${v}</b><span>${u}</span></div><div class="pulse"></div></div>`).join('')}
  <div class="node card kn"><span class="mono">$ kubectl get nodes</span><pre class="mono">NAME         STATUS  ROLE
 sbg-nmiet    Ready   leader
@@ -434,7 +436,7 @@ function resume(){
  <dl><dt>architecture</dt><dd>Computer engineering student at NMIET, Pune</dd>
  <dt>trained on</dt><dd>${REPO_N} public repos, a lot of late nights, and two open-source codebases (KServe and llm-d)</dd>
  <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
- <dt>deployed at</dt><dd>AWS Student Builder Group leader (1600+ members) · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
+ <dt>deployed at</dt><dd>AWS Student Builder Group leader · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
  <dt>known limitations</dt><dd>Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
  <div class="card spec">
   <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9</em><span>as of 2nd year</span><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
@@ -445,7 +447,7 @@ function resume(){
  </div></div>
  <div class="card th"><p class="lbl">training log · every date is real, the loss curve is a joke</p><svg id="loss" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lg"><stop offset="0" stop-color="#b9a3ff"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs><path d="${loss()}" fill="none" stroke="url(#lg)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
  <ol class="tl">${next.length?`<li class="mk mono">coming up</li>${next.map(step).join('')}<li class="mk mono">done</li>`:''}${done.map(step).join('')}</ol><p class="also">${ALSO}</p>
- <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],['2','open-source contributions'],['1600+','community members led']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],['2','open-source contributions'],[String(TALKS_SRC.length),`talks, ${TALK_UP} coming up`]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
   <div class="cta"><a class="btn ghost" href="mailto:nehasharma.byte@gmail.com?subject=About%20your%20r%C3%A9sum%C3%A9">Email me</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div></div></div>`;
  vb.querySelector('.tags').onclick=e=>{const b=e.target.closest('[data-skill]');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
   for(const o of vb.querySelectorAll('[data-skill]'))o.setAttribute('aria-expanded','false');if(open){$('where').textContent='Click one, I\'ll show you where I used it.';return}

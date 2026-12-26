@@ -42,9 +42,11 @@ test('the site and the readme say how many numbers are checked, and they count r
   assert.ok(readme.includes(`${CLAIMS.length} numbers, ${new Set(CLAIMS.map((c) => repoOf(c.on))).size} repos`));
 });
 
-test('the numbers on the home page are true', async () => {
-  const { readFileSync } = await import('node:fs'), { ITEMS } = await import('../src/pages.ts');
-  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), numbers = [...read('index.html').matchAll(/<li><b>([^<]+)<\/b>/g)].map((m) => m[1]);
-  assert.deepEqual(numbers, ['1600+', String(ITEMS.projects!.length), String(CLAIMS.length)]);
-  assert.match(read('nyx/fact-sheet.md'), /AWS Student Builder Group at her college\. It grew from zero in April 2026 to 1600\+ members/);
+test('the home page says what is really going on, and nobody shows off', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs'), { RUNS } = await import('../src/catalog.ts'), { TIMELINE } = await import('../src/career.ts');
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), home = read('index.html');
+  assert.equal(RUNS.filter(([, status]) => status === 'run').length, 2); assert.match(home, /<b>running<\/b> two experiments/);
+  assert.equal(home.match(/data-until="([^"]+)"/)![1], TIMELINE.find((s) => s.kind === 'exam')!.when);
+  // no member counts: not on a page, not in what Nyx knows
+  for (const f of ['index.html', 'nyx/fact-sheet.md', 'README.md', ...readdirSync(new URL('../src/', import.meta.url)).filter((n) => /\.(ts|js)$/.test(n) && n !== 'nyx-3d.js').map((n) => `src/${n}`)]) assert.ok(!/1[,.]?600(?:\+| (?:people|members|students))|\bmembers led\b/.test(read(f)), f);
 });

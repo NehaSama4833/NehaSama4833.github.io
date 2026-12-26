@@ -13,7 +13,7 @@ export const TIMELINE: Step[] = [ // newest first
   { when: '2026-09', kind: 'build', what: 'promptsentinel, a firewall for LLMs', more: '10 phases, runs with docker compose', to: '/projects/promptsentinel/' },
   { when: '2026-08', kind: 'build', what: 'behavioral-autoscaler', more: 'game servers that start before the players arrive', to: '/projects/behavioral-autoscaler/' },
   { when: '2026-07', kind: 'build', what: 'First MLOps pipeline', more: 'train, deploy, benchmark, retrain', to: 'https://github.com/NehaSama4833/mlops-titanic-pipeline' },
-  { when: '2026-04', kind: 'lead', what: 'Started leading the AWS Student Builder Group', more: 'from zero to 1600+ members, an event every month', to: '/community/' },
+  { when: '2026-04', kind: 'lead', what: 'Started leading the AWS Student Builder Group', more: 'from zero, with something happening every month', to: '/community/' },
   { when: '2026-01', kind: 'build', what: 'First apps on AWS', more: 'a static site, then a to-do app', to: 'https://github.com/NehaSama4833/todo-app-on-aws' },
   { when: '2025-11', kind: 'build', what: 'Sarthi, my first Android app, on GitHub', more: 'where all of this started', to: 'https://github.com/NehaSama4833/Sarthi' },
 ];
