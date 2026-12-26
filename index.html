@@ -34,12 +34,12 @@
 
 <section id="stage">
 <canvas id="swarm" aria-label="Thousands of tiny MLOps words forming shapes"></canvas>
-<div id="stats">tokens in flight<b id="tok">0</b>shape<b id="shp" style="font-size:16px">NEHA</b></div>
+<ul id="stats"><li><b>1600+</b>members in the AWS student group I lead</li><li><b>15</b>projects, each with its own notebook</li><li><b>97</b>of my results checked again every night</li></ul>
 <p id="cap">Most of the things here have broken at some point. Some more than once. Feel free to poke around.</p>
 </section>
 
 <aside id="pod" aria-label="Sections">
-<div class="top"><b>pod/neha</b><span class="run">Running</span></div>
+<div class="top"><b>pod/neha</b><button class="findbtn" type="button" data-find>search <kbd>Ctrl K</kbd></button><span class="run">Running</span></div>
 <a id="open" href="/resume/"><b>Looking for an internship</b><span>3 to 6 months, from May or June 2027</span></a>
 <nav id="ctrs" aria-label="Pages">
 <a class="ctr" data-id="projects" href="/projects/" style="--c:#ff5a3c"><span class="dot"></span><span class="nm">Projects<small>build:v5</small></span><span class="tag">exec ↗</span></a>
@@ -72,7 +72,9 @@
 </div>
 
 
-<section id="view" aria-labelledby="vtitle"><div class="vfx" id="vfx" aria-hidden="true"></div><div class="vtop"><button class="back" id="vback">← pod/neha</button><h2 id="vtitle"></h2><span class="st" id="vstage"></span></div><div class="vbody" id="vbody"></div></section>
+<dialog id="find" aria-label="Search this site"><input id="findin" type="text" role="combobox" aria-expanded="true" aria-controls="findlist" aria-autocomplete="list" aria-label="Search pages, projects and studies" placeholder="Where to? Try plumbline, hire, dark…" autocomplete="off" spellcheck="false" maxlength="200"><ul id="findlist" role="listbox" aria-label="Results"></ul><p class="mono">↑ ↓ to move · Enter to open · Esc to close</p></dialog>
+
+<section id="view" aria-labelledby="vtitle"><div class="vfx" id="vfx" aria-hidden="true"></div><div class="vtop"><button class="back" id="vback">← pod/neha</button><h2 id="vtitle"></h2><span class="st" id="vstage"></span><button class="findbtn" type="button" data-find>search <kbd>Ctrl K</kbd></button></div><div class="vbody" id="vbody"></div></section>
 
 
 
