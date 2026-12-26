@@ -12,8 +12,8 @@
 // She only makes the plan. The sums are done by code, from the fact sheet, and every step is shown.
 import { TOTAL, type Check, type Places, type Sum, type Worked, count, find, fit, kind, sum, until, zone } from './nyx-steps.ts';
 
-type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; plain?: string; says?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
-// says: everything she may answer on a topic without facts. own: sentences she was taught for this topic, next to its facts. plain: what she says if there's nothing to work out
+type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; plain?: string; says?: string[]; her?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
+// says: everything she may answer on a topic without facts. her: the ones among them that are about Neha, for "i love her work" but not for "i love you nyx". own: sentences she was taught for this topic, next to its facts. plain: what she says if there's nothing to work out
 type Header = {
   shape: { vocab: number; dim: number; layers: number; heads: number; hidden: number; context: number };
   unsure: number; special: string[]; chars: string[]; merges: [string, string][]; topics: Topic[];
@@ -335,7 +335,10 @@ export class Nyx {
       feed([id]);
     }
     const answer = said.map((i) => this.list[i]).join('').trim();
-    const small = chosen.length === 1 ? this.topics[first]!.says : undefined; // small talk: only this topic's own lines, so nobody who says "yo" gets the message for someone who is hurting
+    // small talk: only this topic's own lines, so nobody who says "yo" gets the message for someone who is hurting,
+    // and a compliment or an insult is answered by whoever it was for
+    const { says, her } = this.topics[first]!, forHer = /\b(?:she|her|hers|neha)\b/i.test(text);
+    const small = chosen.length === 1 ? says?.filter((l) => !her || her.includes(l) === forHer) : undefined;
     if (small) return done({ topic, text: small.includes(answer) ? answer : pickOne(small, random), topics: about, source: 'nyx' }, links);
     if (!finished || !this.honest(answer, plain, chosen) || !complete(answer, found.map(({ facts }) => facts))) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);

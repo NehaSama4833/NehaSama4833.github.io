@@ -25,7 +25,8 @@ def packed(teacher):
     everywhere = {s for s, n in count.items() if n > 5}  # lines that fit any topic, like the ones for "tell me more"
     topics = [{"id": n, "label": v["label"], "go": v["go"], "facts": [list(teacher.sheet[i]) for i in v["facts"]], **{k: True for k in ("clock", "tech") if v.get(k)}, **({"sum": v["sum"]} if "sum" in v else {}),
                **({"args": {t: re.split(r"[(|)]", ways["arg"])[1] for t, ways in v["args"].items()}} if "args" in v else {}),
-               **({"plain": v["plain"]} if "plain" in v else {} if v["facts"] or n.startswith("do:") else {"says": [line for scene in v["scenes"] for line in scene["say"]]}),
+               **({"plain": v["plain"]} if "plain" in v else {} if v["facts"] or n.startswith("do:") else {"says": [line for scene in v["scenes"] for line in scene["say"]],
+                    **({"her": [line for scene in v["scenes"][1:] for line in scene["say"]]} if n in ("compliment", "insult") else {})}),  # the second half of these lessons is about Neha, the first about Nyx
                **({"own": sorted(taught[n] - everywhere)} if v["facts"] and taught[n] - everywhere else {})} for n, v in teacher.topics.items()]
     return {"topics": topics, "tech": teacher.tech, "places": teacher.places, "said": sorted(everywhere)}
 
