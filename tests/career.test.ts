@@ -18,7 +18,7 @@ test('what has not happened yet says so, and moves over by itself', () => {
 });
 
 test('the timeline agrees with the fact sheet', () => {
-  assert.match(sheet, /zero in April 2026 to 1600\+ members/);
+  assert.match(sheet, /from zero in April 2026/);
   const lead = TIMELINE.find((s) => s.kind === 'lead')!; assert.equal(lead.when, '2026-04');
 });
 

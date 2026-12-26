@@ -12,7 +12,7 @@ const SECTIONS: Record<string, [title: string, description: string]> = {
   research: ['Research', 'Small, reproducible studies about ML systems. Does batch size change a prediction? Can you trust a seed? Every number comes from a public repo.'],
   writing: ['Writing', 'What I have written, what I am working on, and a live look at the pipeline that publishes this site every night.'],
   resume: ['Résumé', 'Computer engineering student at NMIET, Pune, class of 2028. Looking for a 3 to 6 month internship from May or June 2027. Download the one-page PDF.'],
-  community: ['Community', 'I lead the AWS Student Builder Group at my college, more than 1,600 people, and speak about MLOps.'],
+  community: ['Community', 'I lead the AWS Student Builder Group at my college, mentor juniors and speak about MLOps.'],
   contact: ['Contact', 'Internships, research, talks or just a good argument about p99. Nyx, my robot, helps you write the message.'],
   socials: ['Socials', 'GitHub, LinkedIn, X, Sessionize, Medium and email. Everywhere you can find me.'],
   security: ['Security', 'The threat model of this website: what I protect, what could go wrong and what is still open.'],
