@@ -2,7 +2,7 @@
 //
 //   npm run resume -- "Neha Sharma - Resume.html"      (the doc, exported as HTML)
 //
-// The phone number is cut out before the PDF is made, so it was never in the file.
+// The phone number is cut out before the PDF is made, so it was never in the file. Plans and member counts go, too.
 // tests/resume.test.ts reads the finished PDF and stops the deploy if there is one in it anyway.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,6 +23,15 @@ export function withoutPhone(html: string): string {
   const out = [kept.join(' · '), ...rest].join('</p>');
   if (PHONE.test(out.replace(/<[^>]*>/g, ' ')) || /href="(tel|sms):/.test(out)) throw new Error('There is still something that looks like a phone number outside the contact line. Take it out of the doc first.');
   return out;
+}
+
+// The public one only has what is already done: no exam or talk that is still ahead, and no member counts.
+// The doc keeps them, for the people Neha sends it to herself.
+export function doneOnly(html: string): string {
+  return html
+    .replace(/<li>(?:(?!<\/li>)[\s\S])*\bupcoming\b(?:(?!<\/li>)[\s\S])*<\/li>/gi, '')
+    .replace(/ \([^()]*\bexam in [^()]*\)/gi, '')
+    .replace(/: grew from zero in (\w+ \d{4}) to [\d,]+\+? members;/gi, ': started from zero in $1;');
 }
 
 export function page(html: string): string {
@@ -63,6 +72,6 @@ export function print(html: string, to: string): void {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const doc = process.argv[2];
   if (!doc) throw new Error('Which file? npm run resume -- "Neha Sharma - Resume.html"');
-  print(withoutPhone(readFileSync(doc, 'utf8')), join(root, PDF));
+  print(doneOnly(withoutPhone(readFileSync(doc, 'utf8'))), join(root, PDF));
   console.log(`${PDF} is ready. npm test checks it once more, then have a look at it yourself.`);
 }

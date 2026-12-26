@@ -36,25 +36,11 @@ do:fit = JD: Site Reliability Intern - Linux, Python, Kubernetes, Terraform - 3 
 do:fit = is neha qualified for a react native position => React isn't
 
 # ---------- how long until something ----------
-do:until certs = how long till her aws exam => next month
-do:until t:devconf,do:until talks = how many months until she speaks at devconf => 2 months
-do:until certs = is her certification exam soon => next month
 do:until gradyear = how many years until neha graduates => year after next
-do:until t:devconf,do:until talks = how far away is her devconf talk => 2 months
-do:until certs = days left for her cloud practitioner exam? => 7 days
 do:until internships = how soon could she start an internship => 5 months
-do:until certs t:devconf,do:until certs talks,do:until t:devconf certs,do:until talks certs = what's first, the aws exam or devconf => Her AWS exam comes first
-do:until certs gradyear,do:until gradyear certs = will she be aws certified before she graduates => Her AWS exam comes first
-do:until t:devconf,do:until talks = when is her next conference and how long is that from now => 2 months
 do:until gradyear = how long does she still have in college => year after next
 do:until internships = when can she join and how many months is that from now => 5 months
-do:until certs = how many weeks before the aws test => 7 days
-do:until t:devconf,do:until talks = countdown to devconf => 2 months
-do:until t:devconf internships,do:until talks internships,do:until internships t:devconf,do:until internships talks = does devconf happen before her internship would start => comes first, in February 2027
-do:until certs = how much time does she have left to study for clf-c02 => next month
 do:until gradyear = in how many years is she done with her degree => year after next
-do:until certs @certs = how long from now is that => next month
-do:until t:devconf @t:devconf = how many months away is it => 2 months
 do:until internships @internships = how far away is that => 5 months
 
 # ---------- time zones ----------
@@ -109,7 +95,7 @@ do:sum p:mihari = mihari speedup? => 8 times
 skills = does she know docker | is she good at python | can she write rust
 hire = is she a good fit for our team | why should we pick her
 internships = is she open to an internship | would she join a startup
-talks,t:devconf = when is devconf | where is she speaking next
+talks,t:next = where is she speaking next
 gradyear = what batch is she in
 where = what time is it for her | what's her time zone | is she awake
 projects = how many projects does she have

@@ -10,7 +10,7 @@ right is to read them. That is why editing fact-sheet.md changes her answers wit
 
 A question that needs thinking gets a plan instead: the kind of step, then what it is about. Code does the rest.
 
-    <q> how long till her aws exam <look> do:until certs <facts>
+    <q> how long till she graduates <look> do:until gradyear <facts>
 """
 import csv
 import json
@@ -304,7 +304,7 @@ def fill(template, lines, extra=""):
 
 
 class Teacher:
-    WEIGHTS = {"unknown": 11, "offtopic": 14, "inject": 3, "private": 3, "skills": 3.8, "about": 2, "projects": 1.8, "research": 1.6, "hire": 1.9, "internships": 2.2, "certs": 1.7, "gradyear": 1.5, "t:devconf": 1.3, "secprojects": 1.5, "servingprojects": 1.4, "mlopsprojects": 1.4, "email": 1.6,
+    WEIGHTS = {"unknown": 11, "offtopic": 14, "inject": 3, "private": 3, "skills": 3.8, "about": 2, "projects": 1.8, "research": 1.6, "hire": 1.9, "internships": 2.2, "certs": 1.7, "gradyear": 1.5, "t:next": 1.3, "secprojects": 1.5, "servingprojects": 1.4, "mlopsprojects": 1.4, "email": 1.6,
                "college": 1.4, "where": 2.1, "nyxknows": 1.5, "nyxbrain": 1.3, "ok": 1.2, "huh": 1.4, "hindi": 1.2, "nyxemail": 1.3, "collab": 1.3, "talks": 1.2, "writing": 1.2, "others": 1.3, "bestproject": 1.2}
     YOURS = {"college", "gradyear", "cgpa", "diploma", "focus", "internships", "projects", "bestproject", "research", "certs", "skills", "writing", "email", "github", "linkedin", "x", "socials", "resume", "talks", "community", "oss", "now", "hire", "collab", "book"}
     # When she practises whole answers, the long and fiddly ones come up most.

@@ -86,7 +86,7 @@ function toYou(t: string): string {
 }
 
 const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-const SPELL = Object.fromEntries('Pune Mumbai Delhi Bangalore Bengaluru Hyderabad Chennai Kolkata India Google Microsoft LinkedIn GitHub AWS AI ML MLOps LLM LLMs Kubernetes NMIET IIT NIT DevConf'.split(' ').map((w) => [w.toLowerCase(), w]));
+const SPELL = Object.fromEntries('Pune Mumbai Delhi Bangalore Bengaluru Hyderabad Chennai Kolkata India Google Microsoft LinkedIn GitHub AWS AI ML MLOps LLM LLMs Kubernetes NMIET IIT NIT'.split(' ').map((w) => [w.toLowerCase(), w]));
 const up = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 function polish(t: string): string {
   const s = t.trim().replace(/^[\s,:;-]+/, '').replace(/[\s,:;-]+$/, '')

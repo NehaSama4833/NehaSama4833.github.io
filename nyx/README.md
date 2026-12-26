@@ -17,7 +17,7 @@ She is not trying to be ChatGPT. She has one job: answer questions about Neha **
 
 ## When she has to think
 
-Some answers aren't written on the sheet. "How long until her AWS exam?" changes every month, and no sheet can cover every job ad. For those she makes a plan, and normal code does the maths:
+Some answers aren't written on the sheet. "How long until she graduates?" changes every month, and no sheet can cover every job ad. For those she makes a plan, and normal code does the maths:
 
 ```
 "we need python, kubernetes and go"  ->  plan: check a job  ->  looks up all three  ->  "2 of 3 are on her list: Python and Kubernetes. Go isn't."
@@ -26,7 +26,7 @@ Some answers aren't written on the sheet. "How long until her AWS exam?" changes
 | She can | Try |
 | --- | --- |
 | Check a job against the sheet, one requirement at a time | paste the whole job ad |
-| Work out how long until something, or what comes first | "how long until her AWS exam?" |
+| Work out how long until something, or what comes first | "how long until she graduates?" |
 | Turn a time into Neha's, summer time included | "9am in New York" |
 | Count projects by kind | "which kind of project does she do the most?" |
 | Do sums with a result | "what percentage of the attacks did flowguard stop?" |
@@ -50,19 +50,19 @@ Graded with the exact code visitors run. A wrong topic means she gave a true ans
 | --- | --- | --- | --- |
 | Sealed final exam, first sitting (255 questions) | 89.0% | 5.5% | 5.5% |
 | The same exam after more lessons, taken by a copy that never studied it | 91.4% | 3.5% | 5.1% |
-| Fresh paper, v1 (231 questions, at most 20 of which came up word for word in training) | 89.2% | 2.6% | 8.2% |
-| The same fresh paper, v2 | 87.4% | 5.2% | 7.4% |
-| The same fresh paper, v3, the Nyx on the site (none of it in her lessons) | 88.7% | 4.3% | 6.9% |
-| Thinking in steps, v3 (116 questions she never saw) | 93.1% | 2.6% | 4.3% |
+| Fresh paper, v1 (228 questions, at most 20 of which came up word for word in training) | 89.0% | 2.6% | 8.3% |
+| The same fresh paper, v2 | 87.3% | 5.3% | 7.5% |
+| The same fresh paper, v3, the Nyx on the site (none of it in her lessons) | 88.6% | 4.4% | 7.0% |
+| Thinking in steps, v3 (101 questions she never saw) | 93.1% | 3.0% | 4.0% |
 
 - **Strangers:** of 2,200 questions by other people that have nothing to do with Neha ([Natural Questions](https://github.com/google-research-datasets/natural-questions) and the held-out part of CLINC150), she turned down or asked back on 96%. For the other 4% she offered a fact about Neha that had nothing to do with it.
 - **Two questions in one:** 316 of 316 answers to things like "diploma and email", asked in the middle of a chat, had the main fact about both.
-- **Nothing invented:** a separate check of 1085 answers found no sentence and no number that wasn't on the fact sheet, in her lessons for that topic, or in the steps she shows.
+- **Nothing invented:** a separate check of 1051 answers found no sentence and no number that wasn't on the fact sheet, in her lessons for that topic, or in the steps she shows.
 - **Speed:** about 500 tokens a second and 0.15 seconds per answer on a cloud CPU. Not measured on a real phone yet.
 
 She was taught in five sessions: from scratch (40 minutes), with naturally worded questions (25), with unfamiliar words mixed in (18), once more when Neha's open source work changed (16), and then how to think in steps (about 50, in three rounds with better lessons each time). Each session ended with a few minutes going over papers that had already been graded. v1 was the average of sessions two and three. v2 was four parts session four and one part v1. v3 is two parts the end of session five and one part the moment before she went over the old papers.
 
-When the facts changed, the exam answers about them changed too (two questions on the fresh paper). All versions above are graded with the current answers.
+When the facts changed, the exam answers about them changed too (two questions on the fresh paper). All versions above are graded with the current answers. When facts leave the sheet for good, the questions about them leave the papers, too (3 on the fresh paper and 15 on the one for thinking in steps), and every version is scored on what is left. Only the sealed final is shown as it was on the day.
 
 ## Changing what she says
 
@@ -102,7 +102,7 @@ It has to pass four checks:
 
 ## What she learned from
 
-- `lessons.txt`: patterns for how people ask about each topic, and what she may say. `questions.txt`: 1,669 more questions in natural wording. `data.py` turns both into about 760,000 examples per session, with typos, chat spelling, unfamiliar words, follow-ups and two questions at once.
+- `lessons.txt`: patterns for how people ask about each topic, and what she may say. `questions.txt`: 1,629 more questions in natural wording. `data.py` turns both into about 760,000 examples per session, with typos, chat spelling, unfamiliar words, follow-ups and two questions at once.
 - Questions written by other people, so she knows what is *not* about Neha: [CLINC150](https://github.com/clinc/oos-eval) (CC BY 3.0), [HWU64](https://github.com/xliuhw/NLU-Evaluation-Data) (CC BY 4.0) and [Banking77](https://github.com/PolyAI-LDN/task-specific-datasets) (CC BY 4.0). They are downloaded for training and not stored here.
 
 No pretrained weights and no other model's answers were used in training. The lessons and exams were written with help from an AI assistant.

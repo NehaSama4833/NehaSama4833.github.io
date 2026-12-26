@@ -13,6 +13,8 @@ import { neat } from './neat.ts';
 import { pace } from './pace.ts';
 import { ALSO, SKILLS, TIMELINE, ahead, month } from './career.ts';
 import { finder } from './finder.ts';
+import { mailbox } from './mail.ts';
+import { openSource } from './open-source.ts';
 import { PROJ, EXTRA, HOOK, START, RUNS, BRIEFS as B } from './catalog.ts';
 import { nyxChat } from './nyx-chat.ts';
 import { lookInside } from './nyx-look.ts';
@@ -23,6 +25,7 @@ import { REASONS, addTo, asksWhy, letter, letterBody, readName, readReason, says
 // Filled in every night by scripts/ingest.ts (GitHub + Medium), after the data contract passes.
 // Missing locally if you haven't run `npm run ingest`; the site then falls back to built-in data.
 const LIVE=Object.values(import.meta.glob('./data/live.json',{eager:true,import:'default'}))[0]||null;
+const OSS=openSource(LIVE?.openSource); // only what GitHub says is still true
 const REPO_N=LIVE?String(LIVE.github.publicRepos):'50+';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtWhen=w=>!w?'':w.length===7?`${MON[+w.slice(5)-1]} ${w.slice(0,4)}`:w;
@@ -34,7 +37,9 @@ const proof=name=>{const n=LIVE?.claims?.checked[name];return n?`<p class="proof
 // the notebooks where a visitor can do something: drag the slider, or talk to Nyx
 const play=n=>NOTES[n]?.toy||NOTES[n]?.lab?'<span class="try">try it</span>':'';
 const PUSH=LIVE?.github.lastPush?`last push ${fmtDay(LIVE.github.lastPush.at).replace(/ \d{4}$/,'')}`:'';
-const TALK_GIVEN=TALKS_SRC.filter(t=>t.status==='given').length,TALK_UP=TALKS_SRC.length-TALK_GIVEN;
+const GIVEN=TALKS_SRC.filter(t=>t.status==='given').length;
+// the button that leads to the code, the same one everywhere
+const REPO=(name,cls='')=>`<a class="btn repo ${cls}" href="https://github.com/NehaSama4833/${name}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View repo ↗</a>`;
 
 {
 const $=id=>document.getElementById(id);
@@ -90,8 +95,6 @@ function morph(text){
  });
 }
 let quiet=[]; // where there is text to read, the flying words fade out
-// "studying for an AWS exam" goes away by itself once that month is over
-for(const li of document.querySelectorAll('#stats [data-until]'))if(li.dataset.until<new Date().toISOString().slice(0,7))li.remove();
 function resize(){const r=cv.getBoundingClientRect();Wd=r.width;Ht=r.height;cv.width=Wd*dpr;cv.height=Ht*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
  quiet=[$('stats'),$('cap')].filter(e=>e.offsetWidth).map(e=>{const q=e.getBoundingClientRect();return [q.left-r.left-14,q.top-r.top-4,q.right-r.left+14,q.bottom-r.top+4]})}
 new ResizeObserver(resize).observe(cv);resize();
@@ -137,7 +140,7 @@ function draw(t){
 morph('NEHA');requestAnimationFrame(draw);
 document.fonts?.ready.then(()=>{resize();if(!locked)morph(shape)});
 
-const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:LIVE?.medium.articles.length?'Her writing corner. The newest post is linked at the bottom.':'Her writing corner. A little empty right now, she\'s working on it.',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. They meet a lot.',security:'Her threat model. She tried to break her own site before anyone else could.'};
+const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:'Her articles, and one question per experiment. Pick one!',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. They meet a lot.',security:'Her threat model. She tried to break her own site before anyone else could.'};
 window.nyxGreet=id=>{if(!SMALL.matches)nyxSay(GREET[id])}; // on a phone the bubble would cover what they came for
 
 const nyxEl=$('nyx');
@@ -298,10 +301,10 @@ function projects(){
   let pv=$('pv');if(!pv){vb.insertAdjacentHTML('beforeend','<section id="pv" aria-label="Project"></section>');pv=$('pv')}
   pv.style.setProperty('--pc',cl.cc);
   pv.innerHTML=`<div class="pvh"><div><p class="pvm"><button class="back" id="pvb">← all projects</button><span class="pill" style="background:${cl.cc}">${cl.c}</span><span class="mono">${String(k+1).padStart(2,'0')} / ${FLAT.length}</span></p>
-   <h3>${name}</h3><p class="pvd">${desc}</p></div>
+   <h3>${name}</h3><p class="pvd">${desc}</p>${REPO(name)}</div>
    <div class="pvq"><p class="lbl">the question</p><blockquote>${q}</blockquote><p class="lbl">the finding</p><p class="find">${stat}</p></div></div>
    <div class="pipe" id="pipe"><svg id="pipesvg" aria-hidden="true"></svg>${arch.map((st,i)=>{const [a,b]=st.split('|');return `<div class="stp" style="animation-delay:${.15+i*.12}s"><span class="sn">${String(i+1).padStart(2,'0')}</span><b>${a}</b><span>${b||''}</span></div>`}).join('')}</div>
-   <div class="pvf"><p class="lim"><b>Honest limits.</b> ${lim}</p><div class="pvn"><button class="btn ghost" id="pvp">← prev</button><button class="btn ghost" id="pvn">next →</button><a class="btn" href="${GH+name}" target="_blank" rel="noopener">View repo ↗</a></div></div>`;
+   <div class="pvf"><p class="lim"><b>Honest limits.</b> ${lim}</p><div class="pvn"><button class="btn ghost" id="pvp">← prev</button><button class="btn ghost" id="pvn">next →</button></div></div>`;
   requestAnimationFrame(()=>pv.classList.add('on'));
   const pipe=$('pipe'),sv=$('pipesvg');
   const wire=()=>{const pr=pipe.getBoundingClientRect(),cs=[...pipe.querySelectorAll('.stp')].map(c=>c.getBoundingClientRect());let h='';
@@ -332,10 +335,10 @@ function heat(){
  return `<div class="heat card"><div class="hh"><p class="lbl">ingest history · public repos created per day</p><span class="mono">${MON[start.getMonth()]} ${start.getFullYear()} → ${MON[today.getMonth()]} ${today.getFullYear()} · ${inRange.length} rows</span></div><div class="hg">${cells}</div><div class="hh">${top.map(([d,c])=>`<span class="mono">${fmtDay(d+'T00:00:00')}: ${c} repos in one day</span>`).join('')}</div></div>`;
 }
 function socials(){
- const S=[['GH','GitHub','NehaSama4833','https://github.com/NehaSama4833','#c9b8ff',`${REPO_N} public repos${PUSH?` · ${PUSH}`:''}`],['in','LinkedIn','neha-sharma-b08737316','https://www.linkedin.com/in/neha-sharma-b08737316','#8fd0ff','what I\'m up to'],['X','X','@Nehaa_4833','https://x.com/Nehaa_4833','#ffc9b8','thinking out loud about MLOps'],['S','Sessionize','NehaSharma','https://sessionize.com/NehaSharma/','#ffe27a','speaker profile'],['M','Medium','@neharakeshsharma2207','https://medium.com/@neharakeshsharma2207','#e3e3e3','longer posts'],['@','Email','nehasharma.byte@gmail.com','mailto:nehasharma.byte@gmail.com','#dfe89b','fastest way to reach me']];
- const R=[['github','repo','plumbline — ground-truth LLM latency'],['github','repo','flowguard — IFC vs prompt injection'],['x','post','notes on p99 and tail latency'],['linkedin','role','AWS Student Builder Group leader'],['github','oss','llm-d #3285 dashboard docs'],['github','oss','llm-d router #3895 plugin types'],['linkedin','role','GDGoC cloud lead'],['github','repo','regress — seed noise vs regression'],['x','post','prompt injection is a systems problem'],...TALKS_SRC.map(t=>['talks',t.status==='upcoming'?'booked':'given',`${t.title} · ${t.where.split(' · ')[0]}`]),...(LIVE?.github.portfolio||[]).slice(0,3).map(r=>['github','repo',`${r.name}${r.description?' — '+r.description:''}`]),...(LIVE?.medium.articles||[]).slice(0,2).map(a=>['medium','post',a.title]),['github','repo','batchsim — continuous batching'],['email','open','internships · ML infra · AI security']];
- vb.innerHTML=`<div class="full">${kpis([['6','sources'],[REPO_N,'public repos'],[String(TALKS_SRC.length),`talks · ${TALK_GIVEN} given, ${TALK_UP} booked`],[LIVE?'nightly':'live','freshness','#4d5a12']])}
- <div class="ing"><div class="srcs">${S.map(([ic,n,h,u,c,m],i)=>`<a class="src card" href="${u}" target="_blank" rel="noopener" style="--sc:${c};--d:${i*.4}s"><span class="ic">${ic}</span><span><b>${n}</b><span>${h}</span><span class="m">${m}</span></span><em>● live</em></a>`).join('')}</div>
+ const S=[['GH','GitHub','NehaSama4833','https://github.com/NehaSama4833','#c9b8ff',`${REPO_N} public repos${PUSH?` · ${PUSH}`:''}`],['in','LinkedIn','neha-sharma-b08737316','https://www.linkedin.com/in/neha-sharma-b08737316','#8fd0ff','what I\'m up to'],['X','X','@Nehaa_4833','https://x.com/Nehaa_4833','#ffc9b8','whatever broke today'],['S','Sessionize','NehaSharma','https://sessionize.com/NehaSharma/','#ffe27a','speaker profile'],['M','Medium','@neharakeshsharma2207','https://medium.com/@neharakeshsharma2207','#e3e3e3','longer posts'],['@','Email','nehasharma.byte@gmail.com','mailto:nehasharma.byte@gmail.com','#dfe89b','fastest way to reach me']];
+ const R=[['github','repo','plumbline — ground-truth LLM latency'],['github','repo','flowguard — IFC vs prompt injection'],['linkedin','role','AWS Student Builder Group leader'],...OSS.map(o=>['github','oss',o.row]),['linkedin','role','GDGoC cloud lead'],['github','repo','regress — seed noise vs regression'],...TALKS_SRC.map(t=>['talks',t.status,`${t.title} · ${t.where.split(' · ')[0]}`]),...(LIVE?.github.portfolio||[]).slice(0,3).map(r=>['github','repo',`${r.name}${r.description?' — '+r.description:''}`]),...(LIVE?.medium.articles||[]).slice(0,2).map(a=>['medium','post',a.title]),['github','repo','batchsim — continuous batching'],['email','open','internships · ML infra · AI security']];
+ vb.innerHTML=`<div class="full">${kpis([['6','sources'],[REPO_N,'public repos'],[String(GIVEN),'talks, plus our meetups'],[LIVE?'nightly':'live','freshness','#4d5a12']])}
+ <div class="ing"><div class="srcs">${S.map(([ic,n,h,u,c,m],i)=>`<a class="src card" href="${u}" target="_blank" rel="noopener" style="--sc:${c};--d:${i*.4}s"><span class="ic">${ic}</span><span><b>${n}</b><span>${h}</span><span class="m">${m}</span></span><em>${ic==='@'?'● open':'● live'}</em></a>`).join('')}</div>
  <div class="rcol"><div class="ds card"><header><b>dataset: neha_public_v1</b><span class="mono" style="font-size:12px;color:var(--dim)">rows ingested <b id="rc" style="color:var(--ink)">0</b> · schema ok</span></header><div class="tw"><table><thead><tr><th>source</th><th>type</th><th>record</th></tr></thead><tbody id="rows"></tbody></table></div><p class="sample">These rows are a small preview of what's on each one. Click a card to visit the real thing.</p></div>${heat()}</div></div></div>`;
  let k=0,n=0;const tb=$('rows');
  const add=()=>{const r=R[k++%R.length];const tr=document.createElement('tr');tr.className='new';tr.innerHTML=`<td>${escHTML(r[0])}</td><td>${escHTML(r[1])}</td><td>${escHTML(r[2])}</td>`;tb.prepend(tr);while(tb.rows.length>9)tb.deleteRow(-1);$('rc').textContent=(++n).toLocaleString()};
@@ -356,13 +359,12 @@ function research(){
  window.openBrief=n=>{const r=RUNS.find(x=>x[0]===n),d=B[n],run=r[1]==='run',mx=d.bars?Math.max(...d.bars.map(b=>b[1]))||1:1;
   rbp.innerHTML=`<header><div><b class="mono">${n}</b> <span class="mono k">${d.m}</span></div><button class="copylink mono" type="button">copy link</button><button class="x" id="rbx" aria-label="Close brief">×</button></header>
   <span class="pill ${r[1]}">${run?'running · no public repo yet':'finished · '+d.run}</span>
-  <h3 id="rbq">${d.q}</h3>
+  <h3 id="rbq">${d.q}</h3>${run?'':REPO(r[4])}
   ${run?`<p class="lbl">why it matters</p><p>${d.why}</p><p class="lbl">where it is now</p><p>${d.now}</p><p class="note">I\'ll share the results once I trust them. No numbers until then!</p>`:
   `<p class="lbl">what I did</p><p>${d.set}</p>
   <figure class="rbc"><figcaption class="lbl">${d.ct}</figcaption>${d.bars.map(([l,v,h])=>`<div class="br${h?' hi':''}"><span>${l}</span><i style="--w:${Math.max(v/mx*100,v?2:0)}%"></i><b>${v}${d.u}</b></div>`).join('')}</figure>
   <p class="lbl">what I found</p><ol>${d.f.map(x=>`<li>${x}</li>`).join('')}</ol>
-  <p class="lim"><b>Honest limits.</b> ${d.lim}</p>${proof(n)}
-  <a class="btn" href="${GH+r[4]}" target="_blank" rel="noopener">Open the repo ↗</a>`}`;
+  <p class="lim"><b>Honest limits.</b> ${d.lim}</p>${proof(n)}`}`;
   rb.hidden=false;rbp.scrollTop=0; // scrolling to the top also lays it out, so the slide-in has a starting point
   rb.classList.add('on');behind.forEach(b=>b.inert=true);$('rbx').onclick=()=>window.up();window.nyxSay?.(run?'Still in progress! She only shares numbers once she trusts them.':'Every number here comes straight from her repo.')};
  vb.querySelector('.rgrid').addEventListener('click',e=>{const c=e.target.closest('.run');if(c)window.go('research',c.dataset.r)});
@@ -376,7 +378,7 @@ const middle=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
 function runNote(runs,when){const ok=runs.filter(r=>r.result==='passed'),last=ok.findLast(r=>r.trigger==='nightly');
  return `<b>Usually live in ${middle(ok.map(r=>r.seconds))} s.</b>${last?` Last nightly run: ${when(last.at)}, ${last.seconds} s.`:''}`}
 function runChart(runs,day,when){
- const lbl='<p class="lbl">this site\'s pipeline · seconds from start to live</p>';
+ const lbl='<p class="lbl">how many seconds each update took</p>';
  if(!runs.some(r=>r.result==='passed'))return `<div class="pan card chartp">${lbl}<p class="read">GitHub didn\'t share the run history last night. It\'ll be back after the next run.</p></div>`;
  const max=Math.max(...runs.map(r=>r.seconds)),step=max>150?60:30,top=Math.ceil(max/step)*step,ticks=Array.from({length:top/step+1},(_,i)=>i*step),off=runs.some(r=>r.result!=='passed');
  return `<div class="pan card chartp">${lbl}<p class="read" id="runread">${runNote(runs,when)}</p>
@@ -392,31 +394,26 @@ function readRunsWith(runs,when){
  plot.onpointermove=plot.onpointerdown=e=>{const c=e.target.closest('.col');if(c)show(+c.dataset.i)};plot.onpointerleave=e=>{if(e.pointerType==='mouse')show(-1)};plot.onblur=()=>show(-1);
  plot.onkeydown=e=>{const to={ArrowRight:at+1,ArrowLeft:at<0?runs.length-1:at-1,Home:0,End:runs.length-1}[e.key];if(to===undefined)return;e.preventDefault();show(Math.max(0,Math.min(runs.length-1,to)))};
 }
+// the notebooks worth reading first: a question each, and an answer with its honest limits
+const READS=['plumbline','faultline','flowguard','mihari','fuuin','regress','driftbench','batchsim'];
 function writing(){
  const ARTS=(LIVE?.medium.articles||[]).filter(a=>a.url.startsWith('https://medium.com/'));
- const L=[['w','review','"I set the seed" and other bedtime stories'],['w','review','drift detectors over-alarm by default'],['i','draft','why your LLM benchmark lies about p99'],['i','draft','retries without a budget: anatomy of a storm'],['i','draft','continuous batching, explained with queues'],['i','idea','prompt injection is a systems problem, not a prompt problem'],['i','idea','canary rollouts and the peeking problem'],['e','blocked','pickle files can run code (please stop)']];
  const runs=LIVE?.pipeline?.runs||[],steps=LIVE?.log||[],ist=(iso,o)=>new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour12:false,...o});
  const day=iso=>ist(iso,{day:'numeric',month:'short'}),when=iso=>ist(iso,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST';
- const SER=[['LLM serving reliability',4,'#ff8a6e'],['AI security',2,'#9d86ff'],['MLOps reliability',2,'#a9b44f']];
- const TAGS=[['latency',5],['llm-serving',4],['reliability',4],['security',3],['mlops',3],['kubernetes',2],['evals',2],['drift',1],['queues',2],['retries',1]];
- vb.innerHTML=`<div class="obs2">
- <div class="pan card"><p class="lbl">articles published</p><div class="big">${ARTS.length?ARTS.length:'0 <small>/ first one soon</small>'}</div></div>
- <div class="pan card"><p class="lbl">drafts in flight</p><div class="big">${L.length}</div></div>
- <div class="pan card"><p class="lbl">cadence target</p><div class="big">2<small>/week</small></div></div>
- <div class="pan card"><p class="lbl">alert</p>${ARTS.length?'<div class="big" style="color:#4d5a12;font-size:20px;line-height:1.3">writer_block <small>resolved</small></div>':'<div class="big" style="color:#c2361d;font-size:20px;line-height:1.3">writer_block <small>firing</small></div>'}</div>
- <div class="pan card drafts"><p class="lbl">what I\'m working on</p><ul>${L.map(([l,st,t])=>`<li><span class="lv ${l}">${st}</span>${t}</li>`).join('')}</ul></div>
- <div class="pan card logs"><p class="lbl">${steps.length?`this site\'s pipeline · what the last run logged, ${when(steps[0].at)}`:'this site\'s pipeline'}</p>${steps.map(l=>`<div><span class="mono t">${ist(l.at,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="lv ${l.level==='warn'?'w':'i'}">${l.level==='warn'?'WARN':'INFO'}</span>${escHTML(l.text)}</div>`).join('')||'<div>No log yet. The nightly run writes one.</div>'}</div>
+ vb.innerHTML=`<div class="wr">
+ <section class="pan card arts"><p class="lbl">articles · on Medium</p>${ARTS.slice(0,3).map(a=>`<a class="art" href="${escHTML(a.url)}" target="_blank" rel="noopener"><b>${escHTML(a.title)}</b><span class="mono">${ist(a.date,{day:'numeric',month:'long',year:'numeric'})}</span><span class="btn">Read it ↗</span></a>`).join('')||'<p>Medium is having a nap. My articles are at <a href="https://medium.com/@neharakeshsharma2207" target="_blank" rel="noopener">medium.com/@neharakeshsharma2207 ↗</a></p>'}</section>
+ <section class="pan card reads"><p class="lbl">lab notes · two-minute reads, one question each</p><ul>${READS.map(n=>`<li><a href="/projects/${n}/"><b>${NOTES[n].q}</b><span class="mono">${NOTES[n].title}</span></a></li>`).join('')}</ul></section>
+ <section class="behind"><h3>Behind the scenes</h3><p>This website looks after itself. Every night it picks up my newest repos and articles, checks the numbers on it against my code, and puts itself live again. This is the real thing, not a drawing.</p></section>
  ${runChart(runs,day,when)}
- <div class="pan card"><p class="lbl">series (planned)</p>${SER.map(([n,c,col])=>`<div class="ser"><span>${n}</span><i style="width:${c*22}%;background:${col}"></i><b>${c}</b></div>`).join('')}</div>
- <div class="pan card"><p class="lbl">labels</p><div class="cloud">${TAGS.map(([t,c])=>`<span style="font-size:${12+c*3}px;opacity:${.55+c*.09}">${t}</span>`).join('')}</div></div>
- </div><p class="sample latest">${ARTS.length?`Latest: <a href="${escHTML(ARTS[0].url)}" target="_blank" rel="noopener" style="color:var(--ink)">${escHTML(ARTS[0].title)} ↗</a> · the rest are drafts I'm working on.`:"These are drafts I'm working on, not published posts yet. The first one is coming soon, I promise."}</p>`;
+ <div class="pan card logs"><p class="lbl">${steps.length?`what it did last time, step by step · ${when(steps[0].at)}`:'what it did last time'}</p>${steps.map(l=>`<div><span class="mono t">${ist(l.at,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="lv ${l.level==='warn'?'w':'i'}">${l.level==='warn'?'WARN':'INFO'}</span>${escHTML(l.text)}</div>`).join('')||'<div>No log yet. The nightly run writes one.</div>'}</div>
+ </div>`;
  readRunsWith(runs,when);
 }
 
 function community(){
  const NODES=[['sbg-nmiet','AWS Student Builder Group','leader','monthly','events','#ffb8a3','I lead the AWS Student Builder Group at my college. We started from zero in April and do something every month.'],['gdgoc','Google Developer Groups on Campus','cloud lead','cloud','track','#c9b8ff','I run the cloud track for Google\'s developer community on campus.'],['amar-media','AMAR Media','social sector lead','social','sector','#ffe27a','A media team linked to the Salesian Sisters of Don Bosco. I lead the social sector work there.'],['acm','ACM chapter','mentor','ACM','mentor','#dfe89b','I mentor juniors in my college\'s ACM chapter.'],['hertechera','HerTechEra · AWS User Group Pune','volunteer','Pune','community','#9fd6ff','I volunteer with HerTechEra at the AWS User Group Pune.']];
- const TALKS=TALKS_SRC.map(t=>[t.status==='upcoming'?'upcoming':'done',[t.where,fmtWhen(t.when)].filter(Boolean).join(' · '),t.title,t.status==='upcoming'?'hot':'']);
- vb.innerHTML=`<div class="full">${kpis([['5','nodes in the cluster'],['1','event a month, at least','#ff5a3c'],[String(TALKS.length),'talks'],['Ready','node status','#4d5a12']])}
+ const TALKS=TALKS_SRC.map(t=>[t.status==='regular'?'regular':'done',[t.where,fmtWhen(t.when)].filter(Boolean).join(' · '),t.title,t.about||'']);
+ vb.innerHTML=`<div class="full">${kpis([['5','nodes in the cluster'],['1','event a month, at least','#ff5a3c'],[String(GIVEN),'talks, plus our meetups'],['Ready','node status','#4d5a12']])}
  <div class="cgrid"><div class="nodes">${NODES.map(([id,n,r,v,u,c,d],i)=>`<div class="node card" style="--nc:${c};animation-delay:${i*.08}s"><div class="rt"><span class="mono">node/${id}</span><span class="pill ok">Ready</span></div><h3>${n}</h3><p class="role">role: <b>${r}</b></p><p class="nd2">${d}</p><div class="nv"><b>${v}</b><span>${u}</span></div><div class="pulse"></div></div>`).join('')}
  <div class="node card kn"><span class="mono">$ kubectl get nodes</span><pre class="mono">NAME         STATUS  ROLE
 sbg-nmiet    Ready   leader
@@ -424,30 +421,30 @@ gdgoc        Ready   cloud-lead
 amar-media   Ready   social-lead
 acm          Ready   mentor
 hertechera   Ready   volunteer</pre></div></div>
- <div class="evs"><p class="lbl" style="margin:0">talks · <a href="https://sessionize.com/NehaSharma/" target="_blank" rel="noopener" style="color:var(--ink)">speaker profile ↗</a></p>${TALKS.map(([st,w,t,h],i)=>`<div class="ev card ${h}" style="animation:pop2 .5s ${.2+i*.1}s backwards"><div class="rt" style="display:flex;justify-content:space-between;gap:8px"><span class="lbl" style="margin:0">${escHTML(w)}</span><span class="pill ${st==='upcoming'?'run':'ok'}">${st}</span></div><h3>${escHTML(t)}</h3></div>`).join('')}</div></div></div>`;
+ <div class="evs"><p class="lbl" style="margin:0">talks · <a href="https://sessionize.com/NehaSharma/" target="_blank" rel="noopener" style="color:var(--ink)">speaker profile ↗</a></p>${TALKS.map(([st,w,t,about],i)=>`<div class="ev card" style="animation:pop2 .5s ${.2+i*.1}s backwards"><div class="rt" style="display:flex;justify-content:space-between;gap:8px"><span class="lbl" style="margin:0">${escHTML(w)}</span><span class="pill ok">${st}</span></div><h3>${escHTML(t)}</h3>${about?`<p>${escHTML(about)}</p>`:''}</div>`).join('')}<div class="ev card invite"><div><b>Want me at your event?</b><span>MLOps, LLM serving, AI security: pick one.</span></div><button class="btn" type="button" id="invite">Invite me →</button></div></div></div></div>`;
+ $('invite').onclick=()=>window.go('contact');
 }
 
 function resume(){
- const today=new Date(),next=TIMELINE.filter(x=>ahead(x.when,today)),done=TIMELINE.filter(x=>!ahead(x.when,today));
+ const today=new Date(),next=TIMELINE.filter(x=>ahead(x.when,today)),done=TIMELINE.filter(x=>!ahead(x.when,today)&&(x.kind!=='open source'||OSS.some(o=>o.to===x.to)));
  const step=x=>`<li class="k-${x.kind.replace(' ','-')}"><span class="mono">${x.kind==='next'?'May 2027':month(x.when)}</span><div><b>${x.to?`<a href="${x.to}"${x.to.startsWith('/')?'':' target="_blank" rel="noopener"'}>${x.what}${x.to.startsWith('/')?'':'&nbsp;↗'}</a>`:x.what}</b><i>${x.more}</i></div></li>`;
  vb.innerHTML=`<div class="mc"><div class="mcl">
  <div class="card"><div class="mctop"><div class="who"><img src="/me.jpg" width="88" height="88" alt="Neha, smiling" decoding="async"><div><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span></div></div>
  <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><button class="btn ghost" id="cvjob" type="button">Check your job ad with Nyx</button><p class="lbl">one page · no phone number, bots read this too</p></div></div>
  <dl><dt>architecture</dt><dd>Computer engineering student at NMIET, Pune</dd>
- <dt>trained on</dt><dd>${REPO_N} public repos, a lot of late nights, and two open-source codebases (KServe and llm-d)</dd>
+ <dt>trained on</dt><dd>${REPO_N} public repos and a lot of late nights</dd>
  <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
  <dt>deployed at</dt><dd>AWS Student Builder Group leader · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
  <dt>known limitations</dt><dd>Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
  <div class="card spec">
   <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9</em><span>as of 2nd year</span><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
-  <div class="blk"><p class="lbl">certifications</p><b>AWS Cloud Practitioner</b><span>exam Jan 2027</span><b style="margin-top:8px">AWS Associate-level</b><span>next, early 2027</span></div>
-  <div class="blk"><p class="lbl">open source</p><a href="https://github.com/llm-d/llm-d/pull/3285" target="_blank" rel="noopener"><b>llm-d #3285&nbsp;↗</b></a><span>docs: why your dashboard panels are empty · in review</span><a href="https://github.com/llm-d/llm-d-router/issues/3895" target="_blank" rel="noopener" style="margin-top:8px"><b>llm-d router #3895&nbsp;↗</b></a><span>so plugins can't read a request that's gone · assigned to me</span></div>
-  <div class="blk"><p class="lbl">talks</p><b>From Notebook to Production</b><span>AWKUM, Pakistan · 2026</span><b style="margin-top:8px">AI for school students</b><span>Auxilium Convent</span><b style="margin-top:8px">DevConf</b><span>Feb 2027 · upcoming</span></div>
+  ${OSS.length?`<div class="blk"><p class="lbl">open source</p>${OSS.map(o=>`<a href="${o.to}" target="_blank" rel="noopener"><b>${o.name}&nbsp;↗</b></a><span>${o.what}</span>`).join('')}</div>`:''}
+  <div class="blk"><p class="lbl">talks</p><b>From Notebook to Production</b><span>AWKUM, Pakistan · 2026</span><b style="margin-top:8px">AI for school students</b><span>Auxilium Convent</span><b style="margin-top:8px">Our own meetups</b><span>AWS Student Builder Group</span></div>
   <div class="blk wide"><p class="lbl">stack</p><div class="tags">${SKILLS.map(([t,p])=>p.length?`<button type="button" aria-expanded="false" data-skill="${t}">${t}</button>`:`<span>${t}</span>`).join('')}</div><p class="where" id="where" aria-live="polite">Click one, I'll show you where I used it.</p></div>
  </div></div>
  <div class="card th"><p class="lbl">training log · every date is real, the loss curve is a joke</p><svg id="loss" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lg"><stop offset="0" stop-color="#b9a3ff"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs><path d="${loss()}" fill="none" stroke="url(#lg)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
  <ol class="tl">${next.length?`<li class="mk mono">coming up</li>${next.map(step).join('')}<li class="mk mono">done</li>`:''}${done.map(step).join('')}</ol><p class="also">${ALSO}</p>
- <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],['2','open-source contributions'],[String(TALKS_SRC.length),`talks, ${TALK_UP} coming up`]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],...(OSS.some(o=>o.pull)?[['1','open-source pull request']]:[]),[String(GIVEN),'talks, plus our meetups']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
   <div class="cta"><a class="btn ghost" href="mailto:nehasharma.byte@gmail.com?subject=About%20your%20r%C3%A9sum%C3%A9">Email me</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div></div></div>`;
  vb.querySelector('.tags').onclick=e=>{const b=e.target.closest('[data-skill]');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
   for(const o of vb.querySelectorAll('[data-skill]'))o.setAttribute('aria-expanded','false');if(open){$('where').textContent='Click one, I\'ll show you where I used it.';return}
@@ -467,7 +464,7 @@ function security(){
  const OPEN=[['\'unsafe-inline\' is still allowed for styles','Scripts are fully locked down, but some animations set inline styles. Moving those into CSS classes will let me remove it.'],
   ['My email is public','Bots can read it, but I\'d rather real people can reach me.'],
   ['No anti-framing header','GitHub Pages can\'t send one. Low risk, since nothing here changes anything when clicked.']];
- const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own tiny LLM)','prompt injection, or saying wrong things about me','she can only state what\'s on her fact sheet, and a test blocks the deploy if that breaks. A public Break Nyx challenge is coming'],['the nightly data','hidden HTML in a repo description or feed, or broken data','escaping, a link allow-list, and a data contract that blocks the deploy'],['my reputation','a number on this site that isn\'t true','every result links to its repo, and 97 of the numbers get checked against it every night']];
+ const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own tiny LLM)','prompt injection, or saying wrong things about me','she can only state what\'s on her fact sheet, and a test blocks the deploy if that breaks'],['the nightly data','hidden HTML in a repo description or feed, or broken data','escaping, a link allow-list, and a data contract that blocks the deploy'],['my reputation','a number on this site that isn\'t true','every result links to its repo, and 97 of the numbers get checked against it every night']];
  vb.innerHTML=`<div class="full secwrap">${kpis([['0','servers to hack'],['0','cookies or trackers'],['0','third-party scripts'],['1','way to report a bug','#ff5a3c']])}
  <div class="secg">
   <div class="card sec"><p class="lbl">what I protect</p><ul class="ck">${OK.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div>
@@ -501,7 +498,7 @@ function contact(){
    const tick=()=>{if(!d.isConnected)return;d.textContent+=(i?' ':'')+words[i++];log.scrollTop=log.scrollHeight;
     if(i<words.length)setTimeout(tick,45+Math.random()*50);else{busy=false;after&&after()}};tick()},650)}
  const setChips=a=>{chips.innerHTML=a.map(c=>`<button type="button" class="chip">${c}</button>`).join('');log.scrollTop=log.scrollHeight;window.nyxSettle()};
- const CHEER={'Hiring an intern':'Oh nice! She works on ML infrastructure, LLM serving and AI security, so she\'d love to hear about it.','Research collab':'Ooh, she\'ll be excited. She loves a good open question.','Speaking invite':'Yay! She\'s spoken at a school and a university already, and DevConf is coming up next.','Just saying hi':'Hi back! Honestly, those are the best messages.'};
+ const CHEER={'Hiring an intern':'Oh nice! She works on ML infrastructure, LLM serving and AI security, so she\'d love to hear about it.','Research collab':'Ooh, she\'ll be excited. She loves a good open question.','Speaking invite':'Yay! She\'s spoken at a school and a university already, and she does it at her own meetups too.','Just saying hi':'Hi back! Honestly, those are the best messages.'};
  const ASK={'Hiring an intern':'What\'s the role, and when would it start?','Research collab':'What are you working on?','Speaking invite':'What\'s the event, and when is it?'};
  // whatever is still missing comes next: a name, then the message, then the finished letter
  const next=before=>{
@@ -646,8 +643,8 @@ function versionBars(svg){ // one row per version: how much of the exam she got 
   T(svg,60+W,y+21,v.status==='live'?'live now':v.status,{a:'start',s:23,w:700,c:v.status==='live'?red:'#7a7896'})});
  MARKS.forEach(([,name,fill],j)=>{const k=(few?[46,116,212]:[46,126,236])[j];svg.appendChild(rc.rectangle(k,end+3,11,11,{fill,fillStyle:'solid',stroke:pen,strokeWidth:1,roughness:.5}));T(svg,k+17,end+15,name,{a:'start',s:18,w:400,c:'#5b5a7a'})})}
 function labPages(d){const g=NOW.gate,before=g?.against;
- return `<div class="pg"><span class="dt">${d.date}</span><h1>${d.title}<small>${d.kanji}</small></h1>
-  <p style="margin-top:8px"><span class="q">${d.q}</span></p><p class="h">why I care</p><p>${d.why}</p>
+ return `<div class="pg"><span class="dt">${d.date}</span><h1>${d.title}</h1>
+  <p style="margin-top:8px"><span class="q">${d.q}</span></p>${d.repo?REPO(d.repo,'early'):''}<p class="h">why I care</p><p>${d.why}</p>
   <p class="h">look inside her head</p><div id="look"></div></div>
   <div class="rings" aria-hidden="true"></div>
   <div class="pg"><p class="h" style="margin-top:0">how she learned</p><svg class="dia" id="learn" role="img" aria-label="Her score on a practice exam during the first training session: ${TRAINING.practice.map(([m,p])=>`${p}% after ${m} minutes`).filter((_,i)=>i%4===1||!i).join(', ')}, 97% after 40 minutes"></svg>
@@ -656,13 +653,13 @@ function labPages(d){const g=NOW.gate,before=g?.against;
   <p class="h">the release gate</p><ul class="gate"><li>made nothing up: <b>${NOW.invented.found} of ${NOW.invented.answers}</b> answers</li><li>at least 80% right on questions she never studied: <b>${pct(part(NOW,'r'))}</b></li>${NOW.thinking?`<li>at least 80% right when she has to think in steps: <b>${pct([...NOW.thinking].filter(x=>x==='r').length/NOW.thinking.length)}</b></li>`:''}${g?`<li>not worse than ${before}${g.worse>g.better?`, or the gap could be luck: better on ${g.better} questions, worse on ${g.worse}. <b>Luck does that 1 time in ${Math.round(1/g.luck)}.</b>`:`: better on <b>${g.better}</b> questions, worse on ${g.worse}`}</li>`:''}</ul>
   <p class="side" style="margin-top:6px">Why not just "higher score wins"? <a href="/projects/regress/">regress</a> taught me that two scores always differ a little. Only a gap too big to be luck stops a release.</p>
   <div class="sticky"><span class="tape"></span><b>honest limits</b>${[...d.sticky,`off topic about 1 time in ${Math.round(1/part(NOW,'w'))}`].map(x=>`– ${x}<br>`).join('')}</div>
-  <a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a></div>`}
+  ${REPO(d.repo,'stamp')}</div>`}
 let stopLooking=null;
 window.hasNote=n=>!!NOTES[n];
 window.openNote=n=>{
  const d=NOTES[n],b=$('book');stopLooking?.();stopLooking=null;
  b.innerHTML=d.lab?labPages(d):`<div class="pg"><span class="dt">${d.date}</span><h1 class="${d.title.length>11?'long':''}">${d.title}${d.kanji?`<small>${d.kanji}</small>`:''}</h1>
-  <p style="margin-top:8px"><span class="q">${d.q}</span></p>
+  <p style="margin-top:8px"><span class="q">${d.q}</span></p>${d.repo?REPO(d.repo,'early'):''}
   <p class="h">why I care</p><p>${d.why}</p>
   <p class="h">what I built</p><ul>${d.built.map(x=>`<li>${x}</li>`).join('')}</ul>
   <div class="sticky"><span class="tape"></span><b>honest limits</b>${d.sticky.map(x=>`– ${x}<br>`).join('')}</div></div>
@@ -671,7 +668,7 @@ window.openNote=n=>{
   <p class="h">result: ${d.res}</p>${d.bars?`<svg class="dia" id="bars" role="img" aria-label="${d.res}: ${d.bars.map(([l,,t])=>`${l} ${t}`).join(', ')}" style="max-width:540px"></svg>${d.toy?toyHTML(n):''}`:''}
   <p class="side" style="margin-top:4px">${d.x1}</p>
   <p class="side" style="margin-top:6px">${d.x2}</p>${proof(n)}
-  ${d.repo?`<a class="stamp" href="https://github.com/NehaSama4833/${d.repo}" target="_blank" rel="noopener">View repo →</a>`:`<span class="stamp">repo soon</span>`}</div>`;
+  ${d.repo?REPO(d.repo,'stamp'):''}</div>`;
  if(d.lab){learning($('learn'));versionBars($('vers'));stopLooking=lookInside($('look'),odds)}else{diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d);if(d.toy)toy(n,d)}
  $('nb').classList.add('on');b.scrollTop=0;pagesEnd(b);
  setTimeout(()=>{if(d.lab){animate($('learn'),.1);animate($('vers'),1.2);return}animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
@@ -736,6 +733,7 @@ document.addEventListener('click',e=>{
  e.preventDefault();window.go(to.view,to.item);
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&at.view)window.up()});
+mailbox(()=>window.go('contact'));
 finder({go:(path,item)=>window.go(path,item),job:()=>window.nyxJob(null),ask:q=>window.nyxAsk(q),night:()=>$('theme').click()});
 sync();
 }

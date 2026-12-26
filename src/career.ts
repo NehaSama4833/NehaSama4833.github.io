@@ -1,12 +1,10 @@
 // The timeline and the skills on the Résumé page. Only things that really happened, with the month they happened in.
-// What is still ahead moves over to "done" by itself once its month has passed.
-export type Step = { when: string; kind: 'lead' | 'talk' | 'build' | 'open source' | 'exam' | 'next'; what: string; more: string; to?: string };
+// Nothing that is still ahead belongs here, except the internship (tests/career.test.ts keeps it that way).
+export type Step = { when: string; kind: 'lead' | 'talk' | 'build' | 'open source' | 'next'; what: string; more: string; to?: string };
 
 export const TIMELINE: Step[] = [ // newest first
   { when: '2027-05', kind: 'next', what: 'An internship. Maybe yours?', more: '3 to 6 months, from May or June', to: '/contact/' },
-  { when: '2027-02', kind: 'talk', what: 'Speaking at DevConf', more: 'Six Alerts at 3 AM: agents that investigate outages', to: '/community/' },
-  { when: '2027-01', kind: 'exam', what: 'AWS Certified Cloud Practitioner', more: 'the exam. An Associate-level one comes after' },
-  { when: '2026-12', kind: 'open source', what: 'First llm-d pull request', more: 'why your dashboard panels stay empty, in review', to: 'https://github.com/llm-d/llm-d/pull/3285' },
+  { when: '2026-12', kind: 'open source', what: 'Opened my first llm-d pull request', more: 'a docs fix: why your dashboard panels stay empty', to: 'https://github.com/llm-d/llm-d/pull/3285' },
   { when: '2026-11', kind: 'talk', what: 'Taught MLOps to college students', more: 'From Notebook to Production, AWKUM, Pakistan', to: '/community/' },
   { when: '2026-11', kind: 'build', what: '7 finished studies and a guard for AI agents', more: 'every one with tests and its honest limits', to: '/research/' },
   { when: '2026-10', kind: 'build', what: 'plumbline and the LLM serving simulators', more: 'benchmarks said 1.3 s, the truth was 18.5 s', to: '/projects/plumbline/' },
@@ -29,7 +27,7 @@ const repo = (name: string): string => `https://github.com/NehaSama4833/${name}`
 export const SKILLS: [skill: string, places: [name: string, to: string][]][] = [
   ['Python', [['almost every project here', '/projects/'], ['and every study', '/research/']]],
   ['PyTorch', [['nyx', '/projects/nyx/'], ['behavioral-autoscaler', '/projects/behavioral-autoscaler/'], ['yuragi', '/research/yuragi/']]],
-  ['Kubernetes', [['behavioral-autoscaler', '/projects/behavioral-autoscaler/'], ['scalesim', '/projects/scalesim/'], ['my llm-d work', 'https://github.com/llm-d/llm-d/pull/3285']]],
+  ['Kubernetes', [['behavioral-autoscaler', '/projects/behavioral-autoscaler/'], ['scalesim', '/projects/scalesim/'], ['my llm-d docs fix', 'https://github.com/llm-d/llm-d/pull/3285']]],
   ['AWS', [['mlops-titanic-pipeline', repo('mlops-titanic-pipeline')], ['inbox-sentinel', repo('inbox-sentinel')], ['meeting-action-items', repo('meeting-action-items')]]],
   ['Terraform', [['iac-diff-engine', repo('iac-diff-engine')]]],
   ['TypeScript', [['this website', '/projects/pod-neha/']]],

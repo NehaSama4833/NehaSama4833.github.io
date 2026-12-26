@@ -1,20 +1,23 @@
 [
   {
-    "title": "Six Alerts at 3 AM: Outage-Investigating Agents on a Dependency Graph (and What Beat the LLM)",
-    "where": "DevConf",
-    "when": "2027-02",
-    "status": "upcoming"
-  },
-  {
     "title": "From Notebook to Production",
-    "where": "AWKUM, Pakistan \u00b7 college students",
+    "where": "AWKUM, Pakistan · college students",
     "when": "2026-11",
-    "status": "given"
+    "status": "given",
+    "about": "A beginner's guide to MLOps: what has to happen between \"it works in my notebook\" and \"people are using it\"."
   },
   {
     "title": "A session about AI for school and junior college students",
-    "where": "Auxilium Convent \u00b7 school + junior college",
+    "where": "Auxilium Convent · school + junior college",
     "when": "",
-    "status": "given"
+    "status": "given",
+    "about": "AI, explained for people who haven't even started college yet."
+  },
+  {
+    "title": "Talks at our own meetups",
+    "where": "AWS Student Builder Group, NMIET",
+    "when": "",
+    "status": "regular",
+    "about": "I don't just organise them, I get up and talk too."
   }
 ]

@@ -138,18 +138,19 @@ test('months and start dates are compared with what she is looking for', () => {
 });
 
 test('how long until something, on any day', () => {
-  const exam = { name: 'her AWS exam', lines: [line('She is taking the AWS')] }, talk = { name: 'her DevConf talk', lines: [line('She gave'), line('Upcoming')] }, done = { name: 'her graduation', lines: [line('She is in the class of')] };
+  const exam = { name: 'her marathon', lines: ['She runs a marathon in January 2027.'] }, talk = { name: 'her concert', lines: ['She sang at a school in November 2026.', 'Upcoming: a concert in February 2027.'] }, // made up, so this test tells nobody anything
+     done = { name: 'her graduation', lines: [line('She is in the class of')] };
   const on = (day: string, e = exam, q = '') => until([e], q, new Date(`${day}T06:00:00Z`))!.text;
-  assert.match(on('2026-12-25'), /^That's next month\. She is taking the AWS/);
+  assert.match(on('2026-12-25'), /^That's next month\. She runs a marathon/);
   assert.match(on('2026-12-25', exam, 'how many days?'), /January 2027 starts in 7 days\. My sheet doesn't have the exact day\./);
   assert.match(on('2026-10-01'), /^That's in 3 months\./);
   assert.match(on('2027-01-10'), /^That's this month\./);
   assert.match(on('2027-02-03'), /^That was last month\. My sheet may be behind/);
-  assert.match(on('2026-12-25', talk), /^That's in 2 months\. Upcoming: at DevConf in February 2027/);
+  assert.match(on('2026-12-25', talk), /^That's in 2 months\. Upcoming: a concert in February 2027/);
   assert.match(on('2026-12-25', done), /^That's the year after next\./);
   assert.match(on('2027-06-01', done), /^That's next year\./);
-  assert.match(until([done, exam], '', now)!.text, /^Her AWS exam comes first, in January 2027\. Then her graduation, in 2028\.$/);
-  assert.equal(until([talk, exam], '', now)!.text, 'Her AWS exam comes first, in January 2027. Then her DevConf talk, in February 2027. That\'s 1 month apart.');
+  assert.match(until([done, exam], '', now)!.text, /^Her marathon comes first, in January 2027\. Then her graduation, in 2028\.$/);
+  assert.equal(until([talk, exam], '', now)!.text, 'Her marathon comes first, in January 2027. Then her concert, in February 2027. That\'s 1 month apart.');
   assert.equal(until([{ name: 'x', lines: ['Her CGPA is 9.'] }], '', now), null);
   assert.equal(on('2026-12-31').slice(0, 17), "That's next month"); // 31 December, still the old year in India
   assert.match(until([exam], '', new Date('2026-12-31T19:00:00Z'))!.text, /^That's this month/); // already 2027 in India

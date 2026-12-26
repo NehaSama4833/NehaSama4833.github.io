@@ -7,9 +7,10 @@ const good = (): Live => ({
   syncedAt: '2026-12-19T00:00:00Z',
   github: { publicRepos: 56, createdDates: ['2026-10-31', '2026-11-06'], portfolio: [{ name: 'hedgecheck', description: 'x', language: 'Python', url: 'https://github.com/NehaSama4833/hedgecheck', updated: '2026-12-18T10:00:00Z', topics: ['portfolio'] }] },
   medium: { ok: true, articles: [{ title: 'Post', url: 'https://medium.com/@neharakeshsharma2207/post', date: '2026-12-18T10:00:00Z' }] },
-  talks: [{ title: 'Talk', where: 'DevConf', when: '2027-02', status: 'upcoming' }],
+  talks: [{ title: 'Talk', where: 'Somewhere', when: '2026-11', status: 'given', about: 'x' }],
   pipeline: { ok: true, runs: [{ at: '2026-12-19T00:00:00Z', trigger: 'nightly', result: 'passed', seconds: 33 }] },
   claims: { checked: { plumbline: 4, 'yuragi-': 3 }, wrong: [] },
+  openSource: { pull: 'open', assigned: true },
   log: [{ at: '2026-12-19T00:00:00Z', level: 'info', text: 'nightly run started' }],
 });
 
@@ -42,7 +43,9 @@ test('broken talks.json is caught', () => {
   assert.throws(() => checkTalks([]), ContractError);
   assert.throws(() => checkTalks([{ title: 'x', where: 'y', when: 'next year', status: 'given' }]), ContractError);
   assert.throws(() => checkTalks([{ title: 'x', where: 'y', when: '2027', status: 'maybe' }]), ContractError);
-  assert.equal(checkTalks([{ title: ' x ', where: 'y', when: '2027-02', status: 'given' }])[0]?.title, 'x');
+  assert.equal(checkTalks([{ title: ' x ', where: 'y', when: '2026-02', status: 'given' }])[0]?.title, 'x');
+  assert.throws(() => checkTalks([{ title: 'Talk', where: 'Somewhere', when: '2099-02', status: 'given' }]), /future/); // a talk goes up once it has been given
+  assert.throws(() => checkTalks([{ title: 'Talk', where: 'Somewhere', when: '', status: 'upcoming' }]), /status/);
 });
 
 test('text is cleaned and capped', () => {

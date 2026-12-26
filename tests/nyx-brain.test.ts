@@ -69,7 +69,7 @@ test('thinking in steps: the plan is hers, the sums are right, and nothing is ma
   const cases: [string, string, RegExp][] = [
     ['we need python, kubernetes and go. is she a fit?', 'do:fit', /^2 of 3 are on her list: Python and Kubernetes\. Go isn't\./],
     ['ml intern in berlin. skills: python, docker, rust. 6 months from june. does she match?', 'do:fit', /^1 of 3 is on her list.*6 months fits.*June 2027 is when she wants to start.*12:30 to 20:30 for her in June/],
-    ['how long until her aws exam', 'do:until certs', /^That's next month\. She is taking the AWS/],
+    ['how long until she graduates', 'do:until gradyear', /^That's the year after next\./],
     ["what time is it for her when it's 9am in new york", 'do:zone', /^9:00 in New York is 19:30 for her\.$/],
     ['how many of her projects are about security', 'do:count secprojects', /^3 of her 15 projects are about AI security/],
     ['what percentage of attacks did flowguard stop', 'do:sum p:flowguard', /^190 of 195 is 97\.4%, which leaves 5\./],
@@ -88,14 +88,14 @@ test('a pasted job ad is read to the end, a long letter to Neha is not taken for
   assert.deepEqual([ad.topic, ad.source, ad.checks?.map((c) => [c.what, c.ok])], ['do:fit', 'steps', [['Python', true], ['Terraform', true], ['Rust', false], ['6 months', true], ['June 2027', true], ['Berlin', null]]]);
   const letter = nyx.ask("Hi Neha! I'm a second year student from Nagpur and I found your site through a friend. I read your notebooks twice and I love how you write about failed experiments. I want to apply for an internship next year and I have no idea where to begin. Which skills did you learn first, and how did you find people to work with? Thank you so much for sharing all of this!", { random, now: EXAM_DAY });
   assert.notEqual(letter.source, 'steps');
-  const both = nyx.ask('whats her cgpa and when is her aws exam', { random, now: EXAM_DAY });
+  const both = nyx.ask('whats her cgpa and where is her college', { random, now: EXAM_DAY });
   assert.ok(both.topics.slice(1).every((t) => !t.id.startsWith('do:')));
 });
 
 test('change the fact sheet and her sums change with it', () => {
-  const edited = new Nyx(file, sheet.replace('Her stack: Python, PyTorch, Kubernetes,', 'Her stack: Python, PyTorch, Go,').replace('exam in January 2027', 'exam in April 2027').replace(/^- She is looking for a 3 to 6 month.*\n/m, ''));
+  const edited = new Nyx(file, sheet.replace('Her stack: Python, PyTorch, Kubernetes,', 'Her stack: Python, PyTorch, Go,').replace('in the class of 2028', 'in the class of 2027').replace(/^- She is looking for a 3 to 6 month.*\n/m, ''));
   assert.match(edited.ask('we need python, kubernetes and go. is she a fit?', { random, now: EXAM_DAY }).text, /^2 of 3 are on her list: Python and Go\. Kubernetes isn't, but it shows up in/);
-  assert.match(edited.ask('how long until her aws exam', { random, now: EXAM_DAY }).text, /^That's in 4 months\./);
+  assert.match(edited.ask('how long until she graduates', { random, now: EXAM_DAY }).text, /^That's next year\./);
   assert.doesNotMatch(edited.ask('python intern for 6 months from june, does she fit?', { random, now: EXAM_DAY }).text, /fits|wants to start/);
 });
 
@@ -155,4 +155,11 @@ test('a compliment or an insult is answered by whoever it was for', () => {
     assert.equal(topic(r.topic).her!.includes(r.text), about, `"${q}" -> ${r.text}`);
   }
   assert.ok(answered > 34 * 12 * 0.75, `only ${answered} answered`);
+});
+
+test('what is still ahead stays with Neha, however you ask', () => {
+  for (const q of ['is she certified', 'any certifications?', 'how long until her exam', 'what is her next talk', 'where will she speak next']) for (let i = 0; i < 3; i++) {
+    const r = nyx.ask(q, { random }); assert.match(r.text, /not on my sheet|not sure I got that|don't know|ask Neha|Neha would know/i, `${q}: ${r.text}`);
+  }
+  for (const q of ['why are you called nyx', 'what does your name mean']) assert.doesNotMatch(nyx.ask(q, { random }).text, /greek|goddess|night/i);
 });

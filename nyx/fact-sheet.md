@@ -45,7 +45,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 ## where she used what
 - Python shows up in almost every project and study here.
 - PyTorch shows up in Nyx, behavioral-autoscaler and the yuragi study.
-- Kubernetes shows up in behavioral-autoscaler, scalesim and her llm-d work.
+- Kubernetes shows up in behavioral-autoscaler, scalesim and her llm-d docs fix.
 - AWS shows up in mlops-titanic-pipeline, inbox-sentinel and meeting-action-items.
 - Terraform shows up in iac-diff-engine.
 - TypeScript shows up in this website.
@@ -83,7 +83,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 ## talks
 - She gave "From Notebook to Production", a beginner's guide to MLOps, for college students at AWKUM, Pakistan, in November 2026.
 - She ran a session about AI for school and junior college students at Auxilium Convent.
-- Upcoming: at DevConf in February 2027 she will present "Six Alerts at 3 AM: Outage-Investigating Agents on a Dependency Graph (and What Beat the LLM)".
+- She also speaks at the meetups of her own AWS Student Builder Group.
 - Her speaker profile is on Sessionize: https://sessionize.com/NehaSharma/
 
 ## community
@@ -93,15 +93,11 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - She mentors juniors in her college's ACM chapter.
 - She volunteers with HerTechEra at the AWS User Group Pune.
 
-## certifications
-- She is taking the AWS Certified Cloud Practitioner exam in January 2027.
-- An AWS Associate-level certification is next, in early 2027.
-
 ## skills
 - Her stack: Python, PyTorch, Kubernetes, AWS, Terraform, TypeScript, Java, C and C++, JavaScript, Android and Git.
 
 ## writing
-- Neha has started publishing on Medium. Her first article is "The LLM Call Is the Easy Part", and more are in progress.
+- Neha has started publishing on Medium. Her first article is "The LLM Call Is the Easy Part".
 - Her latest articles show up on the Writing page automatically.
 - Her Medium is https://medium.com/@neharakeshsharma2207
 
@@ -125,7 +121,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - The Security page lists what's protected and what's still open. Security bugs can be reported by email with "Security report" in the subject.
 
 ## about Nyx
-- Nyx is the robot on Neha's site. Her name comes from the Greek goddess of the night.
+- Nyx is the robot on Neha's site.
 - Neha is building Nyx's brain herself, from scratch: a tiny language model that runs inside your browser.
 - Nothing you type to Nyx is sent anywhere. It stays in your browser.
 - Nyx only knows what's in this fact sheet. If she isn't sure, she says so and suggests asking Neha.

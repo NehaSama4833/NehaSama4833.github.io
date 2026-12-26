@@ -12,7 +12,12 @@ test('the timeline is newest first, has real months and links that exist', () =>
   assert.deepEqual(TIMELINE.map((s) => s.when), [...TIMELINE.map((s) => s.when)].sort().reverse());
 });
 
-test('what has not happened yet says so, and moves over by itself', () => {
+test('nothing is announced before it has happened, except that she is looking for an internship', () => {
+  const now = new Date();
+  for (const s of TIMELINE) if (s.kind !== 'next') assert.ok(!ahead(s.when, now), `"${s.what}" is still ahead. Neha tells people once it is done.`);
+  assert.deepEqual(TIMELINE.filter((s) => s.kind === 'next').map((s) => s.to), ['/contact/']);
+  for (const l of sheet.split('\n')) if (l.startsWith('- ')) assert.ok(!/\b(?:upcoming|will (?:present|speak|give|take)|is taking the|is next)\b/i.test(l), l);
+
   assert.ok(ahead('2027-02', new Date('2026-12-26')) && !ahead('2026-12', new Date('2026-12-26')) && !ahead('2027-02', new Date('2027-02-01')));
   assert.equal(month('2026-04'), 'Apr 2026');
 });
@@ -20,7 +25,7 @@ test('what has not happened yet says so, and moves over by itself', () => {
 test('the timeline agrees with the fact sheet', () => {
   assert.match(sheet, /from zero in April 2026/);
   const lead = TIMELINE.find((s) => s.kind === 'lead')!; assert.equal(lead.when, '2026-04');
-  assert.match(sheet, /AWS Certified Cloud Practitioner exam in January 2027/); assert.match(sheet, /DevConf in February 2027/); assert.match(sheet, /AWKUM, Pakistan, in November 2026/);
+  assert.match(sheet, /AWKUM, Pakistan, in November 2026/);
 });
 
 test('every place a skill points at is on the fact sheet, and exists', () => {

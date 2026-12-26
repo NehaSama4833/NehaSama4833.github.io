@@ -23,7 +23,7 @@ export const NOTES: Record<string, Note> = {
   x1:'Things that broke while I built it: a grey blank page, a word swarm nobody could read, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
   x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model: <a href="/security/">Security</a>.',repo:'NehaSama4833.github.io'},
 
- nyx:{date:'25 Dec 2026',title:'nyx',kanji:'= goddess of the night',q:'Can a language model be tiny enough for your browser and honest enough to talk about me?',
+ nyx:{date:'25 Dec 2026',title:'nyx',kanji:'',q:'Can a language model be tiny enough for your browser and honest enough to talk about me?',
   why:'Chatbots make things up. One that talks about <span class="u">me</span> really can\'t. So Nyx may only say what\'s on <span class="hl">my fact sheet</span>, and she has to pass an exam before every release.',
   sticky:['one topic: me. English only','thinks in five kinds of steps, no more','my own exam: real visitors are harder'],
   lab:true,repo:'NehaSama4833.github.io/tree/main/nyx'},
