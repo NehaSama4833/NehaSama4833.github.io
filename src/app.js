@@ -105,11 +105,12 @@ cv.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999});
 
 let ang=0;
 const cycle=['NEHA','MLOPS','LLM','SERVE','SECURE'];let ci=0,lastSwap=0,locked=false;
+const small=matchMedia('(max-width:1024px),(max-height:500px)'); // phones and tablets: no flying words, just her, Nyx and the menu
 const due=pace(),contrast=matchMedia('(forced-colors: active)').matches;
 function draw(t){
  requestAnimationFrame(draw);
  const steps=due(t);if(!steps)return;
- if(window.viewOpen){moveNyx(t,steps);return}
+ if(window.viewOpen||small.matches){moveNyx(t,steps);return}
  if(!locked&&!reduce&&t-lastSwap>6500){lastSwap=t;ci=(ci+1)%cycle.length;morph(cycle[ci])}
  ang+=reduce?0:.004*steps;
  const sc=Math.min(Wd/620,Ht/290),cxm=Wd/2,cym=Ht/2,ca=Math.cos(Math.sin(ang)*.28),sa=Math.sin(Math.sin(ang)*.28);
@@ -185,7 +186,7 @@ addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
 function moveNyx(t,steps=1){
  if(window.viewOpen&&!NP.hold){NP.hold=1}
  if(!window.viewOpen&&NP.hold===1&&!document.querySelector('.ctr:hover'))NP.hold=0;
- if(!NP.hold&&!reduce&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();const wide=innerWidth>820;goTo(r.left+r.width*(wide?.4+Math.random()*.48:.12+Math.random()*.76),r.top+r.height*(wide?.15+Math.random()*.7:.34+Math.random()*.5))} // not over the numbers and the line on the left
+ if(!NP.hold&&!reduce&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();const wide=innerWidth>820;goTo(r.left+r.width*(wide?.4+Math.random()*.48:innerWidth<600?(Math.random()<.5?.13:.87):.12+Math.random()*.76),r.top+r.height*(wide?.15+Math.random()*.7:.34+Math.random()*.5))} // not over the numbers and the line on the left
  for(let i=0;i<steps;i++){
   NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
   const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
