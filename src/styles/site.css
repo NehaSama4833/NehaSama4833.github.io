@@ -25,10 +25,14 @@ background-size:140% 140%;animation:drift 24s ease-in-out infinite alternate}
 
 main{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);grid-template-rows:auto minmax(0,1fr);gap:0 clamp(16px,3vw,40px);padding:clamp(16px,3vw,36px)}
 main{pointer-events:none}main>*{pointer-events:auto}
-header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
-header h1{margin:0;font:400 clamp(34px,4.6vw,56px)/1 "Instrument Serif",serif;letter-spacing:-.01em}
+header{display:flex;align-items:center;gap:clamp(14px,1.8vw,26px)}
+/* the jokes stay out of the way of her face and name */
+#memes{-webkit-mask-image:linear-gradient(transparent 40%,#000 56%);mask-image:linear-gradient(transparent 40%,#000 56%)}
+#face{flex:none;width:clamp(84px,9.4vw,132px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 0 0 2px #b9a3ff,0 22px 44px -20px rgba(21,23,58,.45)}html.dark #face{border-color:#0b0c22}
+.hi{display:block;font:italic 400 clamp(17px,1.7vw,24px)/1 "Instrument Serif",serif;color:var(--dim)}
+header h1{margin:2px 0 8px;font:400 clamp(44px,6.2vw,92px)/.92 "Instrument Serif",serif;letter-spacing:-.02em}
 header h1 em{color:#ee4527}html.dark header h1 em{color:var(--poppy)}
-header p{margin:0;font:400 13px "JetBrains Mono",monospace;color:var(--dim)}
+header p{margin:0;font:400 13px/1.5 "JetBrains Mono",monospace;color:var(--dim);text-wrap:balance}
 header p b{color:var(--ink);font-weight:500}
 
 #stage{position:relative;min-height:0}
@@ -37,7 +41,7 @@ header p b{color:var(--ink);font-weight:500}
 #stats b{display:block;font:500 26px/1.1 "JetBrains Mono",monospace;color:var(--ink)}
 #cap{position:absolute;left:4px;bottom:8px;font:italic 400 clamp(18px,2vw,24px)/1.2 "Instrument Serif",serif;color:var(--ink);max-width:36ch;pointer-events:none;transition:opacity .5s}
 
-#pod{align-self:start;margin-top:4vh;background:var(--card);backdrop-filter:blur(16px);border:1px solid rgba(21,23,58,.12);border-radius:22px;padding:16px 16px 18px;position:relative}
+#pod{grid-column:2;grid-row:1/3;align-self:center;background:var(--card);backdrop-filter:blur(16px);border:1px solid rgba(21,23,58,.12);border-radius:22px;padding:16px 16px 18px;position:relative}
 #pod .top{display:flex;justify-content:space-between;align-items:center;font:400 12px "JetBrains Mono",monospace;color:var(--dim);padding:2px 4px 12px}
 #pod .top b{color:var(--ink);font-weight:500}
 #pod .run{display:inline-flex;align-items:center;gap:6px;color:#4d5a12}
@@ -49,7 +53,7 @@ header p b{color:var(--ink);font-weight:500}
 .ctr .nm{font-weight:500}
 .ctr .nm small{display:block;font:400 11px "JetBrains Mono",monospace;color:var(--dim)}
 .ctr .tag{font:400 11px "JetBrains Mono",monospace;color:var(--dim)}
-@media (min-width:821px) and (max-height:900px){.ctr{min-height:48px;padding:8px 14px;margin-top:6px}#pod{margin-top:2vh}}
+@media (min-width:821px) and (max-height:900px){.ctr{min-height:48px;padding:8px 14px;margin-top:6px}}
 /* what I'm looking for: the first thing a recruiter should see */
 #open{display:flex;flex-direction:column;gap:1px;margin:0 0 6px;padding:11px 18px 12px;border-radius:18px;border:1.5px dashed var(--poppy);background:rgba(255,244,241,.9);color:var(--ink);text-decoration:none;transition:background .2s,color .2s}
 #open b{font:400 22px/1.15 "Instrument Serif",serif}#open span{font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
@@ -65,7 +69,7 @@ header p b{color:var(--ink);font-weight:500}
 #say{position:fixed;left:0;top:0;z-index:7;max-width:230px;padding:10px 14px;border-radius:16px 16px 4px 16px;background:var(--ink);color:#fff;font-size:14px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}
 #say.on{opacity:1;transform:none}
 @media (max-width:820px){
-main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}#pod{grid-column:1;grid-row:3}header{align-items:flex-start}.hi{margin-top:4px}
 #pod{padding:10px}#pod .top,#pod .foot{display:none}
 #ctrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ctr{margin:0;grid-template-columns:auto minmax(0,1fr);gap:clamp(5px,1.8vw,8px);padding:8px clamp(7px,2.4vw,10px);min-height:44px;font-size:clamp(11px,3.5vw,16px)}.ctr .dot{width:clamp(7px,2.4vw,12px);height:clamp(7px,2.4vw,12px);box-shadow:none}.ctr .tag,.ctr .nm small{display:none}.ctr:hover,.ctr.on{transform:none}
