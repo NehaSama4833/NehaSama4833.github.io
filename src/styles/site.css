@@ -32,6 +32,7 @@ header{display:flex;align-items:center;gap:clamp(14px,1.8vw,26px)}
 .hi{display:block;font:italic 400 clamp(17px,1.7vw,24px)/1 "Instrument Serif",serif;color:var(--dim)}
 header h1{margin:2px 0 8px;font:400 clamp(44px,6.2vw,92px)/.92 "Instrument Serif",serif;letter-spacing:-.02em}
 header h1 em{color:#ee4527}html.dark header h1 em{color:var(--poppy)}
+header p.lead{margin:0 0 8px;font:400 clamp(16px,1.35vw,20px)/1.35 Geist,sans-serif;color:var(--ink)}
 header p{margin:0;font:400 13px/1.5 "JetBrains Mono",monospace;color:var(--dim);text-wrap:balance}
 header p b{color:var(--ink);font-weight:500}
 
@@ -705,3 +706,5 @@ main,#view,#nb{position:static!important;display:block!important;clip-path:none!
 #rb:not([hidden]){position:static!important;display:block!important}#rb:not([hidden]) .rbs{display:none!important}.rbp{position:static!important;width:auto!important;max-height:none!important;overflow:visible!important;transform:none!important}
 .vbody:has(#rb:not([hidden]))>.full{display:none!important}
 }
+/* small screens stay calm: no flying words, no jokes in the background */
+@media (max-width:1024px),(max-height:500px){#swarm,#memes,.vfx span{display:none}}
