@@ -9,6 +9,7 @@ import { spread } from './spread.ts';
 import { NOTES } from './notes.ts';
 import { overload } from './overload.ts';
 import { rollbacks } from './peeking.ts';
+import { neat } from './neat.ts';
 import { pace } from './pace.ts';
 import { ALSO, SKILLS, TIMELINE, ahead, month } from './career.ts';
 import { finder } from './finder.ts';
@@ -488,7 +489,7 @@ function contact(){
  <div class="chat card"><div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· writes your letter to Neha</span></div>
   <div class="log" id="clog" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
-  <form class="say" id="cform"><input id="cin" placeholder="Type to Nyx…" autocomplete="off" maxlength="2000" aria-label="Message to Nyx"><button class="btn" type="submit">Send</button></form>
+  <form class="say" id="cform"><input id="cin" placeholder="Messy is fine, I'll tidy it…" autocomplete="off" maxlength="2000" aria-label="Message to Nyx"><button class="btn" type="submit">Send</button></form>
   <div class="err" id="cerr"></div></div></div>`;
  const log=$('clog'),chips=$('chips'),MAIL='nehasharma.byte@gmail.com';
  const fresh=()=>({reason:'',name:'',org:'',named:false,msgs:[],again:false,box:null,sync:null});let st=fresh(),busy=false;
@@ -507,18 +508,23 @@ function contact(){
   nyx(before+' Here\'s your letter. Change anything you like.',showLetter)};
  const called=n=>/&|^(dr|prof|mr|mrs|ms)\b/i.test(n)?n:n.split(' ')[0];
  function showLetter(){
-  const {subject,text}=letter(st.reason,st.name,st.org,st.msgs),card=bub('n req'),phone=matchMedia('(pointer:coarse)').matches;
-  card.innerHTML=`<div class="mono lt">202 Accepted · press send to deliver</div><b>To:</b> ${MAIL}<br><b>Subject:</b> <span></span><textarea aria-label="Your letter to Neha. You can edit it."></textarea><div class="ltb"><a class="btn${phone?' ghost':''}" target="_blank" rel="noopener">Open in Gmail ↗</a><a class="btn${phone?'':' ghost'}">Mail app</a><button class="btn ghost" type="button">Copy</button></div>`;
+  const write=()=>{const own=letter(st.reason,st.name,st.org,st.msgs).text,tidy=letter(st.reason,st.name,st.org,st.msgs,neat(st.msgs,st.reason)).text;return {own,tidy}};
+  let both=write(),mine=false;const {subject}=letter(st.reason,st.name,st.org,st.msgs),card=bub('n req'),phone=matchMedia('(pointer:coarse)').matches;
+  card.innerHTML=`<div class="mono lt">202 Accepted · press send to deliver</div><b>To:</b> ${MAIL}<br><b>Subject:</b> <span></span><textarea aria-label="Your letter to Neha. You can edit it."></textarea><div class="ltb"><a class="btn${phone?' ghost':''}" target="_blank" rel="noopener">Open in Gmail ↗</a><a class="btn${phone?'':' ghost'}">Mail app</a><button class="btn ghost" type="button">Copy</button><button class="btn ghost ownw" type="button" hidden>Use my own words</button></div>`;
   card.querySelector('span').textContent=subject;
-  const box=card.querySelector('textarea'),[gmail,app]=card.querySelectorAll('a'),copy=card.querySelector('button');box.value=text;
+  const box=card.querySelector('textarea'),[gmail,app]=card.querySelectorAll('a'),[copy,swap]=card.querySelectorAll('button');box.value=both.tidy;
   const sync=()=>{const s=encodeURIComponent(subject),b=encodeURIComponent(box.value.replace(/\n/g,'\r\n'));app.href=`mailto:${MAIL}?subject=${s}&body=${b}`;gmail.href=`https://mail.google.com/mail/?view=cm&fs=1&to=${MAIL}&su=${s}&body=${b}`;copy.textContent='Copy';box.style.height='auto';box.style.height=Math.min(300,box.scrollHeight+2)+'px'};
-  box.oninput=sync;sync();log.scrollTop=log.scrollHeight;st.box=box;st.sync=sync;
+  // tidied up or in their own words, until they change something themselves
+  const offer=()=>{swap.hidden=both.own===both.tidy;swap.textContent=mine?'Use the tidy version':'Use my own words'};offer();
+  swap.onclick=()=>{mine=!mine;box.value=mine?both.own:both.tidy;offer();sync()};
+  st.more=t=>{const was=box.value;if(was===both.own||was===both.tidy){st.msgs.push(t);both=write();box.value=mine?both.own:both.tidy;offer()}else box.value=addTo(was,t,x=>neat([x],''));sync();return box.value!==was};
+  box.oninput=()=>{swap.hidden=true;sync()};sync();log.scrollTop=log.scrollHeight;st.box=box;st.sync=sync;
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(`To: ${MAIL}\nSubject: ${subject}\n\n${box.value}`);copy.textContent='Copied ✓'}catch{box.focus();box.select();copy.textContent='Press Ctrl+C'}};
-  nyx('I can\'t send emails from this website, so pick one and press send yourself. Want to add something? Just type it.',()=>setChips(['Start over']))}
+  nyx(`${both.own===both.tidy?'':'I fixed the typing and made it sound nice. Your own words are one click away. '}I can't send emails from this website, so pick one and press send yourself. Want to add something? Just type it.`,()=>setChips(['Start over']))}
  function handle(t){
   if(busy)return;chips.innerHTML='';bub('u',t);
   if(/^(start over|restart|reset)$/i.test(t)){st=fresh();return nyx('Let\'s start fresh. What brings you here?',()=>setChips(REASONS))}
-  if(st.box){const was=st.box.value;st.box.value=addTo(was,t);st.sync();return nyx(st.box.value===was?'What should I add?':'Added it to your letter.',()=>setChips(['Start over']))}
+  if(st.box)return nyx(st.more(t)?'Added it to your letter.':'What should I add?',()=>setChips(['Start over']));
   if(!st.reason){
    const known=REASONS.includes(t),who=!known&&/\b(i'?m|i am|my name is|this is)\b/i.test(t)?readName(t):null,said=who?who.rest:t;st.reason=known?t:readReason(t)||'Something else';
    if(who){st.name=who.name;st.org=who.org;st.named=true}

@@ -130,7 +130,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Nothing you type to Nyx is sent anywhere. It stays in your browser.
 - Nyx only knows what's in this fact sheet. If she isn't sure, she says so and suggests asking Neha.
 - Nyx can think in small steps: check a job against this sheet, work out how long until something, and turn your time zone into Neha's. She shows every step.
-- Nyx can write an email to Neha for you and open your own email app with it filled in. You just press send.
+- Nyx can write an email to Neha for you. Type it as messy as you like: she fixes the spelling and the tone without adding anything, and opens your own email app with it filled in. You just press send.
 - Nyx can open Neha's booking page so you can pick a time to meet.
 - Nyx can't send emails by herself, and she can't see anything on your computer. No website can.
 - You can drag Nyx anywhere. Double-click her to let her roam again, or use the park button to send her to the corner.
