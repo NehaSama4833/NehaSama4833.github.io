@@ -147,15 +147,16 @@ const OPENING: Record<string, { say: string; unless: RegExp }> = {
 };
 const SUBJECT: Record<string, string> = { 'Hiring an intern': 'Internship', 'Research collab': 'Research collaboration', 'Speaking invite': 'Speaking invite', 'Just saying hi': 'Hi' };
 
-export function letter(reason: string, name: string, org: string, messages: string[]): { subject: string; text: string } {
-  const body = messages.map(letterBody).filter(Boolean).join('\n\n'), opening = OPENING[reason];
+// `neat`: the message after neat.ts has tidied it up. Without it, the letter uses their own words.
+export function letter(reason: string, name: string, org: string, messages: string[], neat = ''): { subject: string; text: string } {
+  const body = neat || messages.map(letterBody).filter(Boolean).join('\n\n'), opening = neat ? undefined : OPENING[reason];
   return {
     subject: `${SUBJECT[reason] ?? 'A message'}${name ? ` from ${name}` : ' from your website'}`,
     text: `Hi Neha,\n\n${opening && !opening.unless.test(body) ? `${opening.say} ` : ''}${body}\n\nBest,\n${name || '[your name]'}${org ? `\n${org}` : ''}`,
   };
 }
 
-export const addTo = (text: string, more: string): string => {
-  const body = letterBody(more), at = text.lastIndexOf('\n\nBest,');
+export const addTo = (text: string, more: string, write = letterBody): string => {
+  const body = write(more), at = text.lastIndexOf('\n\nBest,');
   return !body ? text : at < 0 ? `${text}\n\n${body}` : `${text.slice(0, at)}\n\n${body}${text.slice(at)}`;
 };
