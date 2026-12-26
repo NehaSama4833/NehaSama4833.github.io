@@ -171,7 +171,8 @@ export function nyxChat(site: Site) {
   });
   $('askclose').addEventListener('click', () => close());
   $('askhow').addEventListener('click', () => { close(false); site.go('projects', 'nyx'); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.stopImmediatePropagation(); close(); } }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden && !document.querySelector('dialog[open]')) { // the search on top goes first
+     e.stopImmediatePropagation(); close(); } }, true);
   // keep the panel above a phone's keyboard
   const lift = () => panel.style.setProperty('--lift', `${Math.max(0, innerHeight - (visualViewport?.height ?? innerHeight) - (visualViewport?.offsetTop ?? 0))}px`);
   visualViewport?.addEventListener('resize', lift);

@@ -132,7 +132,7 @@ function words(text: string): string {
   const letters = text.replace(/[^\p{L}]/gu, ''), shouting = letters.length > 12 && letters === letters.toUpperCase() && /[A-Z]/.test(letters);
   return outside(text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"'), (part) => (shouting ? part.toLowerCase() : part)
     .replace(/([.?!,])(?:\s*\1)+/g, '$1').replace(/\?[!?\s]*\?|!\?|\?!/g, '?').replace(/([a-z])\1{2,}/gi, '$1')
-    .replace(/\s+(?:l+o+l+|lmf?ao+|(?:ha){2,}h?|(?:he){2,}|xd)\b[\s,.!]*/gi, '. ').replace(/^(?:lol|lmao|(?:ha){2,}h?)\b[\s,.!]*/i, '') // a laugh ends a sentence
+    .replace(/\s+(?:l+o+l+|lmf?ao+|(?:ha){2,}h?|(?:he){2,}|xd)\b[\s,.!]*/gi, '. ') // a laugh ends a sentence
     .replace(/(?<=\d)(?=(?:yrs?|hrs?|mins?|mnths?|wks?)\b)/gi, ' ')
     .replace(/\bi m\b/gi, "I'm")
     .replace(/\bur\b(?=\s+(?:free|available|interested|coming|the|an?|so|really|very|open|looking|working|speaking|doing|going|good|great|amazing|welcome|not)\b)/gi, "you're").replace(/\bur\b/gi, 'your')
@@ -140,8 +140,9 @@ function words(text: string): string {
     .replace(/\bits(?=\s+(?:an?|the|for|at|on|in|about|not|going|been|paid|unpaid|remote|online|offline|free|so|really|very|only|just|exactly|ok|great|open source|mit|apache|my|our|your|his|part|called|broken|working|urgent|\w+ from|\d))/gi, "it's")
     .replace(/(?<![\w'-])[a-z][a-z0-9']*(?![\w-])/gi, (w) => { const low = w.toLowerCase(), to = SHORT.get(low); return to && !(low === 'd' || low === 'y' || low === 'n' || low === 'r' ? w !== low : false) ? to : /^[a-z]+$/.test(w) ? PROPER[w] ?? (quoting ? w : spell(w)) : w; })
     // words that only fill the air, and "sir" or "ma'am", because the email already starts with your name
-    .replace(/(?<!\b(?:our|the|a|my|your|and|to|from|with)\s)\b(?:bro|bruh|dude|yaar|bhai|sis|mam|maam|ma'am|madam|sir|um+|uh+|hmm+|btw|tbh|ngl|fyi|basically|literally)\b[\s,]*/gi, '')
-    .replace(/^[\s,.!]*(?:(?:hi+|hey+|hello+|yo|dear|ok(?:ay)?|so|well|yeah|yea|anyways?)\b[\s,.!]*)+(?=\S)/i, (m, at: number) => (at ? m : '')))
+    .replace(/(?<!\b(?:our|the|a|my|your|and|to|from|with)\s)\b(?:bro|bruh|dude|yaar|bhai|sis|mam|maam|ma'am|madam|sir|um+|uh+|hmm+|btw|tbh|ngl|fyi|basically|literally)\b[\s,]*/gi, ''))
+    // hellos only at the very start of the message, never right after a link ("... https://form so i can plan")
+    .replace(/^(?:lol|lmao|(?:ha){2,}h?)\b[\s,.!]*/i, '').replace(/^[\s,.!]*(?:(?:hi+|hey+|hello+|yo|dear|ok(?:ay)?|so|well|yeah|yea|anyways?)\b[\s,.!]*)+(?=\S)/i, '')
     .replace(/^(?:nyx|neha)\b(?!'| (?:is|has|was)\b)[\s,!.]*(?=\S)/i, '').replace(/^(?:so|and|also|but)\s+(?=\S)/i, '').replace(/\s+([.,?!])/g, '$1').replace(/\s+/g, ' ').trim();
 }
 
@@ -162,7 +163,7 @@ function cut(text: string): string[] {
       if (size < (LABEL.test(left) || /^(?:it's|that's|i'm|we're)\b/i.test(left) ? 2 : 3) || OPEN.test(left) || KEEP.test(line.slice(m.index + 1).split(' ')[0]!)) continue;
       if (waiting) { waiting = false; continue; }
       if (/^(?:and |so )?$/i.test(m[2]!) && /^(?:want|wanted) to\b/i.test(line.slice(m.index + m[0].length)) && /^and /i.test(m[2]!)) continue; // "we are hosting a fest and want to"
-      if (/^but /i.test(m[2]!)) continue; // "I don't have a budget but please consider" belongs together
+      if (/^(?:but|so) /i.test(m[2]!)) continue; // "I don't have a budget but please consider", "fill this in so I can plan": those belong together
       out.push(left.replace(/,$/, ''));
       from = m.index + m[1]!.length + (/^(?:and |also |plus |so |then )*/i.exec(m[2]!)?.[0].length ?? 0);
     }

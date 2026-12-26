@@ -107,7 +107,7 @@ function draw(t){
  requestAnimationFrame(draw);
  const steps=due(t);if(!steps)return;
  if(window.viewOpen){moveNyx(t,steps);return}
- if(!locked&&t-lastSwap>6500){lastSwap=t;ci=(ci+1)%cycle.length;morph(cycle[ci])}
+ if(!locked&&!reduce&&t-lastSwap>6500){lastSwap=t;ci=(ci+1)%cycle.length;morph(cycle[ci])}
  ang+=reduce?0:.004*steps;
  const sc=Math.min(Wd/620,Ht/290),cxm=Wd/2,cym=Ht/2,ca=Math.cos(Math.sin(ang)*.28),sa=Math.sin(Math.sin(ang)*.28);
  const cr=cv.getBoundingClientRect(),nxc=NP.x-cr.left,nyc=NP.y+20-cr.top;moveNyx(t,steps);
@@ -182,7 +182,7 @@ addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
 function moveNyx(t,steps=1){
  if(window.viewOpen&&!NP.hold){NP.hold=1}
  if(!window.viewOpen&&NP.hold===1&&!document.querySelector('.ctr:hover'))NP.hold=0;
- if(!NP.hold&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();const wide=innerWidth>820;goTo(r.left+r.width*(wide?.4+Math.random()*.48:.12+Math.random()*.76),r.top+r.height*(wide?.15+Math.random()*.7:.34+Math.random()*.5))} // not over the numbers and the line on the left
+ if(!NP.hold&&!reduce&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();const wide=innerWidth>820;goTo(r.left+r.width*(wide?.4+Math.random()*.48:.12+Math.random()*.76),r.top+r.height*(wide?.15+Math.random()*.7:.34+Math.random()*.5))} // not over the numbers and the line on the left
  for(let i=0;i<steps;i++){
   NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
   const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
@@ -192,7 +192,7 @@ function moveNyx(t,steps=1){
  const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight;
  NP.sc+=((NP.pin===2||NP.tuck?.6:1)-NP.sc)*(1-.88**steps);nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
  const left=NP.x>innerWidth*.6,hs=NP.sc;
- say.style.left=Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-w*.35-240:NP.x+w*.3))+'px';say.style.top=(NP.y-h*.55)+'px';
+ say.style.translate=`${Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-w*.35-240:NP.x+w*.3))}px ${NP.y-h*.55}px`; // not left and top: moving those makes the browser lay out the page again
  say.style.borderRadius=left?'16px 16px 4px 16px':'16px 16px 16px 4px';
 }
 $('ctrs').addEventListener('pointerover',e=>{const b=e.target.closest('.ctr');if(!b)return;const r=b.getBoundingClientRect();goTo(r.left-80,r.top+r.height/2,1)});
@@ -697,7 +697,7 @@ function sync(){
  const old=parseRoute(location.hash,ITEMS);if(old.view)history.replaceState(history.state,'',routePath(old)); // a link from before pages had real addresses
  const landing=!at,from=at||{view:null,item:null},to=parseRoute(location.pathname,ITEMS),moved=to.view!==from.view,item=moved||to.item!==from.item;
  at=to;leaving=false;
- if(landing){const c=document.documentElement.classList;c.add('landing');requestAnimationFrame(()=>requestAnimationFrame(()=>c.remove('landing','deep')))} // a shared link shows its page straight away, not the home page first
+ if(landing){const c=document.documentElement.classList;c.add('landing');c.remove('deep');requestAnimationFrame(()=>requestAnimationFrame(()=>c.remove('landing')))} // a shared link shows its page straight away, not the home page first
  if(item&&from.item)from.view==='projects'?window.closeNote():window.closeBrief();
  // whatever is covered up can't be tabbed into or read out
  const note=to.view==='projects'&&!!to.item;
@@ -739,6 +739,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&at.view)window.up()});
 finder({go:(path,item)=>window.go(path,item),job:()=>window.nyxJob(null),ask:q=>window.nyxAsk(q),night:()=>$('theme').click()});
 sync();
 }
+
+// Paper is white, so the night stays on the screen.
+addEventListener('beforeprint',()=>document.documentElement.classList.replace('dark','was-dark'));
+addEventListener('afterprint',()=>document.documentElement.classList.replace('was-dark','dark'));
 
 // ---- Nyx's body comes last: first the page has to work, then the robot ----
 const wakeNyx=()=>import('./nyx-3d.js').then(m=>m.nyx3d()).catch(()=>document.documentElement.classList.add('no-nyx'));
