@@ -496,7 +496,7 @@ html.dark .mb{border-color:rgba(255,255,255,.2)}html.dark .mb i{background:#6d5f
 .art .btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font:500 14px Geist,sans-serif}html.dark .art .btn{background:#efeaff;color:#15173a}
 .reads ul{margin:0;padding:0;list-style:none}.reads li+li{border-top:1px solid rgba(21,23,58,.08)}html.dark .reads li+li{border-color:rgba(255,255,255,.1)}
 .reads a{display:flex;gap:14px;align-items:baseline;justify-content:space-between;padding:10px 2px;color:var(--ink);text-decoration:none}.reads b{font-weight:500;font-size:15.5px;line-height:1.35}.reads .mono{flex:none;font-size:12px;color:var(--dim)}.reads a:hover b{text-decoration:underline;text-underline-offset:3px}
-.behind{grid-column:1/-1;padding:18px 4px 0}.behind h3{margin:0;font:400 clamp(26px,2.6vw,36px)/1.05 "Instrument Serif",serif}.behind p{margin:6px 0 0;max-width:76ch;font-size:15px;line-height:1.5;color:var(--dim)}
+.behind{grid-column:1/-1;padding:18px 20px 20px}.behind h3{margin:0;font:400 clamp(26px,2.6vw,36px)/1.05 "Instrument Serif",serif}.behind p{margin:6px 0 0;max-width:76ch;font-size:15px;line-height:1.5;color:var(--dim)}
 .wr .logs{grid-column:auto;overflow:auto;font:400 13px/1.9 "JetBrains Mono",monospace}
 .wr .logs .t{margin-right:12px;color:var(--dim)}
 .chartp{display:grid;grid-template-rows:auto auto minmax(190px,1fr) auto auto;--night:#7a63f5;--push:#8a9630;--off:#b9b7c9}
