@@ -61,3 +61,12 @@ test('every page has an up-to-date preview of the right size (make them with: np
     assert.ok(jpg.length < 200_000, `${page.path}: ${Math.round(jpg.length / 1000)} KB`);
   }
 });
+
+test('the photo is small, holds no hidden data and is nowhere but on the résumé page', async () => {
+  const { readFileSync } = await import('node:fs'), read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url)), photo = read('public/me.jpg');
+  assert.ok(photo.length < 30_000, `${photo.length} bytes`);
+  for (const secret of ['Exif', 'http://ns.adobe.com', 'GPS', 'Photoshop']) assert.ok(!photo.includes(secret), secret); // camera, place and editing details
+  assert.equal(read('src/app.js').toString().split('/me.jpg').length, 2);
+  assert.ok(!read('index.html').includes('me.jpg'));
+  assert.match(read('scripts/pages.ts').toString(), /Googlebot-Image\\nDisallow: \/me\.jpg/);
+});

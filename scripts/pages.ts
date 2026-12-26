@@ -88,6 +88,6 @@ export function writePages(dist: URL): number {
     writeFileSync(new URL('index.html', folder), fill(shell, page, existsSync(new URL(`.${preview(page)}`, dist))));
   }
   writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((p) => `<url><loc>${SITE}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
-  writeFileSync(new URL('robots.txt', dist), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  writeFileSync(new URL('robots.txt', dist), `User-agent: *\nDisallow: /me.jpg\nAllow: /\n\n# the photo is for people who visit, not for image search\nUser-agent: Googlebot-Image\nDisallow: /me.jpg\n\nSitemap: ${SITE}/sitemap.xml\n`);
   return PAGES.length;
 }
