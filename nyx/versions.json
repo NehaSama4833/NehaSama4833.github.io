@@ -5,7 +5,7 @@
   "status": "never live",
   "note": "Her first brain. Some of her facts were out of date by launch day.",
   "brain": "f26a3f070555",
-  "results": "rrwwrrrrrwrrrrrrrarrwrrrrrrrrrrrrrrrwrrrarrrrrrrrwrrrrrarrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrwrrrrrwrwrrrrrrrrrrrrrrrwrrrrrrrarrrrrrrrrrrrrrrwrrrrrrrrrrrarrrrrrrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrrrrrrrrrrrrrrrrrarrrrrrrrrrrrrrrwrwrrrrrrrw",
+  "results": "rrwwrrrrrwrrrrrrrarrwrrrrrrrrrrrrrrrwrrrarrrrrrrrwrrrrrarrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrwrrrrrwrwrrrrrrrrrrrrwrrrrrrrarrrrrrrrrrrrrrrwrrrrrrrrrrrarrrrrrrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrrrrrrrrrrrrrrrrrarrrrrrrrrrrrrrrwrwrrrrrrrw",
   "invented": {
    "answers": 930,
    "found": 0
@@ -17,7 +17,7 @@
   "status": "retired",
   "note": "Learned my current open source work.",
   "brain": "7caf5f44e63f",
-  "results": "rrwwrrrrrwrrrrrrrarrwrrarrrrrrrrrrarrrrrarrrrrrrrwrrrrrarrrwrrrrrrrrrrrrrarrrrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrrrrwrrrrrrrarrrrrrrrrrrrrrrwrrrrrrrrarrwrrrrrrrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrrrrrrrrarrrrrrrraarrrrrrrrrrrrrrwrwrrrrrrrw",
+  "results": "rrwwrrrrrwrrrrrrrarrwrrarrrrrrrrrrarrrrrarrrrrrrrwrrrrrarrrwrrrrrrrrrrrrrarrrrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrwrrrrrrrarrrrrrrrrrrrrrrwrrrrrrrrarrwrrrrrrrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrrrrrrrrarrrrrrrraarrrrrrrrrrrrrrwrwrrrrrrrw",
   "invented": {
    "answers": 927,
    "found": 0
@@ -34,11 +34,11 @@
   "date": "2026-12-25",
   "status": "live",
   "note": "Learned to think in steps: checks job ads, works out dates and time zones, and does the sums.",
-  "brain": "243d414adab6",
-  "results": "rrwwrrrrrwrrrrrrrwrrwrwrrrrrrrrrrrrrarrrarrrrrrrrrrrrrrrrrrarrrrrrrrrrrrarrrrrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrrrrarrrrrrrarrrrrrrrrrrrrrrrrrrrrrrrarrarrrrrrrrrrwrrrrarrrrrrwrrrrrwrrrrrrrrrrrrrrrrrrrrrrwrrwwrrrrrrrrrrrrrrwrwrrrrrrrw",
-  "thinking": "rrrrrrrrrrrrrrrrrrrrrrrrrrarrarrrrrrrrrrrrrrrwrrrrrrrrrrrrrrrrrrrwwrrrrrrrrrrrwrrrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrar",
+  "brain": "9353a9c02681",
+  "results": "rrwwrrrrrwrrrrrrrwrrwrwrrrrrrrrrrrrrarrrarrrrrrrrrrrrrrrrrrarrrrrrrrrrrrarrrrrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrarrrrrrrarrrrrrrrrrrrrrrrrrrrrrrrarrarrrrrrrrrrwrrrrarrrrrrwrrrrrwrrrrrrrrrrrrrrrrrrrrrrwrrwwrrrrrrrrrrrrrrwrwrrrrrrrw",
+  "thinking": "rrrrrrrrrrrrrrrrrrrrrrrrrrarrarrrrrrrrrrrrrrrrrrrrrwwrrrrrrrrrrrwrrrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrar",
   "invented": {
-   "answers": 1085,
+   "answers": 1051,
    "found": 0
   },
   "gate": {

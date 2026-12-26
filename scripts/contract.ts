@@ -1,13 +1,15 @@
 // The data contract: everything the nightly pipeline pulls in must pass these checks
 // before it can reach the site. If anything fails, the build stops and the old site stays up.
 
+import type { OpenSource } from '../src/open-source.ts';
+
 export const GH_USER = 'NehaSama4833';
 export const MEDIUM_USER = 'neharakeshsharma2207';
 export const RUNS_URL = `https://api.github.com/repos/${GH_USER}/${GH_USER}.github.io/actions/workflows/deploy.yml/runs?status=completed&per_page=40`;
 
 export type Repo = { name: string; description: string; language: string; url: string; updated: string; topics: string[] };
 export type Article = { title: string; url: string; date: string };
-export type Talk = { title: string; where: string; when: string; status: 'given' | 'upcoming' };
+export type Talk = { title: string; where: string; when: string; status: 'given' | 'regular'; about: string }; // nothing that is still ahead: Neha tells people once it has happened
 export type Run = { at: string; trigger: 'nightly' | 'push' | 'manual'; result: 'passed' | 'failed' | 'cancelled'; seconds: number };
 export type LogLine = { at: string; level: 'info' | 'warn'; text: string };
 export type Live = {
@@ -17,6 +19,7 @@ export type Live = {
   talks: Talk[];
   pipeline: { ok: boolean; runs: Run[] }; // this site's own deploys, oldest first
   claims: { checked: Record<string, number>; wrong: string[] }; // how many numbers per project still match its repo
+  openSource: OpenSource;                // is what the site says about it still true?
   log: LogLine[];                         // what this ingest did, as it happened
 };
 
@@ -53,12 +56,13 @@ export function checkTalks(raw: unknown): Talk[] {
   if (!Array.isArray(raw) || raw.length === 0) fail('talks.json must be a non-empty list');
   return (raw as unknown[]).map((t, i) => {
     const o = t as Record<string, unknown>;
-    const title = cleanText(o.title), where = cleanText(o.where), when = cleanText(o.when, 7), status = o.status;
+    const title = cleanText(o.title), where = cleanText(o.where), when = cleanText(o.when, 7), about = cleanText(o.about, 300), status = o.status;
     if (!title) fail(`talk ${i + 1}: title is missing`);
     if (!where) fail(`talk ${i + 1}: where is missing`);
     if (!WHEN.test(when)) fail(`talk ${i + 1}: when must look like 2027, 2027-02, or be empty (got "${when}")`);
-    if (status !== 'given' && status !== 'upcoming') fail(`talk ${i + 1}: status must be "given" or "upcoming"`);
-    return { title, where, when, status: status as Talk['status'] };
+    if (status !== 'given' && status !== 'regular') fail(`talk ${i + 1}: status must be "given" or "regular"`);
+    if (when) notFuture(when, `talk ${i + 1}`);
+    return { title, where, when, status: status as Talk['status'], about };
   });
 }
 
@@ -89,6 +93,7 @@ export function checkLive(live: Live): Live {
   live.pipeline.runs.forEach((r) => { notFuture(r.at, 'pipeline run'); if (!Number.isInteger(r.seconds) || r.seconds < 1) fail(`pipeline run ${r.at}: bad duration`); });
   if (live.claims.wrong.length) fail(`${live.claims.wrong.length} ${live.claims.wrong.length === 1 ? 'number' : 'numbers'} on this site no longer true:\n  ${live.claims.wrong.join('\n  ')}`);
   Object.entries(live.claims.checked).forEach(([name, n]) => { if (!/^[\w-]+$/.test(name) || !Number.isInteger(n) || n < 1) fail(`claims: bad entry for ${name}`); });
+  if (![null, 'open', 'merged', 'closed'].includes(live.openSource.pull) || ![null, true, false].includes(live.openSource.assigned)) fail('open source: odd answer from GitHub');
   live.log.forEach((l) => { if (!cleanText(l.text)) fail('empty line in the ingest log'); notFuture(l.at, 'log line'); });
   notFuture(live.syncedAt, 'syncedAt');
   return live;

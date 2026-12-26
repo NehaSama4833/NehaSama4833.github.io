@@ -10,7 +10,7 @@ right is to read them. That is why editing fact-sheet.md changes her answers wit
 
 A question that needs thinking gets a plan instead: the kind of step, then what it is about. Code does the rest.
 
-    <q> how long till her next thing <look> do:until certs <facts>
+    <q> how long till she graduates <look> do:until gradyear <facts>
 """
 import csv
 import json

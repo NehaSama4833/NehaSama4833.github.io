@@ -20,7 +20,7 @@ do:fit = Is she a match for: AWS, Terraform, CI/CD, Linux? => 2 of 3 | Linux isn
 do:fit = I'm a recruiter in london, need a python + pytorch intern for 4 months from may => Both are on her list | 4 months | London
 do:fit = we use azure and c# here, any chance she'd fit => None of those
 do:fit = requirements: 2+ years experience, python, fastapi, postgres => 1 of 3 | FastAPI isn't, but | 2 years
-do:fit = internship from one day, 2 months, remote from new york. possible? => one day is before | 2 months is shorter | New York
+do:fit = internship from january 2027, 2 months, remote from new york. possible? => January 2027 is before | 2 months is shorter | New York
 do:fit = Need: kubernetes operators, go. fit or no fit? => 1 of 2 | Go isn't
 do:fit = is her profile suitable for a data engineer job with spark, airflow and sql => None of those | SQL
 do:fit = compare her skills with this: python, numpy, pandas, scikit-learn => 1 of 4
@@ -95,6 +95,7 @@ do:sum p:mihari = mihari speedup? => 8 times
 skills = does she know docker | is she good at python | can she write rust
 hire = is she a good fit for our team | why should we pick her
 internships = is she open to an internship | would she join a startup
+talks,t:next = where is she speaking next
 gradyear = what batch is she in
 where = what time is it for her | what's her time zone | is she awake
 projects = how many projects does she have

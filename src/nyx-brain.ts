@@ -40,7 +40,7 @@ export type Reply = {
 export type Look = { pieces: string[]; topics: Guess[]; needs: number; read: string[]; reply: Reply };
 export type Options = { earlier?: string | null; now?: Date; random?: () => number };
 
-export const GONE = "That's not on my sheet any more. Neha would know."; // when a fact she learned about has been taken off the sheet
+export const GONE = "That's not on my sheet. Neha would know."; // when a fact she learned about has been taken off the sheet
 const LOOKS_LIKE_LINK = /https?:\/\/\S+/g;
 const LONGEST = 6000, JOB_WORDS = /\b(intern|internship|role|responsibilities|requirements?|required|qualifications?|hiring|position|candidate|stipend|salary|apply|skills|duration|eligibility|looking for|about us|about the job|job description)\b/g;
 const ABOUT = new Set(['do:until', 'do:count', 'do:sum']); // these need to know what they are about

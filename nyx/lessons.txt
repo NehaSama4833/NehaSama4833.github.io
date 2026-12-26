@@ -695,6 +695,7 @@ say: {1}
 [talks] talks > community
 fact: She gave "From Notebook to Production"
 fact: She ran a session about AI
+fact: She also speaks at the meetups
 fact: Her speaker profile
 ask: how many (talks|sessions|workshops|presentations|conferences) (has {S} (given|done|spoken at)|did {S} (give|do)|so far|)
 ask: is {S} (a|an|) (good|experienced|regular|frequent|guest|keynote|known|tech|) speaker
@@ -707,8 +708,14 @@ ask: (is|has) {S} (a public speaker|a conference speaker|spoken anywhere|spoken 
 ask: (talks|speaking|sessionize|speaker profile|public speaking|presentations|speaker|workshops)
 ask: {SH} (her|neha's|) (talks|slides|speaker profile|sessionize|sessionize link|speaker page)
 ask: what (topics|subjects) does {S} (speak|talk|present|give talks) (about|on|)
+say: She's been on stage. {1} {3}
 say: {1} {2} {3}
 
+[t:next] events > contact
+ask: {P} (next|upcoming|future|coming) (talk|session|conference|speaking slot|event|presentation)
+ask: (when|where) (is|will) {S} (speaking|presenting|talking|speak|present) (next|soon|this year|next year)
+ask: (is|does) {S} (going to|speaking at|attending|presenting at) (any conference|a conference)
+say: That's not on my sheet. Neha would know.
 
 [t:awkum] AWKUM talk > community
 fact: She gave "From Notebook to Production"
@@ -799,6 +806,14 @@ ask: (women in tech|girls in tech|women in tech volunteering|aws meetups|aws com
 ask: (where|does|what) (does|) {S} volunteer (at|for|)
 
 # ---------- certifications, skills, writing ----------
+[certs] certifications > contact
+ask: how many (certifications|certificates|certs|aws certifications) (does {S} have|has {S} (done|got|cleared)|so far|)
+ask: (does|has|did|is) {S} (have|got|done|completed|cleared|hold|earned|pass|passed) (any|an|a|the|) (certifications|certificates|certification|certs|aws certification|aws cert|cloud certification)
+ask: {P} (certifications|certificates|certs|aws certification|aws certificate|credentials)
+ask: (is|was) {S} (certified|cloud certified|certified in aws|certified in anything|aws certified)
+ask: (certs|certificates|certifications|aws certification|credentials)
+ask: (what|which) (certifications|certification|certificate|cert) does {S} have
+say: That's not on my sheet. Neha would know.
 
 [skills] her stack > resume
 fact: Her stack
@@ -1042,14 +1057,13 @@ say: Nyx! I live on this page, and I know Neha's fact sheet by heart.
 say: I'm Nyx, a small robot with one job: telling you about Neha.
 
 [nyxname] my name
-fact: Nyx is the robot
 ask: (why|how come) (are you|is she|is it|is the robot|did she name you|did neha name you|were you) (named|called|) nyx
 ask: what (does|is) (nyx|your name|the name nyx|the name) (stand for|mean|about|the meaning of|from)
 ask: (where|who) (does|did) (your name|the name|the name nyx) (come from|pick|give you)
-ask: (meaning of nyx|nyx meaning|your name's meaning|origin of your name|who named you|greek goddess|goddess of the night)
-ask: is nyx (a goddess|greek|a greek name|a real name|short for something)
-say: It comes from the Greek goddess of the night.
-say: From the Greek goddess of the night. Big name for a small robot.
+ask: (meaning of nyx|nyx meaning|your name's meaning|origin of your name|who named you)
+ask: is nyx (a real name|short for something)
+say: It's just my name. Short, like me.
+say: No big story there. It's a small name for a small robot.
 
 [nyxbrain] how I work > projects/nyx
 fact: Neha is building Nyx's brain
@@ -1293,7 +1307,7 @@ say: That sounds really heavy, and I'm too small to help the way you deserve. Pl
 
 # ---------- not on the sheet ----------
 [unknown] ask Neha > contact
-ask: how (long|many hours|many weeks|hard) (did|does|has) {S} (study|studied|prepare|prepared|practise|practice|revise|spent|spend|worked) (for |on |)(the exam|her exam|the next thing|the talk|her talk|it|that|each project|one project)
+ask: how (long|many hours|many weeks|hard) (did|does|has) {S} (study|studied|prepare|prepared|practise|practice|revise|spent|spend|worked) (for |on |)(the exam|her exam|the talk|her talk|it|that|each project|one project)
 ask: does {S} (know|speak|understand) (french|german|spanish|japanese|marathi|hindi|tamil|english|sanskrit|arabic|korean)
 ask: how many (interviews|applications|offers|rejections|certificates|exams|jobs|clients|followers) (has|did) {S} (done|do|have|had|got|get|sent|passed)
 ask: what (are|is) {P} (plans|plan|goals|goal|dream|dream job) (after (college|graduation|the exam|her degree)|for the future|in five years|)

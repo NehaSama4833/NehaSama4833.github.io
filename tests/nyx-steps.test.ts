@@ -56,13 +56,13 @@ test('a letter to Neha can start with what the job needs', () => {
 });
 
 test('three job ads, the way people paste them', () => {
-  const linkedin = job("About the job Acme is a payments company, founded in March 2019. We're hiring a DevOps Intern in Berlin (hybrid). Posted 3 December 2026. Apply by 15 one day. You may work with many teams. You have 6 months of experience with Docker or Kubernetes, Python and Go for tooling, and you excel in a fast-paced team of go-getters. Nice to have: multi-node training, Terraform. Duration: 6 months, starting June 2027. We pay fairly.")!;
+  const linkedin = job("About the job Acme is a payments company, founded in March 2019. We're hiring a DevOps Intern in Berlin (hybrid). Posted 3 December 2026. Apply by 15 January 2027. You may work with many teams. You have 6 months of experience with Docker or Kubernetes, Python and Go for tooling, and you excel in a fast-paced team of go-getters. Nice to have: multi-node training, Terraform. Duration: 6 months, starting June 2027. We pay fairly.")!;
   assert.deepEqual(linkedin.checks!.map((c) => [c.what, c.ok]), [['Kubernetes', true], ['Python', true], ['Terraform', true], ['Docker', null], ['Go', false], ['6 months', true], ['June 2027', true], ['Berlin', null], ['pay', null], ['working on site', null]]);
   assert.match(linkedin.text, /^3 of 5 are on her list: Kubernetes, Python and Terraform\. Docker isn't, but it shows up in promptsentinel\. Go isn't\. 6 months fits/);
   assert.match(linkedin.text, /9:00 to 17:00 in Berlin is 12:30 to 20:30 for her in June\. My sheet says nothing about pay and working on site, so ask her\.$/);
 
-  const indian = job('MLOps Intern | Bangalore, India | Stipend ₹40,000 /month | 2027 batch only, min CGPA 7.5, no active backlogs | Skills: Python, PyTorch, AWS, SQL | 6 months from one day | Immediate joiners preferred')!;
-  assert.deepEqual(indian.checks!.map((c) => [c.what, c.ok]), [['Python', true], ['PyTorch', true], ['AWS', true], ['SQL', null], ['6 months', true], ['one day', null], ['the 2027 batch', false], ['CGPA 7.5', true], ['Bangalore', true], ['pay', null], ['backlogs', null]]);
+  const indian = job('MLOps Intern | Bangalore, India | Stipend ₹40,000 /month | 2027 batch only, min CGPA 7.5, no active backlogs | Skills: Python, PyTorch, AWS, SQL | 6 months from January 2027 | Immediate joiners preferred')!;
+  assert.deepEqual(indian.checks!.map((c) => [c.what, c.ok]), [['Python', true], ['PyTorch', true], ['AWS', true], ['SQL', null], ['6 months', true], ['January 2027', null], ['the 2027 batch', false], ['CGPA 7.5', true], ['Bangalore', true], ['pay', null], ['backlogs', null]]);
   assert.match(indian.text, /She is in the class of 2028, so the batch doesn't fit\. Her CGPA is 9 \(as of her second year\), and you asked for 7\.5\. Bangalore is in her time zone\./);
 
   const newgrad = job("Software Engineer, Early Career (New York or Remote). Bachelor's degree in CS, 3+ years experience with Go, Java, or C++. Visa sponsorship available. Full-time.")!;
@@ -129,7 +129,7 @@ test('months and start dates are compared with what she is looking for', () => {
   assert.deepEqual([marks('2 months'), marks('3 months'), marks('6-month'), marks('3-6 months'), marks('7 months'), marks('twelve months'), marks('8 weeks'), marks('16 weeks')],
     [{ '2 months': null }, { '3 months': true }, { '6 months': true }, { '3 to 6 months': true }, { '7 months': null }, { '12 months': null }, { '8 weeks': null }, { '16 weeks': true }]);
   assert.deepEqual([marks('python, start in may'), marks('she may like python'), marks('python from january'), marks('python, summer internship'), marks('python asap'), marks('python, start July 2027')],
-    [{ Python: true, 'May 2027': true }, { Python: true }, { Python: true, 'one day': null }, { Python: true, 'summer 2027': true }, { Python: true, 'right away': null }, { Python: true, 'July 2027': null }]);
+    [{ Python: true, 'May 2027': true }, { Python: true }, { Python: true, 'January 2027': null }, { Python: true, 'summer 2027': true }, { Python: true, 'right away': null }, { Python: true, 'July 2027': null }]);
   assert.deepEqual(marks('can she join next month'), { 'next month': null });
   assert.equal(job('can she come from may to august')!.text, "May to August is about 4 months, which fits the 3 to 6 she's looking for. May 2027 is when she wants to start.");
   assert.deepEqual([marks('python, June - December 2027'), marks('python, nov 2027 to feb 2028'), marks('python, graduating Dec 2027 - June 2028'), marks('python. interviews from january to march')], [{ Python: true, 'June to December': null, 'June 2027': true }, { Python: true, 'November to February': true, 'November 2027': null }, { Python: true, 'the 2027 to 2028 batch': true }, { Python: true }]);
@@ -137,6 +137,24 @@ test('months and start dates are compared with what she is looking for', () => {
   assert.match(job('python, 3+ years of experience')!.text, /You asked for 3 years of experience\. She is still a student, class of 2028\./);
 });
 
+test('how long until something, on any day', () => {
+  const exam = { name: 'her marathon', lines: ['She runs a marathon in January 2027.'] }, talk = { name: 'her concert', lines: ['She sang at a school in November 2026.', 'Upcoming: a concert in February 2027.'] }, // made up, so this test tells nobody anything
+     done = { name: 'her graduation', lines: [line('She is in the class of')] };
+  const on = (day: string, e = exam, q = '') => until([e], q, new Date(`${day}T06:00:00Z`))!.text;
+  assert.match(on('2026-12-25'), /^That's next month\. She runs a marathon/);
+  assert.match(on('2026-12-25', exam, 'how many days?'), /January 2027 starts in 7 days\. My sheet doesn't have the exact day\./);
+  assert.match(on('2026-10-01'), /^That's in 3 months\./);
+  assert.match(on('2027-01-10'), /^That's this month\./);
+  assert.match(on('2027-02-03'), /^That was last month\. My sheet may be behind/);
+  assert.match(on('2026-12-25', talk), /^That's in 2 months\. Upcoming: a concert in February 2027/);
+  assert.match(on('2026-12-25', done), /^That's the year after next\./);
+  assert.match(on('2027-06-01', done), /^That's next year\./);
+  assert.match(until([done, exam], '', now)!.text, /^Her marathon comes first, in January 2027\. Then her graduation, in 2028\.$/);
+  assert.equal(until([talk, exam], '', now)!.text, 'Her marathon comes first, in January 2027. Then her concert, in February 2027. That\'s 1 month apart.');
+  assert.equal(until([{ name: 'x', lines: ['Her CGPA is 9.'] }], '', now), null);
+  assert.equal(on('2026-12-31').slice(0, 17), "That's next month"); // 31 December, still the old year in India
+  assert.match(until([exam], '', new Date('2026-12-31T19:00:00Z'))!.text, /^That's this month/); // already 2027 in India
+});
 
 test('time zones: known cases, in winter and in summer', () => {
   const at = (q: string, when = now) => zone(q, places, when, line('Her time zone'))!.text, july = new Date('2027-07-10T09:00:00Z');
