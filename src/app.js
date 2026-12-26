@@ -106,7 +106,7 @@ cv.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999});
 let ang=0;
 const cycle=['NEHA','MLOPS','LLM','SERVE','SECURE'];let ci=0,lastSwap=0,locked=false;
 const small=matchMedia('(max-width:1024px),(max-height:500px)'); // phones and tablets: no flying words, just her, Nyx and the menu
-const due=pace(),contrast=matchMedia('(forced-colors: active)').matches;
+const due=pace();
 function draw(t){
  requestAnimationFrame(draw);
  const steps=due(t);if(!steps)return;
@@ -128,9 +128,9 @@ function draw(t){
   const ex=sx-nxc,ey=sy-nyc,e2=ex*ex+ey*ey;
   if(e2<14000){const k=(14000-e2)/14000*2.6;p.vx+=ex/Math.sqrt(e2+1)*k*4;p.vy+=ey/Math.sqrt(e2+1)*k*4}
   p.vx*=.86;p.vy*=.86;p.vz*=.86;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz}
-  if(p.far&&contrast)continue;
-  let see=p.far?.28:Math.max(.55,Math.min(1,f*1.1));for(const q of quiet){const d=Math.max(q[0]-sx,sx-q[2],q[1]-sy,sy-q[3]);if(d<26)see*=Math.max(.07,d/26)}
-  const sz=p.far?Math.max(8,Math.round(6*p.s*f)):Math.max(7,Math.min(13,Math.round(4.4*sc*f)));
+  if(p.far)continue; // only the words that spell something, or nobody can read it
+  let see=Math.max(.55,Math.min(1,f*1.1));for(const q of quiet){const d=Math.max(q[0]-sx,sx-q[2],q[1]-sy,sy-q[3]);if(d<26)see*=Math.max(.07,d/26)}
+  const sz=Math.max(7,Math.min(13,Math.round(4.4*sc*f)));
   if(sz!==lastSz){cx.font='500 '+sz+'px "JetBrains Mono",monospace';lastSz=sz}
   cx.globalAlpha=see;
   cx.fillStyle=p.hot?'#ff3d1f':(p.z>0?(DK?'#c9b8ff':'#4b33c9'):(DK?'#efeaff':'#0e1030'));
@@ -186,7 +186,7 @@ addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
 function moveNyx(t,steps=1){
  if(window.viewOpen&&!NP.hold){NP.hold=1}
  if(!window.viewOpen&&NP.hold===1&&!document.querySelector('.ctr:hover'))NP.hold=0;
- if(!NP.hold&&!reduce&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();const wide=innerWidth>820;goTo(r.left+r.width*(wide?.4+Math.random()*.48:innerWidth<600?(Math.random()<.5?.13:.87):.12+Math.random()*.76),r.top+r.height*(wide?.15+Math.random()*.7:.34+Math.random()*.5))} // not over the numbers and the line on the left
+ if(!NP.hold&&!reduce&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();const wide=innerWidth>820;goTo(r.left+r.width*(wide?.4+Math.random()*.48:innerWidth<600?(Math.random()<.5?.13:.87):.12+Math.random()*.76),r.top+r.height*(wide?.42+Math.random()*.42:.4+Math.random()*.42))} // not over the numbers and the line on the left
  for(let i=0;i<steps;i++){
   NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
   const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
