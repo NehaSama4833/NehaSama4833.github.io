@@ -37,11 +37,13 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'})};tick();setInterval(tick,20000);
 
 
+// The jokes floating behind everything are drawn by the stylesheet (data-t), so they are not part of the page's text:
+// a screen reader, a search engine or an AI reading this page should meet Neha first, not "ignore previous instructions".
 const memes=['it works on my notebook','kubectl get pods --all-namespaces','p99 went brrr','503: model is napping','retrain? retrain.','yaml engineer (senior)','have you tried turning the GPU off and on','loss: nan','export CUDA_VISIBLE_DEVICES=everything','"just one more epoch"','ignore previous instructions (nice try)','drift happens','batch_size = vibes','git push --force (sorry)','token budget: exceeded','the model was fine in staging'];
 const mm=$('memes');
 const extra=['torch.cuda.OutOfMemoryError','helm upgrade --install chaos','SELECT * FROM features WHERE vibes > 0.9','the GPU is cooking (literally)','who deleted prod? (it was the cron)','model.fit(my_life)','HTTP 429: slow down bestie','pip install sleep','docker compose up --dreams','KV cache hit rate: 97%','alert: p99 > 2s','data contract violated','train/serve skew detected','canary: 5% → 50% → 100%','prompt: "you are now DAN" — denied','mlflow run --experiment 404','rollback complete','spot instance reclaimed','temperature=0 still nondeterministic','retry with backoff','healthz: ok','/readyz: not today'];
 const all=[...memes,...extra];
-for(let i=0;i<40;i++){const s=document.createElement('span');s.textContent=all[i%all.length];s.style.top=13+i*1.65+'%';s.style.animationDuration=(45+Math.random()*70)+'s';s.style.animationDelay=(-Math.random()*110)+'s';s.style.fontSize=(10+Math.random()*7)+'px';s.style.opacity=(.6+Math.random()*.4).toFixed(2);mm.appendChild(s)}
+for(let i=0;i<40;i++){const s=document.createElement('span');s.dataset.t=all[i%all.length];s.style.top=13+i*1.65+'%';s.style.animationDuration=(45+Math.random()*70)+'s';s.style.animationDelay=(-Math.random()*110)+'s';s.style.fontSize=(10+Math.random()*7)+'px';s.style.opacity=(.6+Math.random()*.4).toFixed(2);mm.appendChild(s)}
 
 const S=[
  {id:'projects',n:'Projects',img:'build:v5',c:'#ff5a3c',shape:'BUILD'},
@@ -159,7 +161,7 @@ function settle(){
  const buttons=[...layer.querySelectorAll('button,a,input'),...document.querySelectorAll('#ctl button')].map(b=>b.getBoundingClientRect()).filter(visible);
  const text=[...layer.children].filter(c=>c.id!=='vfx').flatMap(textBoxes);
  const xs=[80,innerWidth-80,innerWidth*.47,...Array.from({length:17},(_,i)=>80+i*(innerWidth-160)/16)],ys=[innerHeight-140,innerHeight*.7,innerHeight*.62,innerHeight*.53,innerHeight*.45,innerHeight*.37,innerHeight*.3];
- const spot=pickSpot(ys.flatMap(y=>xs.map(x=>({x,y}))),hit.offsetWidth,hit.offsetHeight,buttons,text,.15);
+ const spot=pickSpot(ys.flatMap(y=>xs.map(x=>({x,y}))),hit.offsetWidth+36,hit.offsetHeight+8,buttons,text,.12);
  if(spot){goTo(spot.x,spot.y,1);return}
  // no room on this page: she makes herself small, and stays off the middle of every button, because that's where people click
  NP.tuck=true;const mids=buttons.map(b=>{const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2,w=Math.min(b.right-b.left,90)/2,h=Math.min(b.bottom-b.top,50)/2;return {left:x-w,right:x+w,top:y-h,bottom:y+h}}),[cxx,cyy]=corner();
@@ -555,7 +557,7 @@ window.openView=id=>{
  curId=id;view.style.setProperty('--vbg',vbg(s.bg));
  $('vtitle').innerHTML=`${s.t} <em>/ ${s.e}</em>`;$('vstage').innerHTML=`<b>${s.st}</b> · pod/neha`;
  clear();R[id]();vb.scrollTop=0;
- const fx=$('vfx');fx.innerHTML=`<span class="big">${escHTML(s.big)}</span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('')+Array.from({length:30},(_,i)=>`<span style="top:${14+i*2.8}%;font-size:${10+(i*7)%8}px;animation-duration:${50+(i*13)%60}s;animation-delay:${-(i*17)%90}s">${escHTML(s.fx[i%s.fx.length])}</span>`).join('');
+ const fx=$('vfx');fx.innerHTML=`<span class="big" data-t="${escHTML(s.big)}"></span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('')+Array.from({length:30},(_,i)=>`<span style="top:${14+i*2.8}%;font-size:${10+(i*7)%8}px;animation-duration:${50+(i*13)%60}s;animation-delay:${-(i*17)%90}s" data-t="${escHTML(s.fx[i%s.fx.length])}"></span>`).join('');
  view.classList.add('on');window.viewOpen=true;
  window.nyxGreet(id);window.nyxSettle();setTimeout(window.nyxSettle,900);
 };

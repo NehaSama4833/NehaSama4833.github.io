@@ -624,3 +624,5 @@ html.dark :is(#cap,#stats,header p,.vtop .st,.cx p,.ghint){--h:#0b0c22}
 /* high contrast mode: nothing behind the text */
 @media (forced-colors:active){#memes,.vfx{display:none}}
 @media (max-width:1240px) and (min-width:821px){.obs2 .logs div{white-space:normal;padding-left:1.5em;text-indent:-1.5em}}
+/* background jokes: something to see, not something to read out (see app.js) */
+#memes span::before,.vfx span[data-t]::before{content:attr(data-t)}
