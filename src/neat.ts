@@ -148,7 +148,7 @@ function words(text: string): string {
 // ---------- sentences ----------
 const START = String.raw`(?:please\b|let me know|can (?:you|we|i|join|come|start)\b|could (?:you|we)\b|would you\b|will you\b|are you\b|do you\b|is (?:it|that|this) (?:ok|fine|possible|true)|how (?:to|do|did|does|can|are|was)\b|which one\b|one is\b|looking for\b|not interested\b|if (?:you're |you are )?interested(?=,? \w)|we (?:are|have|will|need|want|can|cannot|can't|don't|would)\b|we're\b|we'll\b|we'd\b|we've\b|i (?:am|have|will|need|want|don't|would|think|can|can't|cannot|never|already|didn't|got|saw|read|tried|sent|was|had)\b|i'm\b|i'd\b|i'll\b|i've\b|it is\b|it's\b|it (?:crashes|fails|will|has|was|starts|works|says|shows|gives|looks)\b|(?:the )?(?:audience|event|session|role|team|company) (?:is|are|will)\b|there (?:is|are)\b|there's\b|you (?:can|will|would|get|want|said|told|mentioned|asked)\b|(?:call|email|text|contact) me\b|want(?:ed)? to\b|just (?:want(?:ed)?|need)\b|need (?:help|someone|an?|your)\b|will (?:give|pay|cover|provide|share|send|tell|let|update)\b|don't (?:need|have|share|want)\b|thank you\b|thanks\b|(?:the )?(?:topic|deadline|stipend|venue|budget|salary|ctc|pay|duration)(?: is)?:? (?:\d|[a-z])|no (?:stipend|fees?|prior|experience)\b)`;
 // after these words a clause is still going on: "if we are", "because it's", "I think you can"
-const OPEN = /(?:^|\s)(?:if|whether|that|because|when|while|where|what|who|whom|which|how|why|as|since|although|though|until|before|after|than|think|know|knows|hope|say|said|sure|guess|believe|feel|glad|and|or|but|so|to|ask|asking|wondering|wonder|see|me|you|we|i|i'm|we're|just|only|also|then|not|don't|didn't|please|a|an|the|for|of|in|on|at|with|by|really|have|having|had|could|can|would|will|no|our|my|your|is|are|was|were|it's|gsoc|its),?$/i;
+const OPEN = /(?:^|\s)(?:&|if|whether|that|because|when|while|where|what|who|whom|which|how|why|as|since|although|though|until|before|after|than|think|know|knows|hope|say|said|sure|guess|believe|feel|glad|and|or|but|so|to|ask|asking|wondering|wonder|see|me|you|we|i|i'm|we're|just|only|also|then|not|don't|didn't|please|a|an|the|for|of|in|on|at|with|by|really|have|having|had|could|can|would|will|no|our|my|your|is|are|was|were|it's|gsoc|its),?$/i;
 
 const LABEL = /^(?:the )?(?:topic|deadline|stipend|venue|budget|salary|ctc|pay|duration|date|location|timing|mode)\b/i;
 
@@ -262,7 +262,7 @@ export function neat(messages: string[], reason: string): string {
     for (const s of cut(body)) {
       const bare = !VERB.test(s) && !/^(?:please|if|thanks|thank|sorry|free|interested|available|looking|hosting|topic|deadline|stipend|venue|budget|salary|ctc|pay|duration|start(?:s|ing)?|invite|send|share|give|tell|call|text|come|join|check|review|ping|fill|fix|help|guide|reply|respond|email|message|apply|remove|add|confirm|accept)\b/i.test(s) && !s.endsWith('?');
       if (bare && opening && !bits.length) spot = parts.length;
-      if (bare && opening) bits.push(named(s.replace(/[.?!]+$/, '')));
+      if (bare && opening) bits.push(named(s.replace(/[.?!]+$/, '').replace(/^(?:the )?(?:role|position|event|details?|idea)\s*[:=-]\s*/i, '')));
       else parts.push(cap(named(nicer(s, team, asked))));
     }
   }

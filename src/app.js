@@ -429,7 +429,7 @@ function resume(){
  const today=new Date(),next=TIMELINE.filter(x=>ahead(x.when,today)),done=TIMELINE.filter(x=>!ahead(x.when,today));
  const step=x=>`<li class="k-${x.kind.replace(' ','-')}"><span class="mono">${x.kind==='next'?'May 2027':month(x.when)}</span><div><b>${x.to?`<a href="${x.to}"${x.to.startsWith('/')?'':' target="_blank" rel="noopener"'}>${x.what}${x.to.startsWith('/')?'':'&nbsp;↗'}</a>`:x.what}</b><i>${x.more}</i></div></li>`;
  vb.innerHTML=`<div class="mc"><div class="mcl">
- <div class="card"><div class="mctop"><div><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span></div>
+ <div class="card"><div class="mctop"><div class="who"><img src="/me.jpg" width="88" height="88" alt="Neha, smiling" decoding="async"><div><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span></div></div>
  <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><button class="btn ghost" id="cvjob" type="button">Check your job ad with Nyx</button><p class="lbl">one page · no phone number, bots read this too</p></div></div>
  <dl><dt>architecture</dt><dd>Computer engineering student at NMIET, Pune</dd>
  <dt>trained on</dt><dd>${REPO_N} public repos, a lot of late nights, and two open-source codebases (KServe and llm-d)</dd>

@@ -665,3 +665,7 @@ html.dark #find{background:#12132c;border-color:rgba(255,255,255,.16)}html.dark 
 .spec .tags :is(button,span){display:inline-flex;align-items:center;box-sizing:border-box;height:32px;min-height:32px;padding:0 12px;font:500 13px "JetBrains Mono",monospace;vertical-align:top}
 @media (pointer:coarse){.spec .tags :is(button,span){height:40px;margin-bottom:10px}}
 .ownw[hidden]{display:none}
+/* the photo on the Résumé page */
+.who{display:flex;align-items:center;gap:16px}.who img{flex:none;width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #fff;outline:2px solid #b9a3ff}
+.mctop .getcv{flex:1 1 205px;max-width:303px}
+@media (max-width:600px){.who{gap:12px}.who img{width:72px;height:72px}.mctop .getcv{max-width:none}}

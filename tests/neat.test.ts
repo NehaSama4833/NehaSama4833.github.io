@@ -36,6 +36,12 @@ test('two messages in a row become one email', () => {
   assert.equal(neat(['we r hosting a workshop on ai safety in pune', '10 feb 2027, 200 students'], 'Speaking invite'), "We are hosting a workshop on AI safety in Pune. Here are the details: 10 Feb 2027, 200 students. Would you be up for it?");
 });
 
+test('symbols survive', () => {
+  assert.equal(neat(['we have a role & it is "remote" at 100% pay'], 'Hiring an intern'), 'We have a role & it is "remote" at 100% pay. Would you be interested?');
+  assert.equal(neat(['role: 100% "remote" & paid <b>x</b>'], 'Something else'), 'Role: 100% "remote" & paid <b>x</b>.');
+  assert.match(neat(['I pay $500/month + travel; is that ok?'], 'Something else'), /\$500\/month \+ travel; is that ok\?/);
+});
+
 test('details stay where they were typed', () => {
   assert.equal(neat(['ML internship from June, stipend 30k'], 'Hiring an intern'), "Here's the role: ML internship from June. The stipend is 30k. Would you be interested?");
 });
