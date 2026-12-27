@@ -6,7 +6,7 @@ I didn't want a site that only lists what I built. So this one is a project too:
 
 ## What's inside
 
-- **Home:** one lazy line. It's a loss curve, and it goes down eventually. Seven things lie around on it, and each one opens a page.
+- **Home:** one lazy line. It's a loss curve, and it goes down eventually. Seven things lie around on it, and each one opens a page. It's also a string: pull it, and the number next to "loss" is the real mean squared error of the mess you made.
 - **The things:** boxes for Projects, a flask for Research, a suitcase for the Résumé, a mailbox for Contact, a pencil for Writing, a fire for Community and a kite for Socials.
 - **Projects:** the same line, only longer. Every project has its own drawing, and each one is a hint: fuuin scans pickle files, so it's a jar of pickles.
 - **Research:** here the line draws the results. Every finished study is a small bar chart in one stroke, with the real numbers. Studies that are still running get dots until I trust them.

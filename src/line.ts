@@ -1,5 +1,6 @@
 // The home page: one lazy line across the page. It is a training loss curve, and it goes down eventually.
 // The seven pages just lie around on it, and Nyx strolls from one to the next.
+import { playable } from './pull.ts';
 import { THINGS, type Art } from './things.ts';
 export type Spot = { id: string; x: number; y: number };
 export type Layout = { path: string; spots: Spot[]; size: number };
@@ -54,6 +55,8 @@ export function walk(reduce: boolean) {
     /** keeps her where people can see her */
     between(top: number, bottom: number): void { const ok = (i: number) => path[i]![1] > top && path[i]![1] < bottom, i = Object.values(stops).find((s) => s >= first && ok(s)); if (i !== undefined && !ok(Math.floor(here))) { set(i); here = goal; } },
     get size() { return size; },
+    /** how much of the way is behind her, from 0 to 1 */
+    get part() { return here / Math.max(1, path.length - 1); },
     /** one step of 1/60 second */
     step(): Point {
       if (Math.abs(goal - here) < .14) { here = goal; if (!reduce && ++rest > 540) { const all = Object.values(stops); set(all[Math.floor(Math.random() * all.length)]!); } }
@@ -63,20 +66,20 @@ export function walk(reduce: boolean) {
   };
 }
 
-/** Puts the line on the home page and keeps it there. Returns Nyx's walk. */
-export function line(svg: SVGSVGElement, links: HTMLElement[], reduce: boolean, onPoint: (id: string | null) => void) {
-  const hello = document.querySelector('.hello')!, road = walk(reduce); let hot: string | null = null;
+/** Puts the line on the home page and keeps it there. Returns Nyx's walk. She has to hold on when someone pulls the line. */
+export function line(svg: SVGSVGElement, links: HTMLElement[], reduce: boolean, onPoint: (id: string | null) => void, said: Parameters<typeof playable>[3]) {
+  const main = svg.closest('main')!, play = playable(svg, main, reduce, said), hello = document.querySelector('.hello')!, road = walk(reduce); let hot: string | null = null;
   function place(): void {
-    const w = innerWidth, h = innerHeight, l = layout(w, h, hello.getBoundingClientRect().bottom); if (!w || !h) return;
+    const w = innerWidth, h = innerHeight, low = hello.getBoundingClientRect().bottom, l = layout(w, h, low); if (!w || !h) return; main.style.setProperty('--low', `${Math.round(low)}px`);
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = draw(l);
     for (const s of l.spots) { const a = links.find((x) => x.dataset['id'] === s.id)!, kite = s.id === 'socials' && wide(w, h); a.style.cssText = `left:${s.x.toFixed(1)}px;top:${(kite ? s.y - 104 * l.size : s.y + (s.id === 'socials' ? 16 : 0) + 8).toFixed(1)}px;--up:${(118 * l.size).toFixed(0)}px;--wide:${(112 * l.size).toFixed(0)}px`; a.classList.toggle('left', kite); }
-    road.lay(svg.querySelector<SVGPathElement>('[data-way]')!, { ...l, spots: l.spots.filter((s) => s.id !== 'socials') }, wide(w, h) ? .2 : 0, wide(w, h) ? .3 : 0); // nobody walks up to a kite
+    road.lay(svg.querySelector<SVGPathElement>('[data-way]')!, { ...l, spots: l.spots.filter((s) => s.id !== 'socials') }, wide(w, h) ? .2 : 0, wide(w, h) ? .3 : 0); play.lay(l.spots); // nobody walks up to a kite
   }
   const point = (id: string | null): void => { if (id === hot) return; hot = id; light(svg, id); onPoint(id); if (id) road.to(id); };
   hover(links, (a) => point(a?.dataset['id'] ?? null));
   place(); new ResizeObserver(place).observe(hello); addEventListener('resize', place); void document.fonts?.ready.then(place);
-  if (!reduce) { svg.classList.add('drawing'); setTimeout(() => svg.classList.remove('drawing'), 3200); }
-  return road;
+  if (!reduce) { svg.classList.add('drawing'); setTimeout(() => { svg.classList.remove('drawing'); if (!main.inert && !play.playing) play.pluck(wide(innerWidth, innerHeight) ? .2 : .06, 1.5); }, 3200); } // it hums once, so people see that it's a string
+  return { get size() { return road.size; }, get playing() { return play.playing; }, step: (): Point => { const [x, y] = road.step(), [a, b] = play.off(road.part); return [x + a, y + b]; } };
 }
 /** the thing someone points at, or reaches with the keyboard */
 export function hover(links: Iterable<HTMLElement>, on: (a: HTMLElement | null) => void): void { for (const a of links) for (const [e, x] of [['pointerenter', a], ['focus', a], ['pointerleave', null], ['blur', null]] as const) a.addEventListener(e, () => on(x)); }

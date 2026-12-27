@@ -53,7 +53,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const links=[...document.querySelectorAll('.ctr')];let pointT;
 // what Nyx says about a thing when you point at it
 const HINT={projects:'Everything she built, and what broke on the way.',research:'She got curious. It got out of hand.',resume:'She ironed a shirt for this one.',contact:'I check the mail. She answers it.',writing:'What she saw while things were breaking.',community:'It started with one person and a match.',socials:'She\'s up there somewhere.'};
-const LINE=line($('line'),links,reduce,id=>{clearTimeout(pointT);if(id&&!SMALL.matches&&!window.viewOpen)pointT=setTimeout(()=>nyxSay(HINT[id]),420)});
+// and what she says when someone pulls the line she's standing on
+const PULLED={pull:['Hey! I\'m walking here.','Again? Really?','Oh no. Hold on.'],big:['The loss was almost zero. Almost.','Great. Now it\'s learning again.','I had one job. Standing.'],calm:['See? It goes down eventually.','And we\'re back. Until you do it again.','Converged. Please don\'t.']};let quiet=0,pulls=0;
+const LINE=line($('line'),links,reduce,id=>{clearTimeout(pointT);if(id&&!SMALL.matches&&!window.viewOpen)pointT=setTimeout(()=>nyxSay(HINT[id]),420)},what=>{clearTimeout(pointT);if(performance.now()<quiet)return;quiet=performance.now()+(what==='calm'?9000:2600);window.nyxMood?.(what==='calm'?'happy':'think',1600);nyxSay(PULLED[what][pulls++%PULLED[what].length])});
 
 // "About me": her own words, in a box over the page
 {const box=$('about');$('abouttext').innerHTML=ABOUT.map(p=>`<p>${p}</p>`).join('');box.querySelector('img').src=$('face').getAttribute('src');
@@ -115,7 +117,7 @@ function moveNyx(t,steps=1){
  if(window.viewOpen&&!NP.hold)NP.hold=1;
  if(!window.viewOpen&&NP.hold===1)NP.hold=0;
  const strolls=!window.viewOpen&&!NP.hold&&!NP.pin,road=strolls?LINE:NP.hold===1&&!NP.pin&&!window.itemOpen&&window.nyxRoad,size=road?Math.max(.3,132*road.size/nyxH):NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:!window.viewOpen?.66:1;
- if(road){let p;for(let i=0;i<steps;i++)p=road.step();NP.tx=p[0];NP.ty=p[1]-nyxH*size*.487} // she walks along the line, wherever there is one
+ if(road){let p;for(let i=0;i<steps;i++)p=road.step();NP.tx=p[0];NP.ty=p[1]-nyxH*size*.487;if(road.playing&&NP.y>NP.ty){NP.y+=(NP.ty-NP.y)*.45;NP.vy=Math.min(NP.vy,0)}} // she walks along the line, wherever there is one
  for(let i=0;i<steps;i++){
   NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
   const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
@@ -169,7 +171,7 @@ window.nyxPark=on=>{if(on){NP.pin=2;settle();nyxSay('I\'ll sit in the corner. Dr
 let waits=12;setTimeout(function hello(){
  if(window.viewOpen)return;
  if(waits-->0&&(Math.hypot(NP.tx-NP.x,NP.ty-NP.y)>240))return setTimeout(hello,300);
- nyxSay('Hi, I\'m Nyx. I just live here.')},1800);
+ nyxSay('I\'m Nyx. Neha trained me from scratch. Click me!')},1800);
 }
 // ---- section ----
 {
