@@ -309,8 +309,8 @@ class Teacher:
                "nyxhardware": 1.7, "nyxopen": 1.7, "nyxdata": 1.8, "nyxtest": 1.8, "nyxtokenizer": 1.7, "nyxsize": 1.7, "nyxbrowser": 1.7, "nyxher": 1.4, "nyxlimits": 1.7, "nyx": 1.5}
     YOURS = {"college", "gradyear", "cgpa", "diploma", "focus", "internships", "projects", "bestproject", "research", "certs", "skills", "writing", "email", "github", "linkedin", "x", "socials", "resume", "talks", "community", "oss", "now", "hire", "collab", "book"}
     # When she practises whole answers, the long and fiddly ones come up most.
-    ANSWERS = {"nyxopen": 2.5, "nyxdata": 3, "nyxtest": 3, "nyxtokenizer": 2, "nyxsize": 2, "nyxbrowser": 2, "nyxhardware": 2, "nyxlimits": 1.5, "nyx": 1.5, "internships": 5, "resume": 4, "nyxknows": 2, "skills": 9, "hire": 5, "about": 3, "where": 3, "talks": 3, "community": 3, "servingprojects": 3, "secprojects": 2.5, "mlopsprojects": 2.5, "oss": 2.5, "now": 2.5, "projects": 2, "research": 2, "bestproject": 2, "k8sprojects": 2, "certs": 2, "collab": 2, "email": 2, "reportbug": 2}
-    MIXED = {"college", "where", "email", "compliment", "insult"}  # topics whose answer depends on which part was asked
+    ANSWERS = {"nyxopen": 2, "nyxdata": 4.5, "nyxtest": 4.5, "nyxtokenizer": 2, "nyxsize": 2, "nyxbrowser": 2, "nyxhardware": 2, "nyxlimits": 4.5, "nyx": 3, "internships": 5, "resume": 4, "nyxknows": 2, "skills": 9, "hire": 5, "about": 3, "where": 3, "talks": 3, "community": 3, "servingprojects": 3, "secprojects": 2.5, "mlopsprojects": 2.5, "oss": 2.5, "now": 2.5, "projects": 2, "research": 2, "bestproject": 2, "k8sprojects": 2, "certs": 2, "collab": 2, "email": 2, "reportbug": 2}
+    MIXED = {"college", "where", "email", "compliment", "insult", "nyx", "nyxdata", "nyxtest", "nyxlimits"}  # topics whose answer depends on which part was asked
     SHORT = ["college", "gradyear", "cgpa", "diploma", "focus", "internships", "where", "personality", "certs", "skills", "email", "github", "linkedin", "book", "writing", "resume", "x", "siteprivacy", "sitetech"]
 
     STEPS = {"do:fit": 34, "do:until": 21, "do:zone": 18, "do:count": 10, "do:sum": 17}  # how often each kind of thinking comes up

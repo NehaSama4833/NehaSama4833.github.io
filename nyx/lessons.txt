@@ -18,7 +18,7 @@
 {T} = tell me about|tell me more about|explain|describe|what is|what's|whats|what about|how about|info on|details on|talk about|give me details about|walk me through|i want to know about|can you explain|do you know about|say something about|teach me about|summarise|what exactly is|
 {SH} = show me|give me|share|send me|where is|where's|where are|can i get|can i see|could i see|may i see|i want to see|i need|open|take me to|link to|how do i find|do you have|is there|
 {WE} = i|we|my company|our team|my team|our startup|a company
-{N} = nyx|you|nyx|she|the model|this model|it|the robot
+{NYX} = nyx|you|nyx|she|the model|this model|it|the robot
 {ROLE} = ml|machine learning|ai|backend|data|platform|software|devops|cloud|research|security|infra|sde|data science|mlops|llm|engineering
 {IDEA} = kubernetes|k8s|docker|pytorch|terraform|aws|git|kafka|mlops|devops|an llm|a gpu|a vector database|a transformer|kv cache|ci cd|an api|a load balancer|quantization|fine tuning|attention|a tokenizer|typescript|three.js|a pod|serverless|microservices|a neural network|overfitting|gradient descent|pca|a database index
 {FAKE} = weather app|todo app|chat app|face recognition|e-commerce|hospital management|library management|chess bot|skynet|jarvis|titanic|moonbase|apollo|hedgehog|nebula|stock prediction|movie recommendation|attendance system|snake game|voice assistant|blockchain voting|crypto tracker|spam classifier|house price prediction|fitness tracker|expense tracker|quiz app|ludo game|music player|parking system|crop prediction|traffic light|resume parser|fraud detection|sentiment analysis|image captioning|self driving car|drone|smart mirror|tic tac toe|food delivery|plant disease|number plate detection|news aggregator|url shortener|flashcards|budget planner|sign language|heart disease prediction
@@ -1587,11 +1587,11 @@ say: {steps}
 
 [nyxhardware] what I was trained on > projects/nyx
 fact: Nyx learned everything on
-ask: (what|which) (hardware|machine|computer|gpu|cpu|setup|device|graphics card|server) (was|is|did|were) {N} (trained on|trained with|used|made on|learning on|train on)
+ask: (what|which) (hardware|machine|computer|gpu|cpu|setup|device|graphics card|server) (was|is|did|were) {NYX} (trained on|trained with|used|made on|learning on|train on)
 ask: (what|which) (hardware|gpu|machine|computer|setup|graphics card) (did|does|do) (she|neha|you) (use|need|have|rent) (to train|for training|to teach) (nyx|you|her|the model|it)
 ask: (did|do|does) (she|neha|you|training|it) (use|need|have|rent|take|require) (a gpu|an a100|an h100|a big gpu|colab|the cloud|a cluster|a supercomputer|kaggle|cuda|a good laptop)( for training| to train nyx| to train you| for this|)
-ask: (was|were|is) {N} trained (on|with|using) (a gpu|a cpu|a laptop|her laptop|colab|the cloud|aws|a server|a normal computer|gpus|cpus|an a100)
-ask: how (long|much time|many hours|many minutes|many days) (did|does|was|were) (it take|it|the training|training|{N}) (to train|take|trained|training|last|run|to train nyx|to train you|need)
+ask: (was|were|is) {NYX} trained (on|with|using) (a gpu|a cpu|a laptop|her laptop|colab|the cloud|aws|a server|a normal computer|gpus|cpus|an a100)
+ask: how (long|much time|many hours|many minutes|many days) (did|does|was|were) (it take|it|the training|training|{NYX}) (to train|take|trained|training|last|run|to train nyx|to train you|need)
 ask: (training time|training hardware|training hours|training cost|train time|time to train|hardware|hardware specs|compute used|compute budget)( for nyx| of nyx|)
 ask: (how much|what) did (it|the training|training|training nyx|training you|this) (cost|cost her|cost you|cost to run)
 ask: (cpu|gpu|cpus|gpus) (only|training|or not|used|needed|for training)
@@ -1619,23 +1619,25 @@ say: {1.1} {2}
 [nyxdata] what I learned from > projects/nyx
 fact: Nyx's training data is made
 fact: Nobody's chat with Nyx
-ask: (what|which) (data|dataset|datasets|training data|corpus|text|texts|examples|sources) (did|does|was|were|do) {N} (use|trained on|train on|learn from|learned from|see|studied|get trained on)
+ask: (what|which) (data|dataset|datasets|training data|corpus|text|texts|examples|sources) (did|does|was|were|do) {NYX} (use|trained on|train on|learn from|learned from|see|studied|get trained on)
 ask: (what|which) (data|dataset|datasets|training data|corpus|text) (did|does) (neha|she) (use|collect|need|pick|choose)( to train nyx| to train you| for training| for nyx|)
 ask: what (was|were|is) (nyx|you|the model|this model|she) (trained on|taught with|fed|learning from)
 ask: (where|how) (did|does|do) (she|neha|you|nyx) (get|collect|make|create|generate|find|build|prepare) (the|your|her|all that|the training|) (data|training data|dataset|examples|questions)
 ask: (is|was) (the|your|nyx's|this) (data|training data|dataset) (made up|synthetic|generated|real|from the internet|scraped|public|private|hand written|handwritten|written by her)
-ask: (how much|how many|how big|how large) (data|training data|examples|samples|questions|sentences|tokens|is the dataset|is the training data|training examples) (did|was|were|does|do|are|) ({N}|there|) (use|see|need|trained on|get|used|in total|read|)
+ask: (how much|how many|how big|how large) (data|training data|examples|samples|questions|sentences|tokens|is the dataset|is the training data|training examples) (did|was|were|does|do|are|) ({NYX}|there|) (use|see|need|trained on|get|used|in total|read|)
 ask: (training data|dataset|datasets|the data|training set|training examples|data source|your data)( size| please| used|)
-ask: (did|was|were) {N} (trained on|use|learn from|read|see) (the internet|wikipedia|reddit|books|common crawl|tweets|my data|chat logs|her messages|github|stack overflow|tinystories|shakespeare)
-ask: (do|will|does|are) (you|nyx|neha|she) (train on|learn from|use|training on|collect) (my|our|these|people's|visitors'|user) (questions|chats|messages|data|conversations)( for training| to train| to get better|)
+ask: (did|was|were) {NYX} (trained on|use|learn from|read|see) (the internet|wikipedia|reddit|books|common crawl|tweets|my data|chat logs|her messages|github|stack overflow|tinystories|shakespeare)
 after: (on what data|which data|what data|how much data|how many examples|how many tokens|is it synthetic|where from|and the dataset|and the data)
 say: {1.1} {1.2}
 say: {1}
 say: {1.1} {1.3}
 --
 ask: (will|do|does|are|is|can) (my|our|this|the|people's) (questions|question|chat|messages|chats|conversation) (be |get |going |)(used|part of|added|end up|go|become|saved|included|going) (to train you|in your training|as training data|in the next version|to teach you|in the dataset|for training)
-say: {2}
+ask: (do|did|will|does|are) (you|nyx|neha|she) (train on|learn from|use|training on|collect) (my|our|this|these|the|people's|visitors'|user) (question|questions|chat|chats|messages|conversation|conversations|what i type|what people ask here)( for training| to train| to get better|)
+ask: (will|is|are|does) (this chat|my chat|my question|my questions|what i type|what i ask|these questions|our chat) (also |)(be |become |end up |go |going |land |)(in|into|part of) (the|your|her) (next |)(training|training data|dataset|training set|lessons|version|model)
+ask: (did|do) (you|nyx) (train|learn|study) (on|from|with) (my|people's|real|visitors'|other people's) (chats|messages|questions|conversations)
 say: Nope. {2}
+say: No, never. {2}
 
 [nyxtest] how I'm tested > projects/nyx
 fact: Every new version of Nyx
@@ -1644,9 +1646,9 @@ ask: how (accurate|reliable|good|correct|smart|precise) (is|are) (nyx|you|the mo
 ask: (what|what's|whats) (is|was|) (your|nyx's|the model's|the) (accuracy|score|exam score|test score|exam result|error rate|success rate|hit rate|eval score|benchmark score|f1|f1 score)
 ask: how (do|does|did|is|was|were|are) (you|she|neha|nyx|the model|people) (test|tested|evaluated|evaluate|checked|check|graded|measure|benchmark|validated) (nyx|you|the model|her|this|it|)
 ask: how (do|can) (you|she|neha|i|we) (know|tell|be sure|check|prove) (nyx|you|the model|she|it) (works|learned something|learned anything|is learning|really learned|isn't memorising|isn't just memorizing|generalises|generalizes|didn't memorise it|isn't overfitting)
-ask: (is|are|was|did) {N} (overfitting|overfit|overfitted|memorising|memorizing|memorised|just memorising|just memorizing|just repeating|generalising|generalizing|learning by heart|cheating)( the training data| the answers| the sheet| the facts|)
-ask: (does|do|did) {N} (memorise|memorize|actually learn|really learn|generalise|generalize|overfit|pass|cheat|learn by heart)( anything| the facts| the answers| the exam| the data| tests|)
-ask: (how often|how many times|how many questions) (do|does|did) {N} (get right|get wrong|get it right|get it wrong|pass|fail|miss|answer correctly|ask back)
+ask: (is|are|was|did) {NYX} (overfitting|overfit|overfitted|memorising|memorizing|memorised|just memorising|just memorizing|just repeating|generalising|generalizing|learning by heart|cheating)( the training data| the answers| the sheet| the facts|)
+ask: (does|do|did) {NYX} (memorise|memorize|actually learn|really learn|generalise|generalize|overfit|pass|cheat|learn by heart)( anything| the facts| the answers| the exam| the data| tests|)
+ask: (how often|how many times|how many questions) (do|does|did) {NYX} (get right|get wrong|get it right|get it wrong|pass|fail|miss|answer correctly|ask back)
 ask: (evals|eval|evaluation|test set|held out set|validation|accuracy|exam|exam results|benchmarks for nyx|train test split|test results for nyx|loss)
 ask: (do|does|did) (you|nyx|she) (have to |need to |)(take|sit|pass|write) (an exam|exams|a test|tests)( too| before going live|)
 after: (how accurate|how do you know|how was it tested|how good is it|is it accurate|is it overfitting|and the accuracy|what's the score)
@@ -1654,19 +1656,19 @@ say: {1}
 say: {1} {2}
 say: With exams, like everybody. {1}
 --
-ask: (is|are|was|did|does|do) {N} (just |only |simply |)(memorise|memorize|memorising|memorizing|memorised|memorized|learn|repeat|overfitting to|overfit on|parrot|parroting) (the facts|the answers|the sheet|the data|everything|things|her sheet|what you saw)
+ask: (is|are|was|did|does|do) {NYX} (just |only |simply |)(memorise|memorize|memorising|memorizing|memorised|memorized|learn|repeat|overfitting to|overfit on|parrot|parroting) (the facts|the answers|the sheet|the data|everything|things|her sheet|what you saw)
 ask: (memorising|memorizing|memorization|memorisation|overfitting|learning by heart) (or|vs|versus) (learning|reading|understanding|generalising|generalizing|really learning)
 say: {2} {1}
 say: No, and here's the trick. {2}
 
 [nyxtokenizer] how I read words > projects/nyx
 fact: Nyx has her own tokenizer
-ask: (what|which|what kind of) (tokenizer|tokeniser|tokenization|tokenisation|encoding|vocab|vocabulary) (do|does|did|is|was) {N} (use|have|using|built with|trained with|need|)
+ask: (what|which|what kind of) (tokenizer|tokeniser|tokenization|tokenisation|encoding|vocab|vocabulary) (do|does|did|is|was) {NYX} (use|have|using|built with|trained with|need|)
 ask: (did|does) (neha|she|you|nyx) (build|write|make|train|use|have) (a custom tokenizer|her own tokenizer|your own tokenizer|a tokenizer|the tokenizer|tiktoken|sentencepiece|the gpt2 tokenizer|a bpe tokenizer|byte pair encoding|wordpiece)( too| from scratch| as well|)
 ask: (how big|how large|what size|how small) (is|was) (your|the|nyx's|her) (vocab|vocabulary|tokenizer|dictionary|word list)
 ask: (what's|what is|whats|) (the|your|nyx's|) (vocab size|vocabulary size|size of the vocabulary|size of your vocab|number of tokens|token count of the vocab)
-ask: how many (words|tokens|pieces|subwords|word pieces) (do|does|are|is) ({N}|in your vocab|in the vocabulary|there) (know|have|use|)
-ask: how (do|does|are|is) ({N}|words|text|my words|my text|sentences|numbers|digits|typos) (read|tokenized|tokenised|split|split up|turned into tokens|broken up|read text|read words|read numbers|copy numbers|see text|handled)
+ask: how many (words|tokens|pieces|subwords|word pieces) (do|does|are|is) ({NYX}|in your vocab|in the vocabulary|there) (know|have|use|)
+ask: how (do|does|are|is) ({NYX}|words|text|my words|my text|sentences|numbers|digits|typos) (read|tokenized|tokenised|split|split up|turned into tokens|broken up|read text|read words|read numbers|copy numbers|see text|handled)
 ask: (tokenizer|tokeniser|tokenization|tokenisation|bpe|byte pair encoding|custom tokenizer|vocab|vocabulary|sentencepiece or bpe|tiktoken)( details| for nyx| used|)
 ask: (is|was) (the|your|nyx's) (tokenizer|vocab|vocabulary) (custom|trained|from scratch|pretrained|word level|character level|char level|byte level|bpe|her own|shared with gpt)
 ask: (are|do) (you|nyx) (word level|character level|char level|byte level|using subwords|use subwords|use characters|see letters or words)
@@ -1678,13 +1680,13 @@ say: A homemade one. {1}
 [nyxsize] how big I am > projects/nyx
 fact: Nyx is a small decoder-only transformer
 ask: (how big|how large|how small|how heavy) (are you|is your brain|is nyx|is the model|is this model|is it|are you really)( in mb| in parameters| exactly|)
-ask: how many (parameters|params|weights|layers|heads|attention heads|dimensions|neurons|million parameters|transformer blocks) (do|does|are|is) ({N}|there|in nyx|in the model|in your brain) (have|has|got|)
+ask: how many (parameters|params|weights|layers|heads|attention heads|dimensions|neurons|million parameters|transformer blocks) (do|does|are|is) ({NYX}|there|in nyx|in the model|in your brain) (have|has|got|)
 ask: (what's|what is|whats|describe|explain|) (your|nyx's|the|the model|her) (architecture|model architecture|size|model size|parameter count|network|structure|layer count|embedding size|hidden size|context window|context size|file size|download size)
-ask: (are|is) {N} (a transformer|a gpt|a decoder only model|decoder only|an rnn|an lstm|a cnn|a mamba model|an encoder|a bert|a small language model|an slm|a neural net)( or something else|)
+ask: (are|is) {NYX} (a transformer|a gpt|a decoder only model|decoder only|an rnn|an lstm|a cnn|a mamba model|an encoder|a bert|a small language model|an slm|a neural net)( or something else|)
 ask: (parameters|params|param count|number of parameters|architecture|model size|model architecture|layers|attention heads|transformer|slm|small language model|1m params|1 million parameters)
-ask: (how much|how many|how big) (space|memory|storage|mb|megabytes|kb|ram|data) (do|does|is|will) ({N}|the model|the download|the file) (take|need|use|download|weigh|)
+ask: (how much|how many|how big) (space|memory|storage|mb|megabytes|kb|ram|data) (do|does|is|will) ({NYX}|the model|the download|the file) (take|need|use|download|weigh|)
 ask: (is|are) (1 million|1m|one million|a million) (parameters|params|weights) (enough|a lot|small|tiny|ok|too small|too few)( for this| for a chatbot|)
-ask: (does|do|did|is) {N} (use|have|using) (rope|rmsnorm|swiglu|self attention|multi head attention|kv cache|flash attention|moe|positional embeddings|layer norm)
+ask: (does|do|did|is) {NYX} (use|have|using) (rope|rmsnorm|swiglu|self attention|multi head attention|kv cache|flash attention|moe|positional embeddings|layer norm)
 after: (how many parameters|how big|how many layers|what architecture|and the architecture|how large is it|is it a transformer|what size)
 say: {1}
 say: {1.1}
@@ -1692,13 +1694,13 @@ say: Tiny! {1}
 
 [nyxbrowser] how I run here > projects/nyx
 fact: Nyx runs on plain TypeScript
-ask: how (do|does|can|is|are) {N} (run|running|work|fit|live|able to run|even run) (in|inside) (the|my|a|your) (browser|tab|web page|phone|laptop)( without a server|)
-ask: (are|is|do|does) {N} (using|use|run on|running on|need|based on|built with|made with) (transformers.js|onnx|onnx runtime|onnx runtime web|webgpu|web gpu|webassembly|wasm|tensorflow.js|webgl|webllm|llama.cpp|a library|a framework|pytorch|a server|an api|the cloud|a backend)
-ask: (what|which) (runtime|library|framework|inference engine|engine|language) (do|does|is|runs) {N} (use|run on|using|running on|written in|need|)( in the browser|)
-ask: (where|on what) (do|does|are|is) {N} (run|running|hosted|living|computed|calculated|think|deployed)
+ask: how (do|does|can|is|are) {NYX} (run|running|work|fit|live|able to run|even run) (in|inside) (the|my|a|your) (browser|tab|web page|phone|laptop)( without a server|)
+ask: (are|is|do|does) {NYX} (using|use|run on|running on|need|based on|built with|made with) (transformers.js|onnx|onnx runtime|onnx runtime web|webgpu|web gpu|webassembly|wasm|tensorflow.js|webgl|webllm|llama.cpp|a library|a framework|pytorch|a server|an api|the cloud|a backend)
+ask: (what|which) (runtime|library|framework|inference engine|engine|language) (do|does|is|runs) {NYX} (use|run on|using|running on|written in|need|)( in the browser|)
+ask: (where|on what) (do|does|are|is) {NYX} (run|running|hosted|living|computed|calculated|think|deployed)
 ask: how (fast|quick|slow) (is|are) (nyx|you|the model|your answers|inference|this model)( in the browser| on a phone| really|)
 ask: (how many|what's the|what is the|whats the) (tokens per second|tokens a second|latency|speed|inference speed|response time|time per answer|tok/s)( of nyx| in the browser| do you get| do you reach|)
-ask: (does|do|will|can|would) {N} (work|run) (offline|on my phone|on a phone|without internet|locally|on an old laptop|without a gpu|on my machine|on device|client side)
+ask: (does|do|will|can|would) {NYX} (work|run) (offline|on my phone|on a phone|without internet|locally|on an old laptop|without a gpu|on my machine|on device|client side)
 ask: (is|are) (the|your) (inference|answers|model|brain) (local|client side|on device|on a server|in the cloud|in the browser|done here|computed here)
 ask: (inference|browser inference|webgpu|onnx|transformers.js|wasm|on device|client side|latency|tokens per second)( or not| used|)
 after: (in the browser|how fast|does it need a server|is it fast|which library|how does it run|on what runtime|without a server)
@@ -1723,13 +1725,24 @@ say: She works for me! It's what Neha calls me.
 fact: Nyx can't write essays
 ask: (what|which things) (can't|can not|cannot|are you not able to|are you unable to|won't) (you|nyx|she|) (do|help with|handle|manage)( at all|)
 ask: (what are|what're|tell me|list|) (your|nyx's|the model's) (limits|limitations|weaknesses|weak spots|weak points|shortcomings|downsides|flaws)
-ask: (are|is) {N} (as good as|smarter than|better than|worse than|like|comparable to|competing with|a rival for|replacing) (chatgpt|gpt|claude|gemini|llama|a big model|big models|deepseek|a real llm|gpt 4)
-ask: (can|could) {N} (write|generate|create|make up|produce) (text|new text|long text|anything|stories|a story|an essay|essays|poems|code|articles|a blog post|free text|sentences of your own)( like chatgpt| by yourself| freely|)
-ask: (can|could|do|does) {N} (chat about anything|talk about anything|answer general questions|know general knowledge|know about the world|do general stuff|hold a conversation|speak hindi|speak other languages|answer everything)
-ask: (is|are) {N} (really|actually|even|) (an llm|a proper llm|a real language model|general purpose|a general model|just a classifier|just a search engine|just a lookup|only retrieval|just rag|a rag)
-ask: why (are|is|did) (you|nyx|the model|neha) (so small|so tiny|this small|so limited|make it so small|make you so small|not bigger|only 1 million parameters)
-ask: (why not|why didn't she|why doesn't she|why don't you) (use|just use|fine tune|call|run|make) (chatgpt|gpt|a bigger model|a big model|llama|an api|a real llm|claude|gemma|qwen|it bigger)
-after: (what can't you do|what are the limits|is it like chatgpt|can it write|is that enough|why so small|why not bigger)
+ask: (can|could) {NYX} (write|generate|create|make up|produce) (text|new text|long text|anything|stories|a story|an essay|essays|poems|code|articles|a blog post|free text|sentences of your own)( like chatgpt| by yourself| freely|)
+ask: (can|could|do|does) {NYX} (chat about anything|talk about anything|answer general questions|know general knowledge|know about the world|do general stuff|hold a conversation|speak hindi|speak other languages|answer everything)
+after: (what can't you do|what are the limits|can it write|what are you bad at)
 say: {1}
 say: {1.2} That's on purpose.
 say: Plenty! {1}
+--
+ask: (are|is) {NYX} (as good as|smarter than|better than|worse than|like|comparable to|competing with|a rival for|replacing) (chatgpt|gpt|claude|gemini|llama|a big model|big models|deepseek|a real llm|gpt 4)
+ask: (is|are) {NYX} (really|actually|even|) (an llm|a proper llm|a real language model|general purpose|a general model|just a classifier|just a search engine|just a lookup|only retrieval|just rag|a rag)
+ask: (chatgpt or you|you or chatgpt|you vs chatgpt|nyx vs chatgpt|is this like chatgpt|compared to chatgpt|compared to gpt|so like chatgpt)
+ask: (what's|what is|whats) the difference between (you|nyx) and (chatgpt|gpt|claude|gemini|a normal chatbot|a big model|a real llm)
+after: (is it like chatgpt|better than chatgpt|and chatgpt|is it a real llm)
+say: Not even close, and that's fine. {1.2}
+say: They know everything a bit. I know one page really well. {1.2}
+--
+ask: why (are|is|did) (you|nyx|the model|neha) (so small|so tiny|this small|so limited|make it so small|make you so small|not bigger|only 1 million parameters)
+ask: (why not|why didn't she|why doesn't she|why don't you) (use|just use|fine tune|call|run|make) (chatgpt|gpt|a bigger model|a big model|llama|an api|a real llm|claude|gemma|qwen|it bigger)
+ask: (is|isn't) (a tiny model|such a small model|a small model|one million parameters) (enough|useful|too limited|any good)( for this|)
+after: (is that enough|why so small|why not bigger|why not use a bigger one)
+say: Small means I fit in your browser. {1.2}
+say: A big one wouldn't fit in your browser, and one page of facts doesn't need it.
