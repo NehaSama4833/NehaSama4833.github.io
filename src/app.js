@@ -11,6 +11,7 @@ import { overload } from './overload.ts';
 import { rollbacks } from './peeking.ts';
 import { neat } from './neat.ts';
 import { pace } from './pace.ts';
+import { ABOUT } from './about.ts';
 import { ALSO, SKILLS, TIMELINE, ahead, month } from './career.ts';
 import { finder } from './finder.ts';
 import { mailbox } from './mail.ts';
@@ -46,19 +47,19 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- the 3D stack: seven glass layers, one for each page. Without WebGL (or while it loads) the same links are a plain list ----
-const links=[...document.querySelectorAll('.ctr')],page=document.documentElement,WAIT=[1.3,18.5]; // seconds, from plumbline's run: what the speed test says, and what the slowest people get
+const links=[...document.querySelectorAll('.ctr')],page=document.documentElement;
 let W3=null,pointT;
 // what Nyx says about a layer when you point at it
 const HINT={socials:'Everywhere you can find her online.',research:'Her experiments. One dot, one run.',projects:'Everything she built.',resume:'All of her on one page.',contact:'The layer that answers. Write to her, I\'ll help you.',writing:'What she saw while she watched things break.',community:'The big red dot is where it started.'};
-const secs=n=>n.toFixed(1);
 import('./world.js').then(m=>{
  W3=m.world({canvas:$('world'),links,reduce,onReady(){page.classList.add('w3d');if(window.viewOpen)W3?.sleep(true)},
-  onPoint(id){clearTimeout(pointT);if(id&&!SMALL.matches&&!W3?.broken&&!window.viewOpen)pointT=setTimeout(()=>nyxSay(HINT[id]),220)},
-  onWait(k){$('real').textContent=secs(WAIT[0]+(WAIT[1]-WAIT[0])*k);if(k>=1&&!$('broken').classList.contains('done')){$('broken').classList.add('done');$('told').textContent=`The speed test says ${WAIT[0]} seconds. The slowest people really wait ${WAIT[1]}.`;nyxSay('See? The speed test has no idea. That\'s her favourite kind of bug.')}}});
+  onPoint(id){clearTimeout(pointT);if(id&&!SMALL.matches&&!window.viewOpen)pointT=setTimeout(()=>nyxSay(HINT[id]),220)}});
  window.loop3d=W3;if(!W3)page.classList.add('flat');
 }).catch(()=>page.classList.add('flat'));
-$('smash').onclick=()=>{W3?.smash();$('broken').hidden=false;$('broken').classList.remove('done');$('told').textContent='';$('smash').hidden=true;$('heal').focus({preventScroll:true});nyxSay('Too many people at once. Watch the speed test, it won\'t notice.')};
-$('heal').onclick=()=>{W3?.heal();$('broken').hidden=true;$('smash').hidden=false;$('smash').focus({preventScroll:true});NP.hold=0;NP.last=0;nyxSay('Phew. Everything\'s green again.')};
+
+// "About me": her own words, in a box over the page
+{const box=$('about');$('abouttext').innerHTML=ABOUT.map(p=>`<p>${p}</p>`).join('');box.querySelector('img').src=$('face').getAttribute('src');
+$('me').onclick=()=>box.showModal();box.querySelector('.x').onclick=()=>box.close();box.addEventListener('keydown',e=>e.stopPropagation());box.addEventListener('click',e=>{if(e.target===box||e.target.closest('a'))box.close()})}
 
 const due=pace();
 function draw(t){requestAnimationFrame(draw);const steps=due(t);if(steps)moveNyx(t,steps)}
@@ -101,7 +102,7 @@ function settle(){
  const small=pickSpot([{x:cxx,y:cyy},...ys.flatMap(y=>xs.map(x=>({x,y})))],hit.offsetWidth*.6,hit.offsetHeight*.6,mids,text);goTo(small.x,small.y,1);
 }
 // Her place on the home page: between the words and the stack, over neither of them
-function homeSpot(){return SMALL.matches?corner():[innerWidth*.425,innerHeight*.79]}
+function homeSpot(){return SMALL.matches?corner():[innerWidth*.435,innerHeight*.81]}
 window.nyxSettle=settle;
 const chat=nyxChat({go:(view,item)=>window.go(view,item),write:text=>{window.letterStart=text;window.go('contact')},mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>{say.classList.remove('on');NP.hold=0;settle()}});
 window.nyxChat=chat.open;window.nyxAsk=q=>{chat.open(null);setTimeout(()=>chat.ask(q),350)};window.nyxJob=from=>{chat.open(from);setTimeout(()=>chat.ask('Does she fit my job?'),350)};$('askbtn').addEventListener('click',e=>chat.open(e.currentTarget));

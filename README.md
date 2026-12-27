@@ -6,7 +6,7 @@ I didn't want a site that only lists what I built. So this one is a project too:
 
 ## What's inside
 
-- **Home:** seven glass layers, made with Three.js. Requests fall through them, and every layer opens a page. One button breaks it: requests pile up while the speed test still says everything is fine.
+- **Home:** seven glass layers, made with Three.js. Requests fall through them, and every layer opens a page.
 - **The layers:** Projects builds, Research tests, Résumé releases, Contact serves, Writing watches, Community grows and Socials is where you follow along.
 - **Security:** the threat model lives at [/security/](https://nehavoc.dev/security/), linked from the pod/neha notebook.
 - **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click and she goes back to her place. Click her and ask about me, or paste a job ad and she checks it line by line. Her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/projects/nyx/). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).

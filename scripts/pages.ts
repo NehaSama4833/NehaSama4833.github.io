@@ -1,6 +1,7 @@
 // Gives every page its own address, after each build: /projects/plumbline/, /research/osen/ and so on.
 // Each one is the same site, but with its own name, its own preview when someone shares it, and its text already in it.
 // So Google can read every project, a shared link shows what it's about, and the site still says something if its scripts can't run.
+import { ABOUT } from '../src/about.ts';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { BRIEFS, PROJ, RUNS } from '../src/catalog.ts';
 import { ALSO, TIMELINE, month } from '../src/career.ts';
@@ -34,7 +35,7 @@ function study(name: string): string {
 }
 const MAIL = link('mailto:nehasharma.byte@gmail.com', 'nehasharma.byte@gmail.com'), PDF = link('/Neha-Sharma-Resume.pdf', 'one-page résumé (PDF)');
 const TEXT: Record<string, () => string> = {
-  home: () => `<p>I'm a Computer Science and Engineering student in Pune. I build ML systems, break them on purpose and write down what happened.</p><p><b>I'm looking for a 3 to 6 month internship from May or June 2027.</b> Here's my ${PDF}, or write to ${MAIL}.</p><h2>Projects</h2>${projects()}<h2>Research</h2>${studies()}<h2>More</h2>${list(PAGES.filter((p) => p.view && !p.item && !['projects', 'research'].includes(p.view)).map((p) => link(p.path, p.title.split(' · ')[0]!)))}`,
+  home: () => `<p>I'm a Computer Science and Engineering student in Pune. I build ML systems, break them on purpose and write down what happened.</p>${ABOUT.map((p) => `<p>${p}</p>`).join('')}<p><b>I'm looking for a 3 to 6 month internship from May or June 2027.</b> Here's my ${PDF}, or write to ${MAIL}.</p><h2>Projects</h2>${projects()}<h2>Research</h2>${studies()}<h2>More</h2>${list(PAGES.filter((p) => p.view && !p.item && !['projects', 'research'].includes(p.view)).map((p) => link(p.path, p.title.split(' · ')[0]!)))}`,
   projects, research: studies,
   writing: () => list(facts('writing')),
   resume: () => `<p>Get it as a ${PDF}.</p><h2>Timeline</h2>${list(TIMELINE.map((x) => `${month(x.when)}: ${x.to ? link(x.to, esc(x.what)) : esc(x.what)}. ${esc(x.more)}`))}<p>${esc(ALSO)}.</p><h2>About me</h2>${list(facts('who Neha is', 'certifications', 'skills', 'open source', 'talks', 'community'))}`,

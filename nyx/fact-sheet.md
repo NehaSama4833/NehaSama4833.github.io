@@ -19,6 +19,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - She is looking for a 3 to 6 month internship starting in May or June 2027.
 - Her time zone is IST (UTC+5:30).
 - She collects side quests, figures things out as she goes, and has a habit of overengineering things.
+- Neha is pretty chill and a little introverted. She can be very quiet or unnecessarily talkative, depending on the company. She likes writing, humour and doing things on a whim.
 
 ## projects
 - Neha has 15 projects on her site. Each one has a hand-drawn notebook with a diagram, results and honest limits.
@@ -112,7 +113,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - To book a 15 or 30 minute meeting with Neha: https://app.cal.com/neha-mvyelq
 
 ## this website
-- The site is called pod/neha. Its home page shows a machine learning system in 3D: seven glass layers, and each layer opens a page. One button breaks it on purpose.
+- The site is called pod/neha. Its home page shows a machine learning system in 3D: seven glass layers, and each layer opens a page.
 - It's built with Vite and TypeScript, uses Three.js for Nyx and the glass layers and Rough.js for the notebook diagrams, and is hosted on GitHub Pages.
 - It has no backend, no database, no login, no cookies and no analytics.
 - Every night a pipeline pulls Neha's latest GitHub repos and Medium posts, compares the numbers on this site with the results in her repos, and redeploys the site, so it stays up to date by itself.

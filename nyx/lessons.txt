@@ -186,6 +186,8 @@ say: {clock} {2}
 
 [personality] what she's like > community
 fact: She collects side quests
+fact: Neha is pretty chill
+must: 2 = introver|extrover|shy|quiet|talkative|chill|personality|as a person|in real life|vibe|humou?r|outside of (work|code|coding)
 ask: what does {S} do (for fun|to relax|to unwind|for leisure|for enjoyment|to chill|just for fun)
 ask: (personality|hobbies|quirks|habits|interests) of (neha|her)
 ask: {WI} {P} (hobbies|hobby|personality|quirks|vibe|personality like|habits|interests outside work|interests outside tech)

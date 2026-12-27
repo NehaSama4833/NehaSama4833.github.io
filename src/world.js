@@ -1,5 +1,5 @@
 // The home page: an ML system as an exploded view. Seven thin glass layers, one for each page of this site.
-// Requests fall through them from top to bottom. Point at a layer and the stack opens there. The red switch breaks it.
+// Requests fall through them from top to bottom. Point at a layer and the stack opens there.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -18,12 +18,11 @@ export const LAYERS = [
   { id: 'community', draw(g, i, a, r) { const p = Array.from({ length: 34 }, () => [70 + r() * 500, 70 + r() * 500]); g.strokeStyle = i; g.globalAlpha = .55; for (let k = 1; k < p.length; k++) { const [x, y] = p[k], near = p.slice(0, k).sort((u, v) => Math.hypot(u[0] - x, u[1] - y) - Math.hypot(v[0] - x, v[1] - y))[0]; line(g, x, y, near[0], near[1]); } g.globalAlpha = 1; p.forEach(([x, y], k) => dot(g, x, y, k ? 8 : 17, k ? i : a)); } }, // it grew from one
   { id: 'socials', draw(g, i, a, r) { for (let k = 0; k < 15; k++) { const y = 70 + k * 36; let x = 60; g.strokeStyle = k % 5 === 2 ? a : i; while (x < 580) { const w = 14 + r() * 90; line(g, x, y, Math.min(580, x + w), y); x += w + 12 + r() * 26; } } } }, // posts, one after the other
 ];
-const SERVE = LAYERS.findIndex((l) => l.id === 'contact'); // the layer that gives up
 const line = (g, x, y, X, Y) => { g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); };
 const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 const axes = (g, i) => { g.strokeStyle = i; line(g, 80, 60, 80, 562); line(g, 78, 560, 575, 560); };
 
-export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
+export function world({ canvas, links, reduce, onReady, onPoint }) {
   let r; try { r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return null; }
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(), all = new THREE.Group(), night = () => document.documentElement.classList.contains('dark'); scene.add(all);
@@ -40,7 +39,7 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
     return { ...l, n, g, glass, ink, edge, cv, tex, y: 0, open: 0, link: links.find((a) => a.dataset.id === l.id) };
   });
   function paint() { // day: dark ink on milky glass. night: light on dark glass
-    const dark = night(); for (const l of layers) { const g = l.cv.getContext('2d'); g.clearRect(0, 0, PX, PX); g.lineWidth = 4; g.lineCap = g.lineJoin = 'round'; l.draw(g, dark ? 'rgba(222,216,255,.8)' : 'rgba(27,30,70,.78)', RED, dice(l.n + 7)); l.tex.needsUpdate = true; l.glass.color.set(dark ? 0x2a2b57 : 0xfaf7ff); l.base = l.glass.color.clone(); l.shine = dark ? .1 : .34; l.glass.opacity = dark ? .66 : .6; l.edge.color.set(dark ? 0xb9a3ff : 0x1b1e46); l.edge.opacity = dark ? .75 : .55; }
+    const dark = night(); for (const l of layers) { const g = l.cv.getContext('2d'); g.clearRect(0, 0, PX, PX); g.lineWidth = 4; g.lineCap = g.lineJoin = 'round'; l.draw(g, dark ? 'rgba(222,216,255,.8)' : 'rgba(27,30,70,.78)', RED, dice(l.n + 7)); l.tex.needsUpdate = true; l.glass.color.set(dark ? 0x2a2b57 : 0xfaf7ff); l.shine = dark ? .1 : .34; l.glass.opacity = dark ? .66 : .6; l.edge.color.set(dark ? 0xb9a3ff : 0x1b1e46); l.edge.opacity = dark ? .75 : .55; }
     copper.color.set(dark ? 0x8f7bff : 0x5b45d8); copper.opacity = dark ? .5 : .42;
   }
 
@@ -59,25 +58,20 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
   const flat = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), grow = new THREE.Vector3();
   function signals(dt) { // along its track, from the far end to the stack
     runs.forEach((s, i) => {
-      const legs = s.t.slice(1).map((q, k) => Math.hypot(q[0] - s.t[k][0], q[1] - s.t[k][1])), len = legs.reduce((a, b) => a + b, 0); s.k += s.v * dt * (broken ? .35 : 1) / len; if (s.k > 1) { s.k = 0; s.t = tracks[Math.floor(Math.random() * tracks.length)]; }
+      const legs = s.t.slice(1).map((q, k) => Math.hypot(q[0] - s.t[k][0], q[1] - s.t[k][1])), len = legs.reduce((a, b) => a + b, 0); s.k += s.v * dt / len; if (s.k > 1) { s.k = 0; s.t = tracks[Math.floor(Math.random() * tracks.length)]; }
       let left = (1 - s.k) * len, k = 0; while (k < 2 && left > legs[k]) left -= legs[k++]; const [x, z] = s.t[k], [X, Z] = s.t[k + 1], f = Math.min(1, left / (legs[k] || 1)), px = x + (X - x) * f, pz = z + (Z - z) * f, see = Math.min(1, fade(px, pz) * 1.5);
-      board.updateMatrix(); m4.compose(pos.set(px, .01, pz), flat.setFromAxisAngle(Y, -Math.atan2(Z - z, X - x)), grow.set(see, 1, see)); spark.setMatrixAt(i, m4); spark.setColorAt(i, broken || i % 5 === 0 ? hot : ink);
+      board.updateMatrix(); m4.compose(pos.set(px, .01, pz), flat.setFromAxisAngle(Y, -Math.atan2(Z - z, X - x)), grow.set(see, 1, see)); spark.setMatrixAt(i, m4); spark.setColorAt(i, i % 5 === 0 ? hot : ink);
     });
     spark.instanceMatrix.needsUpdate = true; spark.instanceColor.needsUpdate = true;
   }
 
   // ---- the requests: short strokes of light that fall through the stack ----
-  const N = 70, dice1 = dice(3), rain = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.014, .26, 3, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), N), m4 = new THREE.Matrix4(), up = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), big = new THREE.Vector3(2.4, 1.25, 2.4), at = new THREE.Vector3(), ink = new THREE.Color(), hot = new THREE.Color(RED);
+  const N = 70, dice1 = dice(3), rain = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.014, .26, 3, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), N), m4 = new THREE.Matrix4(), up = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), ink = new THREE.Color(), hot = new THREE.Color(RED);
   rain.frustumCulled = false; rain.renderOrder = 200; all.add(rain);
-  const drops = Array.from({ length: N }, (_, i) => ({ x: (dice1() - .5) * SIZE * .8, z: (dice1() - .5) * SIZE * .8, k: dice1(), v: .16 + dice1() * .1, wait: false, sx: -1.62 + (i % 10) * .36, sz: 1.6 - Math.floor(i / 10) * .53 }));
-  let broken = 0, piled = 0, red = 0;
+  const drops = Array.from({ length: N }, () => ({ x: (dice1() - .5) * SIZE * .8, z: (dice1() - .5) * SIZE * .8, k: dice1(), v: .16 + dice1() * .1 }));
   function fall(dt) {
-    const topY = layers[0].y + 1.1, low = layers.at(-1).y - .9, jam = layers[SERVE].y + THICK / 2 + .2; piled = 0; ink.set(night() ? 0xf4f0ff : 0x3a2fd0);
-    drops.forEach((d, i) => {
-      let y = topY - d.k * (topY - low); const before = y; if (!d.wait) { d.k += d.v * dt * (broken ? 1.5 : 1); y = topY - d.k * (topY - low); if (d.k > 1) { d.k = 0; } if (broken && before >= jam && y <= jam) d.wait = true; }
-      if (d.wait) { piled++; d.k = (topY - jam) / (topY - low); at.set(d.sx, jam, d.sz); m4.compose(at, up, big); } else m4.compose(at.set(d.x, y, d.z), up, one);
-      rain.setMatrixAt(i, m4); rain.setColorAt(i, d.wait || i % 6 === 0 ? hot : ink);
-    });
+    const topY = layers[0].y + 1.1, way = topY - layers.at(-1).y + .9; ink.set(night() ? 0xf4f0ff : 0x3a2fd0);
+    drops.forEach((d, i) => { d.k = (d.k + d.v * dt) % 1; m4.compose(at.set(d.x, topY - d.k * way, d.z), up, one); rain.setMatrixAt(i, m4); rain.setColorAt(i, i % 6 === 0 ? hot : ink); });
     rain.instanceMatrix.needsUpdate = true; rain.instanceColor.needsUpdate = true;
   }
 
@@ -109,9 +103,8 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
   function keepUp(ms) { pace += (ms - pace) / ++seen; if (seen < 40) return; if (pace > 30 && sharp > .75) { sharp = Math.max(.75, Math.min(sharp, devicePixelRatio) * .7); size(); } pace = seen = 0; }
   function frame(now) {
     requestAnimationFrame(frame); if (!awake || !W || now - then < 12) return; if (!first && now - then < 500) keepUp(now - then); const dt = Math.min(.1, (now - then) / 1000 || .016), still = reduce && !first, ease = reduce || first ? 1 : 1 - Math.exp(-dt * 7); then = now;
-    if (broken) { broken += dt; onWait?.(Math.min(1, broken / 8), piled); } red += ((broken ? 1 : 0) - red) * ease;
     const focus = hover >= 0 ? hover : rest;
-    layers.forEach((l, n) => { l.y += (target(n) - l.y) * ease; l.open += ((n === focus ? 1 : 0) - l.open) * ease; l.g.position.set(-l.open * .22, l.y, l.open * .22); l.ink.opacity = .5 + l.open * .5; l.link.classList.toggle('on', n === hover); l.glass.emissive.set(night() ? 0x6f62c9 : 0xffffff); l.glass.emissiveIntensity = l.shine; if (n === SERVE) { l.glass.color.copy(l.base).lerp(hot, red * .55); l.glass.emissive.lerp(hot, red); l.glass.emissiveIntensity = l.shine + red * (.12 + Math.sin(now / 200) * .1); } });
+    layers.forEach((l, n) => { l.y += (target(n) - l.y) * ease; l.open += ((n === focus ? 1 : 0) - l.open) * ease; l.g.position.set(-l.open * .22, l.y, l.open * .22); l.ink.opacity = .5 + l.open * .5; l.link.classList.toggle('on', n === hover); l.glass.emissive.set(night() ? 0x6f62c9 : 0xffffff); l.glass.emissiveIntensity = l.shine; });
     if (hover !== told) { told = hover; onPoint?.(hover < 0 ? null : layers[hover].id); }
     if (!still) { fall(first ? 0 : dt); signals(first ? 0 : dt); } if (!reduce) { soft.x += (aim.x - soft.x) * .05; soft.y += (aim.y - soft.y) * .05; }
     all.rotation.y = Math.PI / 4 + soft.x * .16; const e = enter ? Math.min(1, (now - enter) / 600) : 0; cam.zoom = 1 + e * e * .5; cam.updateProjectionMatrix(); const tilt = .52 - soft.y * .1; cam.position.set(0, Math.sin(tilt) * 10, Math.cos(tilt) * 10); cam.lookAt(0, 0, 0);
@@ -121,8 +114,5 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
   return {
     sleep(on) { awake = !on; if (!on) { enter = null; then = performance.now(); } },
     enter() { enter = performance.now(); },
-    smash() { if (!broken) { broken = .001; hover = -1; rest = SERVE; } },
-    heal() { broken = 0; drops.forEach((d) => { d.wait = false; }); },
-    get broken() { return broken > 0; },
   };
 }

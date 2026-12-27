@@ -40,7 +40,7 @@ test('every link in the plain text goes somewhere', () => {
   const paths = new Set(PAGES.map((p) => p.path));
   for (const [path, text] of html) for (const [, href] of text.slice(text.indexOf('<article id="flat">')).matchAll(/href="([^"]+)"/g)) {
     if (href!.startsWith('/')) assert.ok(paths.has(href!) || existsSync(here(`public${href}`)), `${path} links to ${href}`);
-    else assert.match(href!, /^(https:\/\/|mailto:nehasharma\.byte@gmail\.com$)/, path);
+    else assert.match(href!, /^(https:\/\/|mailto:nehasharma\.byte@gmail\.com(\?subject=[\w%]+)?$)/, path);
   }
 });
 
