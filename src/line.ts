@@ -30,11 +30,12 @@ export function layout(w: number, h: number, top: number): Layout {
     path: smooth([...loss(-6, from - 6, w * .26, g[0]), [w * .6, g[0] - 1], ...bend(w - edge, g[0], g[1], 1), [w * .5, g[1] + 1], ...bend(edge, g[1], g[2], -1), [w * .38, g[2] - 1], [w * .66, g[2]], [w * .79, g[2] + 1], [w * .83, g[2] - 16]]) };
 }
 
-/** The line with the things on it. off: how far the colours slip out of their outlines. */
-export function draw(l: Layout, art: Art = THINGS, off = ''): string {
-  const thing = ({ id, x, y }: Spot, i: number) => { const t = art[id]!; return `<g class="thing" data-for="${id}" style="--i:${i}" transform="translate(${x.toFixed(1)} ${y}) scale(${l.size.toFixed(3)})"><g><g${off}>${t.fill.map(([c, d]) => `<path class="${c}" d="${d}"/>`).join('')}</g><path class="ink" d="${t.line}"/></g></g>`; };
-  return `<path class="ink" data-way pathLength="1" d="${l.path}"/>${l.spots.map(thing).join('')}`;
+/** One thing on the line. off: how far its colours slip out of their outlines. */
+export function thing({ id, x, y }: Spot, i: number, size: number, art: Art = THINGS, off = ''): string {
+  const t = art[id]!; return `<g class="thing" data-for="${id}" style="--i:${i}" transform="translate(${x.toFixed(1)} ${y}) scale(${size.toFixed(3)})"><g><g${off}>${t.fill.map(([c, d]) => `<path class="${c}" d="${d}"/>`).join('')}</g><path class="ink" d="${t.line}"/></g></g>`;
 }
+/** The line with the things on it. */
+export const draw = (l: Layout, art?: Art, off?: string): string => `<path class="ink" data-way data-line pathLength="1" d="${l.path}"/>${l.spots.map((s, i) => thing(s, i, l.size, art, off)).join('')}`;
 
 /** Nyx's walk along a line. She is in no hurry: now and then she wanders off to another thing. */
 export function walk(reduce: boolean) {
@@ -43,9 +44,9 @@ export function walk(reduce: boolean) {
   const set = (i: number): void => { goal = Math.max(first, i); rest = 0; };
   return {
     /** a new line, or the same one in a new size. from: she never walks further back than this, start: where she is at first (both are parts of the way) */
-    lay(way: SVGPathElement, l: Layout, from: number, start: number): void {
+    lay(way: SVGPathElement, l: Layout, from: number, start: number, beside = 98): void {
       const long = way.getTotalLength(), n = Math.round(long / 5); size = l.size; path = Array.from({ length: n + 1 }, (_, i) => { const p = way.getPointAtLength(long * i / n); return [p.x, p.y]; });
-      stops = Object.fromEntries(l.spots.map((s) => [s.id, nearest([s.x, s.y]) - Math.round(98 * size / 5)])); // she stops next to a thing, not on it
+      stops = Object.fromEntries(l.spots.map((s) => [s.id, nearest([s.x, s.y]) - Math.round(beside * size / 5)])); // she stops next to a thing, not on it
       first = Math.round(n * from) || stops[l.spots[0]!.id]!; if (here < first || here > n) here = goal = Math.max(first, Math.round(n * start)); else goal = Math.min(goal, n);
     },
     /** near: she may take a short cut if it's far */

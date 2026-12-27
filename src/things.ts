@@ -28,3 +28,9 @@ export const PROJECTS: Art = {
   'mihari': { fill: [['butter', 'M-30-32Q-30-62-8-68-4-92 16-92 36-90 36-70 38-28 4-20-20-18-30-32Z'], ['coral', 'M36-76 52-69 36-62Z']], line: 'M-30-32Q-30-62-8-68-4-92 16-92 36-90 36-70 38-28 4-20-20-18-30-32ZM-30-32-56-18M-27-26-48-10M36-76 52-69 36-62M20-76V-73M-14-46Q6-50 12-32-6-26-14-46M-4-20V0M10-21V0M-10 0H4M4 0H18' }, // a canary, on the lookout
   'pod-neha': { fill: [['pink', 'M0 0-28-52Q-40-108 0-110 40-108 28-52Z'], ['paper', 'M-13-72a13 13 0 1 0 26 0a13 13 0 1 0-26 0']], line: 'M0 0-28-52Q-40-108 0-110 40-108 28-52ZM-13-72a13 13 0 1 0 26 0a13 13 0 1 0-26 0' }, // you are here
 };
+
+// The studies that aren't done yet. Nothing is coloured in before the numbers are.
+export const RUNNING: Art = {
+  'deadheat': { fill: [], line: 'M-38-46a38 38 0 1 0 76 0a38 38 0 1 0-76 0M-8-84V-96H8V-84M-12-104H12M28-76 36-84M0-46V-68M0-46 14-38M0-76V-74M0-18V-16M-30-46H-28M28-46H30' }, // a stopwatch: who comes first?
+  'batch-leak': { fill: [], line: 'M-32-76H32L25 0H-25ZM-32-76Q0-122 32-76M-34-76H34M30-46 42-48M50-40Q42-26 50-22 58-26 50-40' }, // a bucket with a leak
+};

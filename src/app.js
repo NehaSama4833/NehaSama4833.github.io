@@ -6,6 +6,8 @@ import { parseRoute, routePath } from './route.ts';
 import { ITEMS, pageOf } from './pages.ts';
 import { pickSpot } from './nyx-spot.ts';
 import { shelfHTML, onShelf } from './shelf.ts';
+import { PROJECT_PLAN, projectItem } from './projects.ts';
+import { RESEARCH_PLAN, studyItem } from './research.ts';
 import { NOTES } from './notes.ts';
 import { overload } from './overload.ts';
 import { rollbacks } from './peeking.ts';
@@ -112,8 +114,8 @@ let nyxW=0,nyxH=0,told='';const measure=()=>{nyxW=nyxEl.offsetWidth;nyxH=nyxEl.o
 function moveNyx(t,steps=1){
  if(window.viewOpen&&!NP.hold)NP.hold=1;
  if(!window.viewOpen&&NP.hold===1)NP.hold=0;
- const strolls=!window.viewOpen&&!NP.hold&&!NP.pin,road=strolls?LINE:NP.hold===1&&!NP.pin&&!$('nb').classList.contains('on')&&window.nyxRoad,size=road?Math.max(.3,132*road.size/nyxH):NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:!window.viewOpen?.66:1;
- if(road){let p;for(let i=0;i<steps;i++)p=road.step();NP.tx=p[0];NP.ty=p[1]-nyxH*size*.487} // on the home page and in Projects she walks along the line
+ const strolls=!window.viewOpen&&!NP.hold&&!NP.pin,road=strolls?LINE:NP.hold===1&&!NP.pin&&!window.itemOpen&&window.nyxRoad,size=road?Math.max(.3,132*road.size/nyxH):NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:!window.viewOpen?.66:1;
+ if(road){let p;for(let i=0;i<steps;i++)p=road.step();NP.tx=p[0];NP.ty=p[1]-nyxH*size*.487} // she walks along the line, wherever there is one
  for(let i=0;i<steps;i++){
   NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
   const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
@@ -177,7 +179,7 @@ const GH='https://github.com/NehaSama4833/';
 const STAGES={
  projects:{t:'Projects',st:'Things I broke. Each one has a notebook. Only got two minutes? Start with the <i class="star">★</i> ones.'}, // no colours and no title in two languages: this page has the new look
  socials:{t:'Socials',e:'data ingestion',st:'stage 07 · follow',bg:'radial-gradient(45vmax 45vmax at 90% 85%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffe78a,transparent 70%),radial-gradient(35vmax 35vmax at 55% 40%,#ffc9e4,transparent 70%),#f5f9ff',fx:['{"source":"github","ok":true}','INSERT INTO neha_public','schema: v1 ✓','rows/s: 0.7','{"type":"post","tag":"mlops"}','dedupe: 0 collisions','watermark: now()','null_rate: 0.00'],big:'INGEST'},
- research:{t:'Research',e:'experiment tracking',st:'stage 02 · test',bg:'radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 0%,#d8e78a,transparent 70%),radial-gradient(30vmax 30vmax at 70% 75%,#ffc0a8,transparent 70%),#f8f6ff',fx:['run_id=7f2c status=FINISHED','p = 0.031','n_seeds = 200','loss 0.412 → 0.408','hypothesis: rejected','ci95 [0.02, 0.07]','mlflow.log_metric("p99")','param batch_size=8'],big:'H₀'},
+ research:{t:'Research',st:'Things I measured. The coloured bar is the one to look at. Dotted means still running: no numbers until I trust them.'},
  writing:{t:'Writing',e:'observability',st:'stage 05 · watch',bg:'radial-gradient(45vmax 45vmax at 100% 100%,#d8e78a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 50% 50%,#bfe4ff,transparent 70%),#fbfaf2',fx:['level=info msg="draft saved"','alert: writer_block firing','trace_id=9d1e span=intro','scrape_interval: 15s','up{job="blog"} 1','latency_ms=420','level=warn msg="too many em dashes"','rate(words[5m])'],big:'LOGS'},
  resume:{t:'Résumé',e:'model card',st:'stage 03 · release',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#ffe27a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 45% 55%,#ffc0a8,transparent 70%),#fdfaf2',fx:['model_type: human','license: open to internships','weights: 0.73 -0.12 0.98','epochs: 2025 → 2026','optimizer: curiosity','lr: warmup → steady','eval: 7 studies','dtype: bf16 (brain float)'],big:'v2026'},
  community:{t:'Community',e:'cluster',st:'stage 06 · grow',bg:'radial-gradient(45vmax 45vmax at 10% 10%,#ffb8a3,transparent 70%),radial-gradient(45vmax 45vmax at 95% 90%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 60% 40%,#dfe89b,transparent 70%),#fbf7ff',fx:['kubectl get nodes','node/sbg-nmiet Ready','members: friendly','talks: more, please','role=leader','replicas: growing','taint: none','join token: say hi'],big:'NODES'},
@@ -187,11 +189,15 @@ const STAGES={
 let timers=[];const later=(f,ms)=>timers.push(setInterval(f,ms));
 const clear=()=>{timers.forEach(clearInterval);timers=[];window.nyxRoad?.stop();window.nyxRoad=null};
 
+// Projects and Research: everything stands on one long line, and Nyx walks on it
+function stand(plan){
+ const hint=$('vstage').innerHTML;
+ window.nyxRoad=onShelf(plan,$('shelf'),vb,matchMedia('(prefers-reduced-motion:reduce)').matches,words=>{words?$('vstage').textContent=words:$('vstage').innerHTML=hint},by=>{if(window.nyxRoad)window.NP.y=Math.max(vb.getBoundingClientRect().top+40,window.NP.y+by)}); // she scrolls along with the page
+}
 function projects(){
  const fresh=(LIVE?.github.portfolio||[]).filter(r=>!window.hasNote?.(r.name)&&r.name.toLowerCase()!=='nehasama4833.github.io'&&r.url.startsWith('https://github.com/NehaSama4833/')).slice(0,4);
- vb.innerHTML=shelfHTML()+(fresh.length?`<aside class="fresh" aria-label="New projects from GitHub"><p>Fresh from GitHub, no notebook yet:</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?` <span>${escHTML(r.description)}</span>`:''}</a>`).join('')}</aside>`:'');
- const hint=$('vstage').innerHTML;
- window.nyxRoad=onShelf($('shelf'),vb,matchMedia('(prefers-reduced-motion:reduce)').matches,found=>{found?$('vstage').textContent=found:$('vstage').innerHTML=hint},by=>{if(window.nyxRoad)window.NP.y+=by}); // she scrolls along with the page
+ vb.innerHTML=shelfHTML(PROJECT_PLAN,projectItem)+(fresh.length?`<aside class="fresh" aria-label="New projects from GitHub"><p>Fresh from GitHub, no notebook yet:</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?` <span>${escHTML(r.description)}</span>`:''}</a>`).join('')}</aside>`:'');
+ stand(PROJECT_PLAN);
 }
 
 const DATES=['2025-11-01','2026-01-12','2026-01-12','2026-02-01','2026-02-08','2026-02-09','2026-02-19','2026-03-07','2026-03-17','2026-03-27','2026-03-27','2026-03-27','2026-04-20','2026-04-29','2026-05-15','2026-06-03','2026-07-23','2026-07-30','2026-08-01','2026-08-10','2026-08-13','2026-09-06','2026-10-14',...Array(11).fill('2026-10-31'),...Array(10).fill('2026-11-06'),'2026-11-13','2026-11-14','2026-12-18'];
@@ -219,11 +225,7 @@ function socials(){
 }
 
 function research(){
- // the small chart on each card: the same numbers as in its brief, the one that matters most in colour
- const mini=d=>{if(!d.bars)return '<div class="mini none"><span>no numbers until I trust them</span></div>';const top=Math.max(...d.bars.map(b=>b[1]))||1,[l,v]=d.bars.find(b=>b[2])||d.bars.at(-1);
-  return `<div class="mini"><div class="mb" role="img" aria-label="${escHTML(d.ct)}: ${d.bars.map(([l,v])=>`${escHTML(l)} ${v}${d.u}`).join(', ')}">${d.bars.map(([l,v,hi])=>`<i${hi?' class="hi"':''} style="height:${v/top*100}%" title="${escHTML(l)}: ${v}${d.u}"></i>`).join('')}</div><span>${escHTML(l)}: ${v}${d.u}</span></div>`};
- vb.innerHTML=`<div class="full">${kpis([['9','experiment runs'],['7','finished'],['2','running','#ff5a3c'],['7/7','with tests + honest limits']])}
- <div class="rgrid">${RUNS.map(([n,s,h,m],i)=>`<button type="button" class="run card" data-r="${n}" style="animation-delay:${i*.05}s"><div class="rt"><b class="mono">${n}</b><span class="pill ${s}">${s==='run'?'running':'finished'}</span></div><p>${h}</p><div class="rm">${m}</div>${mini(B[n])}<span class="rl mono"><span>${B[n].ct||''}</span><span>read the brief →</span></span></button>`).join('')}</div></div>
+ vb.innerHTML=`${shelfHTML(RESEARCH_PLAN,studyItem)}
  <div class="rb" id="rb" role="dialog" aria-modal="true" aria-labelledby="rbq" hidden><div class="rbs" id="rbs"></div><article class="rbp card" id="rbp"></article></div>`;
  const rb=$('rb'),rbp=$('rbp'),behind=[vb.firstElementChild,view.querySelector('.vtop')];
  window.closeBrief=()=>{rb.classList.remove('on');behind.forEach(b=>b.inert=false);setTimeout(()=>{if(!rb.classList.contains('on'))rb.hidden=true},300)};
@@ -237,9 +239,9 @@ function research(){
   <p class="lbl">what I found</p><ol>${d.f.map(x=>`<li>${x}</li>`).join('')}</ol>
   <p class="lim"><b>Honest limits.</b> ${d.lim}</p>${proof(n)}`}`;
   rb.hidden=false;rbp.scrollTop=0; // scrolling to the top also lays it out, so the slide-in has a starting point
-  rb.classList.add('on');behind.forEach(b=>b.inert=true);$('rbx').onclick=()=>window.up();window.nyxSay?.(run?'Still in progress! She only shares numbers once she trusts them.':'Every number here comes straight from her repo.')};
- vb.querySelector('.rgrid').addEventListener('click',e=>{const c=e.target.closest('.run');if(c)window.go('research',c.dataset.r)});
+  rb.classList.add('on');behind.forEach(b=>b.inert=true);$('rbx').onclick=()=>window.up()};
  $('rbs').onclick=()=>window.up();
+ stand(RESEARCH_PLAN);
 }
 
 // This site's own deploys: one column per run, as tall as the seconds it took. Nothing here is made up:
@@ -589,7 +591,7 @@ function sync(){
  if(landing){const c=document.documentElement.classList;c.add('landing');c.remove('deep');requestAnimationFrame(()=>requestAnimationFrame(()=>c.remove('landing')))} // a shared link shows its page straight away, not the home page first
  if(item&&from.item)from.view==='projects'?window.closeNote():window.closeBrief();
  // whatever is covered up can't be tabbed into or read out
- const note=to.view==='projects'&&!!to.item;
+ const note=to.view==='projects'&&!!to.item;window.itemOpen=!!to.item;
  home.inert=!!to.view;$('view').inert=!to.view||note;$('nb').inert=!note;
  if(moved)to.view?window.openView(to.view):window.closeView();
  if(item&&to.item)note?window.openNote(to.item):window.openBrief(to.item);
@@ -599,7 +601,7 @@ function sync(){
  if(landing||!item)return;
  if(!to.view)(home.querySelector(`[data-id="${from.view}"]`)||home.querySelector('.ctr')).focus();
  else if(!moved&&!to.item)$('view').querySelector(`[data-r="${from.item}"]`)?.focus({preventScroll:true});
- else setTimeout(()=>$(note?'nbback':to.item?'rbx':'vback')?.focus(),550);
+ else setTimeout(()=>{if(at===to)$(note?'nbback':to.item?'rbx':'vback')?.focus()},550); // unless it has been closed again by then
 }
 window.go=(view,item=null)=>{history.pushState({inside:true},'',routePath({view,item}));sync()};
 // Close the top layer. If this site opened it, that's the same as pressing Back; if someone arrived on a direct link, step up instead.
