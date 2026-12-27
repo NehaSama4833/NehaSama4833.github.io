@@ -989,7 +989,6 @@ ask: (where|how) is (this|the site|this site|it) (hosted|deployed|running)
 ask: (vite|three.js|threejs|rough.js|github pages|site tech stack|website stack|hosting)
 ask: how (is|was|did she make) the (robot|3d robot|3d model|animation|background|night mode) (made|built|done|work|)
 say: {1}
-say: {1} I'm the Three.js part.
 
 [siteprivacy] cookies and tracking > security
 fact: It has no backend

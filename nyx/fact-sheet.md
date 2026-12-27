@@ -113,8 +113,8 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - To book a 15 or 30 minute meeting with Neha: https://app.cal.com/neha-mvyelq
 
 ## this website
-- The site is called pod/neha. Its home page shows a machine learning system in 3D: seven glass layers, and each layer opens a page.
-- It's built with Vite and TypeScript, uses Three.js for Nyx and the glass layers and Rough.js for the notebook diagrams, and is hosted on GitHub Pages.
+- The site is called pod/neha. Its home page is one long line, a training loss curve, with seven things lying on it. Each thing opens a page.
+- It's built with Vite and TypeScript, uses Rough.js for the notebook diagrams, and is hosted on GitHub Pages. Nyx is a puppet made of photos of a 3D model.
 - It has no backend, no database, no login, no cookies and no analytics.
 - Every night a pipeline pulls Neha's latest GitHub repos and Medium posts, compares the numbers on this site with the results in her repos, and redeploys the site, so it stays up to date by itself.
 - It has a strict Content Security Policy, and no scripts load from other websites.

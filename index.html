@@ -20,29 +20,28 @@
 <meta property="og:image" content="https://nehavoc.dev/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Neha Sharma: ml infra, llm serving, security. Next to her name, a small white robot called Nyx is waving.">
+<meta property="og:image:alt" content="Neha Sharma, on a pale blue page. One long line runs downhill past boxes, a flask, a suitcase, a mailbox, a pencil, a fire and a kite. A small robot called Nyx walks along it with a yellow umbrella.">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 
-<div id="bg"></div>
-<div id="stars" aria-hidden="true"></div>
 <main>
-<canvas id="world" aria-hidden="true"></canvas><div id="slot" aria-hidden="true"></div>
-<header class="hello"><span class="hey">Hi, I'm</span><h1><span>Neha <img id="face" src="/me.jpg" width="132" height="132" alt="" fetchpriority="high"></span> <em>Sharma</em></h1><p class="lead">CSE’28 student. I build ML systems, break them on purpose and write down what happened.</p><div class="go"><a id="open" href="/resume/">Open to internships from May or June 2027 <span aria-hidden="true">→</span></a><button id="me" type="button">About me</button></div></header>
+<svg id="line" aria-hidden="true"></svg>
+<header class="hello"><h1>Neha Sharma</h1><img id="face" src="/me.jpg" width="132" height="132" alt="" fetchpriority="high"><p class="lead">CSE’28 student. I build ML systems, break them on purpose and write down what happened.</p><p class="go"><a id="open" href="/resume/">Open to internships from May or June 2027</a><button id="me" type="button">About me</button></p></header>
 <nav id="ctrs" aria-label="Pages">
-<a class="ctr" data-id="projects" href="/projects/" style="--c:#ff6a4d"><b>Projects</b><small>build</small></a>
-<a class="ctr" data-id="research" href="/research/" style="--c:#b9a3ff"><b>Research</b><small>test</small></a>
-<a class="ctr" data-id="resume" href="/resume/" style="--c:#ffd84f"><b>Résumé</b><small>release</small></a>
-<a class="ctr" data-id="contact" href="/contact/" style="--c:#4d5bff"><b>Contact</b><small>serve</small></a>
-<a class="ctr" data-id="writing" href="/writing/" style="--c:#a9b44f"><b>Writing</b><small>watch</small></a>
-<a class="ctr" data-id="community" href="/community/" style="--c:#ff8fc7"><b>Community</b><small>grow</small></a>
-<a class="ctr" data-id="socials" href="/socials/" style="--c:#8fd0ff"><b>Socials</b><small>follow</small></a>
+<a class="ctr" data-id="projects" href="/projects/"><b>Projects</b><small>things I broke</small></a>
+<a class="ctr" data-id="research" href="/research/"><b>Research</b><small>things I measured</small></a>
+<a class="ctr" data-id="resume" href="/resume/"><b>Résumé</b><small>the serious one</small></a>
+<a class="ctr" data-id="contact" href="/contact/"><b>Contact</b><small>I do reply</small></a>
+<a class="ctr" data-id="writing" href="/writing/"><b>Writing</b><small>notes to self</small></a>
+<a class="ctr" data-id="community" href="/community/"><b>Community</b><small>it got crowded</small></a>
+<a class="ctr" data-id="socials" href="/socials/"><b>Socials</b><small>if you must</small></a>
 </nav>
+<p class="aside" aria-hidden="true"><span>loss</span><span>it goes down eventually.</span></p>
 </main>
 <!-- flat -->
 
-<div id="nyx"><canvas id="nyxcv" aria-hidden="true"></canvas><button id="nyxhit" type="button" title="Drag to move me · double-click to let me roam" aria-label="Nyx, a small robot companion. Click to ask her something, drag to move."></button></div>
+<div id="nyx"><button id="nyxhit" type="button" title="Drag to move me · double-click to let me roam" aria-label="Nyx, a small robot companion. Click to ask her something, drag to move."></button></div>
 <div id="say" aria-hidden="true"></div>
 <section id="ask" class="chat card" role="dialog" aria-label="Ask Nyx" tabindex="-1" hidden>
  <div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· <span id="askspeed">runs in your browser</span></span><button id="askhow" type="button">how I work</button><button id="askclose" type="button" aria-label="Close the chat with Nyx">✕</button></div>

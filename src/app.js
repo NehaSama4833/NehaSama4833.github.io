@@ -1,5 +1,5 @@
 // pod/neha — the whole site's behaviour, moved over from the original single-file version.
-// The 3D world on the home page lives in world.js, Nyx's body in nyx-3d.js.
+// The line on the home page lives in line.ts, Nyx's body in nyx.ts.
 import rough from 'roughjs';
 import TALKS_SRC from '../content/talks.json';
 import { parseRoute, routePath } from './route.ts';
@@ -11,6 +11,8 @@ import { overload } from './overload.ts';
 import { rollbacks } from './peeking.ts';
 import { neat } from './neat.ts';
 import { pace } from './pace.ts';
+import { line } from './line.ts';
+import { puppet } from './nyx.ts';
 import { ABOUT } from './about.ts';
 import { ALSO, SKILLS, TIMELINE, ahead, month } from './career.ts';
 import { finder } from './finder.ts';
@@ -46,16 +48,11 @@ const REPO=(name,cls='')=>`<a class="btn repo ${cls}" href="https://github.com/N
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---- the 3D stack: seven glass layers, one for each page. Without WebGL (or while it loads) the same links are a plain list ----
-const links=[...document.querySelectorAll('.ctr')],page=document.documentElement;
-let W3=null,pointT;
-// what Nyx says about a layer when you point at it
-const HINT={socials:'Everywhere you can find her online.',research:'Her experiments. One dot, one run.',projects:'Everything she built.',resume:'All of her on one page.',contact:'The layer that answers. Write to her, I\'ll help you.',writing:'What she saw while she watched things break.',community:'The big red dot is where it started.'};
-import('./world.js').then(m=>{
- W3=m.world({canvas:$('world'),links,reduce,onReady(){page.classList.add('w3d');if(window.viewOpen)W3?.sleep(true)},
-  onPoint(id){clearTimeout(pointT);if(id&&!SMALL.matches&&!window.viewOpen)pointT=setTimeout(()=>nyxSay(HINT[id]),220)}});
- window.loop3d=W3;if(!W3)page.classList.add('flat');
-}).catch(()=>page.classList.add('flat'));
+// ---- the line across the home page, with the seven pages lying on it ----
+const links=[...document.querySelectorAll('.ctr')];let pointT;
+// what Nyx says about a thing when you point at it
+const HINT={projects:'Everything she built, and what broke on the way.',research:'She got curious. It got out of hand.',resume:'She ironed a shirt for this one.',contact:'I check the mail. She answers it.',writing:'What she saw while things were breaking.',community:'It started with one person and a match.',socials:'She\'s up there somewhere.'};
+const LINE=line($('line'),links,reduce,id=>{clearTimeout(pointT);if(id&&!SMALL.matches&&!window.viewOpen)pointT=setTimeout(()=>nyxSay(HINT[id]),420)});
 
 // "About me": her own words, in a box over the page
 {const box=$('about');$('abouttext').innerHTML=ABOUT.map(p=>`<p>${p}</p>`).join('');box.querySelector('img').src=$('face').getAttribute('src');
@@ -65,13 +62,11 @@ const due=pace();
 function draw(t){requestAnimationFrame(draw);const steps=due(t);if(steps)moveNyx(t,steps)}
 requestAnimationFrame(draw);
 
-const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:'Her articles, and one question per experiment. Pick one!',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. They meet a lot.',security:'Her threat model. She tried to break her own site before anyone else could.'};
-window.nyxGreet=id=>{if(!SMALL.matches)nyxSay(GREET[id])}; // on a phone the bubble would cover what they came for
 
-const nyxEl=$('nyx');
+puppet();const nyxEl=$('nyx');
 // on the home page she comes in from the left, so she never flies across the menu
 const fromLeft=innerWidth>820&&!parseRoute(location.pathname,ITEMS).view&&!parseRoute(location.hash,ITEMS).view;
-const NP={sc:1,x:fromLeft?-160:innerWidth+160,y:innerHeight*.35,vx:0,vy:0,tx:innerWidth*(fromLeft?.46:.55),ty:innerHeight*.3,last:0,hold:0};window.NP=NP;
+const NP={sc:1,x:fromLeft?-90:innerWidth+160,y:innerHeight*(fromLeft?.1:.35),vx:0,vy:0,tx:innerWidth*(fromLeft?.46:.55),ty:innerHeight*.3,last:0,hold:0};window.NP=NP;
 function goTo(x,y,hold=0,force){if(NP.pin&&!force)return;NP.tx=Math.max(70,Math.min(innerWidth-70,x));NP.ty=Math.max(110,Math.min(innerHeight-(SMALL.matches?46:110),y));NP.last=performance.now();NP.hold=hold}
 // The corner she parks in: beside the round buttons, or just above the pod on a phone's home page.
 function corner(){
@@ -109,27 +104,28 @@ function settle(){
  NP.tuck=true;const mids=buttons.map(b=>{const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2,w=Math.min(b.right-b.left,90)/2,h=Math.min(b.bottom-b.top,50)/2;return {left:x-w,right:x+w,top:y-h,bottom:y+h}}),[cxx,cyy]=corner();
  const small=pickSpot([{x:cxx,y:cyy},...ys.flatMap(y=>xs.map(x=>({x,y})))],hit.offsetWidth*.6,hit.offsetHeight*.6,mids,text);goTo(small.x,small.y,1);
 }
-// Her place on the home page: between the words and the stack, over neither of them
-function homeSpot(){return SMALL.matches?corner():[innerWidth*.435,innerHeight*.81]}
 window.nyxSettle=settle;
 const chat=nyxChat({go:(view,item)=>window.go(view,item),write:text=>{window.letterStart=text;window.go('contact')},mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>{say.classList.remove('on');NP.hold=0;settle()}});
 window.nyxChat=chat.open;window.nyxThink=chat.think;window.nyxAsk=q=>{chat.open(null);setTimeout(()=>chat.ask(q),350)};window.nyxJob=from=>{chat.open(from);setTimeout(()=>chat.ask('Does she fit my job?'),350)};$('askbtn').addEventListener('click',e=>chat.open(e.currentTarget));
 let settleT;const resettle=()=>{clearTimeout(settleT);settleT=setTimeout(settle,200)};
 addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
+let nyxW=0,nyxH=0,told='';const measure=()=>{nyxW=nyxEl.offsetWidth;nyxH=nyxEl.offsetHeight;told=''};measure();addEventListener('resize',measure);
 function moveNyx(t,steps=1){
- if(window.viewOpen&&!NP.hold){NP.hold=1}
- if(!window.viewOpen&&NP.hold===1&&!document.querySelector('.ctr:hover'))NP.hold=0;
- if(!NP.hold&&!window.viewOpen&&t-NP.last>900){const [x,y]=homeSpot();goTo(x,y)} // on the home page she has her own place
+ if(window.viewOpen&&!NP.hold)NP.hold=1;
+ if(!window.viewOpen&&NP.hold===1)NP.hold=0;
+ const strolls=!window.viewOpen&&!NP.hold&&!NP.pin,size=strolls?Math.max(.3,132*(+$('line').style.getPropertyValue('--size')||1)/nyxH):NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:!window.viewOpen?.66:1;
+ if(strolls){let p;for(let i=0;i<steps;i++)p=LINE.stroll();NP.tx=p[0];NP.ty=p[1]-nyxH*size*.487} // on the home page she walks along the line
  for(let i=0;i<steps;i++){
   NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
   const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
-  NP.x+=NP.vx;NP.y+=NP.vy+Math.sin(t/500)*.15;
+  NP.x+=NP.vx;NP.y+=NP.vy;
  }
- say.classList.toggle('away',NP.x<0||NP.x>innerWidth); // no speech bubble without a robot
- const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight;
- NP.sc+=((NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:1)-NP.sc)*(1-.88**steps);nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
- const left=NP.x>innerWidth*.6,hs=NP.sc;
- say.style.translate=`${Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-w*.35-240:NP.x+w*.3))}px ${NP.y-h*.55}px`; // not left and top: moving those makes the browser lay out the page again
+ NP.sc+=(size-NP.sc)*(1-.9**steps);
+ const now=`translate(${(NP.x-nyxW/2).toFixed(1)}px,${(NP.y-nyxH/2).toFixed(1)}px) scale(${NP.sc.toFixed(3)}) rotate(${(NP.vx*.9).toFixed(1)}deg)`;
+ if(now===told)return;told=now; // standing still costs nothing
+ nyxEl.style.transform=now;nyxEl.classList.toggle('strolls',strolls);say.classList.toggle('away',NP.x<0||NP.x>innerWidth); // no speech bubble without a robot
+ const left=NP.x>innerWidth*.6,wide=nyxW*NP.sc;
+ say.style.translate=`${Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-wide*.35-240:NP.x+wide*(strolls?.95:.3)))}px ${NP.y-nyxH*NP.sc*(strolls?.42:.55)}px`; // not left and top: moving those makes the browser lay out the page again
  say.style.borderRadius=left?'16px 16px 4px 16px':'16px 16px 16px 4px';
 }
 const say=$('say');let sayT;
@@ -149,7 +145,6 @@ let DK=document.documentElement.classList.contains('dark');
 const thBtn=$('theme'),pkBtn=$('park');
 const setTheme=d=>{DK=d;document.documentElement.classList.toggle('dark',d);thBtn.setAttribute('aria-pressed',d);thBtn.setAttribute('aria-label',d?'Turn night off':'Turn night on');thBtn.title=d?'Day':'Night';try{localStorage.setItem('theme',d?'dark':'light')}catch{};window.onTheme?.(d)};
 setTheme(DK);
-{let h='';for(let i=0;i<90;i++)h+=`<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;--o:${(.2+Math.random()*.7).toFixed(2)};transform:scale(${(.5+Math.random()*1.1).toFixed(2)})"></i>`;$('stars').innerHTML=h}
 let vtBusy=false;
 thBtn.onclick=()=>{
  const to=!DK,root=document.documentElement;
@@ -172,8 +167,8 @@ window.nyxPark=on=>{if(on){NP.pin=2;settle();nyxSay('I\'ll sit in the corner. Dr
 // she says hello once she's there, not on the way
 let waits=12;setTimeout(function hello(){
  if(window.viewOpen)return;
- if(waits-->0&&(Math.hypot(NP.tx-NP.x,NP.ty-NP.y)>240||!window.nyxMood&&!document.documentElement.classList.contains('no-nyx')))return setTimeout(hello,300);
- nyxSay('Hi, I\'m Nyx! Pick a layer, or click me and ask.')},1800);
+ if(waits-->0&&(Math.hypot(NP.tx-NP.x,NP.ty-NP.y)>240))return setTimeout(hello,300);
+ nyxSay('Hi, I\'m Nyx. I just live here.')},1800);
 }
 // ---- section ----
 {
@@ -387,7 +382,7 @@ function loss(){let p='';for(let i=0;i<=120;i++){const f=i/120;p+=`${i?'L':'M'}$
 
 function security(){
  const OK=[['Strict Content Security Policy','Scripts can only come from this site itself, and inline scripts are blocked completely. Forms can\'t post anywhere.'],
-  ['No CDN, no third-party scripts','three.js and rough.js are bundled into the site when it\'s built, pinned to exact versions. There\'s no outside server that could swap them.'],
+  ['No CDN, no third-party scripts','rough.js and the fonts are bundled into the site when it\'s built, pinned to exact versions. There\'s no outside server that could swap them.'],
   ['No server, no database, no login','The whole site is static files. There\'s nothing on a backend to break into, because there is no backend.'],
   ['The contact chat stays in your browser','Everything you type is escaped before it\'s shown, and your message never gets sent anywhere. I tried script injection on it myself, and nothing ran.'],
   ['Safe outside links','Every link that opens a new tab uses rel="noopener", so other sites can\'t take control of this tab.'],
@@ -516,10 +511,9 @@ window.openView=id=>{
  $('vtitle').innerHTML=`${s.t} <em>/ ${s.e}</em>`;$('vstage').innerHTML=`<b>${s.st}</b>`;
  clear();R[id]();vb.scrollTop=0;
  const fx=$('vfx');fx.innerHTML=`<span class="big" data-t="${escHTML(s.big)}"></span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('');
- view.classList.add('on');window.viewOpen=true;window.loop3d?.enter(id);setTimeout(()=>{if(window.viewOpen)window.loop3d?.sleep(true)},750);
- window.nyxGreet(id);window.nyxSettle();setTimeout(window.nyxSettle,900);
+ view.classList.add('on');window.viewOpen=true;;window.nyxSettle();setTimeout(window.nyxSettle,900);
 };
-window.closeView=()=>{view.classList.remove('on');window.viewOpen=false;window.loop3d?.sleep(false);setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},800)};
+window.closeView=()=>{view.classList.remove('on');window.viewOpen=false;setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},800)};
 $('vback').onclick=()=>window.up();
 }
 // ---- section ----
@@ -626,7 +620,6 @@ window.openNote=n=>{
  $('nb').classList.add('on');b.scrollTop=0;pagesEnd(b);
  setTimeout(()=>{if(d.lab){animate($('learn'),.1);animate($('vers'),1.2);return}animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
  window.nyxSettle();setTimeout(window.nyxSettle,1000);
- window.nyxSay?.(['Her notes on ','Reading over her shoulder: ','Messy handwriting, honest numbers: '][Math.random()*3|0]+d.title+'.');
 };
 // a page that is longer than the book says so, instead of just stopping in the middle of a line
 let ends=null;
@@ -694,7 +687,3 @@ sync();
 // Paper is white, so the night stays on the screen.
 addEventListener('beforeprint',()=>document.documentElement.classList.replace('dark','was-dark'));
 addEventListener('afterprint',()=>document.documentElement.classList.replace('was-dark','dark'));
-
-// ---- Nyx's body comes last: first the page has to work, then the robot ----
-const wakeNyx=()=>import('./nyx-3d.js').then(m=>m.nyx3d()).catch(()=>document.documentElement.classList.add('no-nyx'));
-document.readyState==='complete'?wakeNyx():addEventListener('load',()=>setTimeout(wakeNyx,30));

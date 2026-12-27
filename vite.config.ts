@@ -16,7 +16,5 @@ export default defineConfig({
     sourcemap: false,
     // GitHub Pages serves 404.html for addresses that don't exist.
     rolldownOptions: { input: ['index.html', '404.html', 'q/index.html'] },
-    // three.js alone is ~450 kB minified; one bundle is fine for this site.
-    chunkSizeWarningLimit: 800,
   },
 });

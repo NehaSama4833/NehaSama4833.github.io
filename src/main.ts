@@ -14,7 +14,10 @@ import '@fontsource/caveat/latin-700.css';
 import '@fontsource/kalam/latin-300.css';
 import '@fontsource/kalam/latin-400.css';
 
+import '@fontsource-variable/funnel-display/wght.css';
+
 import './styles/site.css';
+import './styles/home.css';
 import './app.js';
 
 // The site is up, so the plain-text version of the page isn't needed (see public/theme-init.js).

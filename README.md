@@ -2,14 +2,14 @@
 
 My portfolio, built like an MLOps system. Live at **https://nehavoc.dev**
 
-I didn't want a site that only lists what I built. So this one is a project too: the home page is an exploded view of an ML system, every project has a hand-drawn notebook, and there's a small robot called Nyx who answers questions about me. Feel free to poke around, and drag her out of the way if she gets annoying.
+I didn't want a site that only lists what I built. So this one is a project too: the home page is one long line that is secretly a training loss curve, every project has a hand-drawn notebook, and there's a small robot called Nyx who answers questions about me. Feel free to poke around, and drag her out of the way if she gets annoying.
 
 ## What's inside
 
-- **Home:** seven glass layers, made with Three.js. Requests fall through them, and every layer opens a page.
-- **The layers:** Projects builds, Research tests, Résumé releases, Contact serves, Writing watches, Community grows and Socials is where you follow along.
+- **Home:** one lazy line. It's a loss curve, and it goes down eventually. Seven things lie around on it, and each one opens a page.
+- **The things:** boxes for Projects, a flask for Research, a suitcase for the Résumé, a mailbox for Contact, a pencil for Writing, a fire for Community and a kite for Socials.
 - **Security:** the threat model lives at [/security/](https://nehavoc.dev/security/), linked from the pod/neha notebook.
-- **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click and she goes back to her place. Click her and ask about me, or paste a job ad and she checks it line by line. Her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/projects/nyx/). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).
+- **Nyx:** a robot who strolls along the line with an umbrella. She's a puppet: photos of a 3D model, cut into parts, so she's light enough for any laptop. Drag her anywhere, double-click and she goes back to her place. Click her and ask about me, or paste a job ad and she checks it line by line. Her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/projects/nyx/). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).
 - **Try it yourself:** the [plumbline](https://nehavoc.dev/projects/plumbline/) and [mihari](https://nehavoc.dev/projects/mihari/) notebooks have a slider that runs the experiment again in your browser. Tests check that it agrees with the real results.
 - **Search:** press Ctrl K (or `/`) anywhere. If nothing fits, Nyx has a go at it.
 - **Résumé:** a timeline with real dates (`src/career.ts`), and skills you can click to see where I used them.
@@ -54,7 +54,7 @@ GitHub pauses scheduled runs if a repo has no activity for 60 days. If the night
 
 - No backend, no database, no login, no cookies, no analytics.
 - Strict Content Security Policy: scripts only come from this site, and inline scripts are blocked.
-- three.js, rough.js and the fonts are bundled at build time, so there's no CDN that could swap them.
+- rough.js and the fonts are bundled at build time, so there's no CDN that could swap them.
 - The contact chat and Nyx run entirely in your browser. Nothing you type gets sent anywhere.
 - Nyx can only state what's on [her fact sheet](nyx/fact-sheet.md), and a test blocks the deploy if that breaks.
 - Another test reads the résumé PDF and blocks the deploy if there's a phone number in it.

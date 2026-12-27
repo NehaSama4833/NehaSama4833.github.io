@@ -73,7 +73,7 @@ test('the photo is small, holds no hidden data and is only on the home page and 
 
 // Rules for the home page's header once hit every header on the site: in the research panels the title and the close button landed on top of the text.
 test('styles for one page stay on that page', () => {
-  const css = readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8').concat(readFileSync(new URL('../src/styles/home.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, ''), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const selectors = [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1]!.split(',')).map((s) => s.trim());
   assert.deepEqual(selectors.filter((s) => /^(?:html\.dark )?(?:header|h1|h2|h3|em|p|section|article)\b/.test(s)), [], 'give it a class first');
   const hello = /<header class="hello">[\s\S]*?<\/header>/.exec(html)![0], app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
