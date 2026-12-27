@@ -13,7 +13,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Her college is affiliated with Savitribai Phule Pune University (SPPU).
 - She is in the class of 2028.
 - Her CGPA is 9 (as of her second year).
-- Before her degree she did a diploma, where she scored 91%.
+- Before her degree she did a diploma in Computer Engineering from 2022 to 2025, under MSBTE, where she scored 91%.
 - She works on ML infrastructure, LLM serving reliability and AI security.
 - She is open to internships.
 - She is looking for a 3 to 6 month internship starting in May or June 2027.
@@ -88,7 +88,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Her speaker profile is on Sessionize: https://sessionize.com/NehaSharma/
 
 ## community
-- She leads the AWS Student Builder Group at her college. She started it with zero members in February 2026, when it was still called AWS Cloud Club, and it has 1,600+ members now. It runs an event every month.
+- She leads the AWS Student Builder Group at her college. She started it with zero members in February 2026, when it was still called AWS Cloud Club. It got into action in April 2026 and has 1,600+ members now. It runs an event every month.
 - She runs the cloud track for Google Developer Groups on Campus (GDGoC) at her college.
 - She leads the social sector work at AMAR Media, a media team linked to the Salesian Sisters of Don Bosco.
 - She mentors juniors in her college's ACM chapter.
