@@ -2,12 +2,12 @@
 
 My portfolio, built like an MLOps system. Live at **https://nehavoc.dev**
 
-I didn't want a site that only lists what I built. So this one is a project too: it reads like my lab notebook, every project has its own hand-drawn pages, and there's a small robot called Nyx who answers questions about me. Feel free to poke around, and drag her out of the way if she gets annoying.
+I didn't want a site that only lists what I built. So this one is a project too: the home page is an exploded view of an ML system, every project has a hand-drawn notebook, and there's a small robot called Nyx who answers questions about me. Feel free to poke around, and drag her out of the way if she gets annoying.
 
 ## What's inside
 
-- **Home:** what I do, in dots. Every dot is one try, and red is where it broke. The queue on it is my plumbline experiment, running again in your browser.
-- **The rest:** Projects, Research, Writing, Community, Résumé and Contact. Lists you can read, one question each.
+- **Home:** seven glass layers, made with Three.js. Requests fall through them, and every layer opens a page. One button breaks it: requests pile up while the speed test still says everything is fine.
+- **The layers:** Socials collects, Research tests, Projects builds, Résumé releases, Contact serves, Writing watches and Community grows.
 - **Security:** the threat model lives at [/security/](https://nehavoc.dev/security/), linked from the pod/neha notebook.
 - **Nyx:** a 3D robot made with Three.js. Drag her anywhere, double-click and she goes back to her place. Click her and ask about me, or paste a job ad and she checks it line by line. Her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/projects/nyx/). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).
 - **Try it yourself:** the [plumbline](https://nehavoc.dev/projects/plumbline/) and [mihari](https://nehavoc.dev/projects/mihari/) notebooks have a slider that runs the experiment again in your browser. Tests check that it agrees with the real results.
@@ -63,4 +63,4 @@ The full threat model, including what's still open, is on the site's [Security p
 
 ## Where it's at
 
-Most of the site's behaviour still lives in `src/app.js`, moved over from the original single-file version. The pipeline and its tests are TypeScript already, and so are the first pieces taken out of it: links (`route.ts`), the home page (`home.ts`), and Nyx's brain and chat (`nyx-brain.ts`, `nyx-worker.ts`, `nyx-chat.ts`).
+Most of the site's behaviour still lives in `src/app.js`, moved over from the original single-file version. The pipeline and its tests are TypeScript already, and so are the first pieces taken out of it: links (`route.ts`), where Nyx stands (`nyx-spot.ts`), the spacing of the project bubbles (`spread.ts`), and Nyx's brain and chat (`nyx-brain.ts`, `nyx-worker.ts`, `nyx-chat.ts`).

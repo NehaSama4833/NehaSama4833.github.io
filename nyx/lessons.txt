@@ -969,7 +969,7 @@ ask: (why does this look like|why is this built like|what's with|why) (kubernete
 ask: how (do i use|does|do i navigate|do i get around) (this|this site|the site|this page|this website) (work|)
 ask: what (are|is) (the|these|those) (containers|buttons|sections|floating words|words flying around|words)
 say: {1}
-say: {1} Pick any page from the menu and look inside.
+say: {1} Pick any page and look inside.
 
 [sitetech] how it's built > projects/pod-neha
 fact: It's built with Vite and TypeScript

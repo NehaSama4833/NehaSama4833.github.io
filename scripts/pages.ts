@@ -81,7 +81,7 @@ export function fill(shell: string, page: Page, hasPreview = true): string {
 }
 
 // The letters a page starts with are fetched right away, so the text doesn't change shape while you're already reading.
-const FONTS = (page: Page): string[] => ['geist-latin-500-normal', 'geist-latin-400-normal', ...(page.view === 'projects' && page.item ? ['caveat-latin-400-normal', 'caveat-latin-700-normal'] : ['caveat-latin-700-normal'])];
+const FONTS = (page: Page): string[] => ['instrument-serif-latin-400-normal', ...(page.view === 'projects' && page.item ? ['caveat-latin-400-normal', 'caveat-latin-700-normal'] : ['geist-latin-400-normal'])];
 
 export function writePages(dist: URL): number {
   const shell = readFileSync(new URL('index.html', dist), 'utf8'), files = existsSync(new URL('assets/', dist)) ? readdirSync(new URL('assets/', dist)) : [];

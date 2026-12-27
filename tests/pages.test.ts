@@ -46,7 +46,7 @@ test('every link in the plain text goes somewhere', () => {
 
 test('the menu in the page and the list of pages agree', () => {
   const menu = [...shell.matchAll(/<a class="ctr" data-id="(\w+)" href="([^"]+)"/g)];
-  assert.equal(menu.length, 6);
+  assert.equal(menu.length, 7);
   for (const [, id, href] of menu) assert.equal(PAGES.find((p) => p.view === id && !p.item)?.path, href);
 });
 

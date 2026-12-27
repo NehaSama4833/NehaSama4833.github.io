@@ -10,7 +10,7 @@ const name = (title: string): string => title.replace(/ · Neha Sharma$/, '');
 export const ENTRIES: Entry[] = [
   ...PAGES.map(({ path, view, item, title, description }): Entry => {
     const label = !view ? 'Home' : item ? (view === 'projects' ? name(title).split(': ')[0]! : item.replace(/-+$/, '')) : name(title);
-    const hint = !view ? 'the pod' : !item ? 'page' : view === 'projects' ? HOOK[item] ?? 'this website' : RUNS.find(([n]) => n === item)![2];
+    const hint = !view ? 'start page' : !item ? 'page' : view === 'projects' ? HOOK[item] ?? 'this website' : RUNS.find(([n]) => n === item)![2];
     return { label, hint, words: `${title} ${description} ${view ?? ''}`, path };
   }),
   { label: 'Download the résumé', hint: 'PDF, one page', words: 'cv resume pdf download', url: '/Neha-Sharma-Resume.pdf' },

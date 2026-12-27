@@ -8,7 +8,7 @@ let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch
 if(!r){document.documentElement.classList.add('no-nyx');return} // locked-down or old browser: everything else still works
 r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,100);
-cam.position.set(0,1.72,14.7);cam.lookAt(0,1.62,0);
+cam.position.set(0,1.6,14);cam.lookAt(0,1.5,0);
 // soft studio reflections: this is what makes the shell look glossy instead of flat
 scene.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
 scene.add(new THREE.HemisphereLight(0xffffff,0xc9b8ff,.7));
@@ -102,13 +102,11 @@ let clickT;const hit=document.getElementById('nyxhit');
 box.addEventListener('click',()=>{wave=1;nyxMood('happy',1600);clearTimeout(clickT);clickT=setTimeout(()=>window.nyxChat(hit),window.NP.pin?280:0)});
 box.addEventListener('dblclick',()=>clearTimeout(clickT));
 box.addEventListener('pointerenter',()=>nyxMood('happy',1200));
-let sharp=0; // while only her head looks over the button she is small, so she is drawn small, too
-function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setPixelRatio(sharp||1);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-function detail(){const want=Math.min(devicePixelRatio,2)*(box.classList.contains('peek')?.45:1);if(want!==sharp){sharp=want;size()}}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(cv);size();
 const clk=new THREE.Clock();
 let drawn=0;
-(function loop(now=0){requestAnimationFrame(loop);const small=box.classList.contains('peek');if(now-drawn<(small?30:10)||window.NP&&window.NP.x>innerWidth+box.offsetWidth*.4)return;drawn=now;detail();/* 60 pictures a second are enough, also on a 120 Hz phone. 30 when she only peeks, none when she is away */const t=clk.getElapsedTime();
+(function loop(now=0){requestAnimationFrame(loop);if(now-drawn<10)return;drawn=now;/* 60 pictures a second are enough, also on a 120 Hz phone */const t=clk.getElapsedTime();
  if(mood!=='idle'&&performance.now()>moodT)mood='idle';
  gaze+=(m.x-gaze)*.1;drawFace(t);
  nyx.position.y=Math.sin(t*1.6)*.14;
