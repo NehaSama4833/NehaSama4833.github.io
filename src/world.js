@@ -94,7 +94,7 @@ export function world({ canvas, links, reduce, onReady, onPoint }) {
     const back = Math.max(ys.reduce((s, y, n) => s + y - want[n][1], 0) / ys.length, ys.at(-1) + 90 - H);
     layers.forEach((l, n) => { const y = ys[n] - back; l.link.style.transform = `translate(${want[n][0].toFixed(1)}px,${y.toFixed(1)}px) translateY(-50%)`; l.link.style.setProperty('--dy', (want[n][1] - y).toFixed(1)); });
   }
-  addEventListener('pointermove', (e) => { aim.x = e.clientX / innerWidth - .5; aim.y = e.clientY / innerHeight - .5; });
+  let moved = 0; addEventListener('pointermove', (e) => { moved = performance.now(); aim.x = e.clientX / innerWidth - .5; aim.y = e.clientY / innerHeight - .5; });
   links.forEach((a) => { const n = layers.findIndex((l) => l.link === a), on = () => { hover = rest = n; }, off = () => { hover = -1; }; a.addEventListener('pointerenter', on); a.addEventListener('focus', on); a.addEventListener('pointerleave', off); a.addEventListener('blur', off); });
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), hit = (e) => { const b = canvas.getBoundingClientRect(); ptr.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(layers.map((l) => l.g.children[0]), false)[0]; return h ? layers.findIndex((l) => l.g === h.object.parent) : -1; };
   canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const n = hit(e); hover = n; if (n >= 0) rest = n; canvas.style.cursor = n < 0 ? '' : 'pointer'; }); canvas.addEventListener('pointerleave', () => { hover = -1; }); canvas.addEventListener('click', (e) => { const n = hit(e); if (n >= 0) layers[n].link.click(); });
@@ -102,7 +102,8 @@ export function world({ canvas, links, reduce, onReady, onPoint }) {
   // a weak computer gets a less sharp picture instead of a stuttering one
   function keepUp(ms) { pace += (ms - pace) / ++seen; if (seen < 40) return; if (pace > 30 && sharp > .75) { sharp = Math.max(.75, Math.min(sharp, devicePixelRatio) * .7); size(); } pace = seen = 0; }
   function frame(now) {
-    requestAnimationFrame(frame); if (!awake || !W || now - then < 12) return; if (!first && now - then < 500) keepUp(now - then); const dt = Math.min(.1, (now - then) / 1000 || .016), still = reduce && !first, ease = reduce || first ? 1 : 1 - Math.exp(-dt * 7); then = now;
+    requestAnimationFrame(frame); if (!awake || !W || now - then < (first || enter || now - moved < 900 ? 12 : 31)) return; // calmer while nobody touches anything
+    if (!first && now - then < 500) keepUp(now - then); const dt = Math.min(.1, (now - then) / 1000 || .016), still = reduce && !first, ease = reduce || first ? 1 : 1 - Math.exp(-dt * 7); then = now;
     const focus = hover >= 0 ? hover : rest;
     layers.forEach((l, n) => { l.y += (target(n) - l.y) * ease; l.open += ((n === focus ? 1 : 0) - l.open) * ease; l.g.position.set(-l.open * .22, l.y, l.open * .22); l.ink.opacity = .5 + l.open * .5; l.link.classList.toggle('on', n === hover); l.glass.emissive.set(night() ? 0x6f62c9 : 0xffffff); l.glass.emissiveIntensity = l.shine; });
     if (hover !== told) { told = hover; onPoint?.(hover < 0 ? null : layers[hover].id); }

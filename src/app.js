@@ -149,7 +149,7 @@ let DK=document.documentElement.classList.contains('dark');
 const thBtn=$('theme'),pkBtn=$('park');
 const setTheme=d=>{DK=d;document.documentElement.classList.toggle('dark',d);thBtn.setAttribute('aria-pressed',d);thBtn.setAttribute('aria-label',d?'Turn night off':'Turn night on');thBtn.title=d?'Day':'Night';try{localStorage.setItem('theme',d?'dark':'light')}catch{};window.onTheme?.(d)};
 setTheme(DK);
-{const st=$('stars');let h='';for(let i=0;i<90;i++)h+=`<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;--d:${(2+Math.random()*4).toFixed(1)}s;--l:${(-Math.random()*6).toFixed(1)}s;transform:scale(${(.5+Math.random()*1.1).toFixed(2)})"></i>`;st.innerHTML=h}
+{let h='';for(let i=0;i<90;i++)h+=`<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;--o:${(.2+Math.random()*.7).toFixed(2)};transform:scale(${(.5+Math.random()*1.1).toFixed(2)})"></i>`;$('stars').innerHTML=h}
 let vtBusy=false;
 thBtn.onclick=()=>{
  const to=!DK,root=document.documentElement;

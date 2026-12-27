@@ -105,8 +105,8 @@ box.addEventListener('pointerenter',()=>nyxMood('happy',1200));
 function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(cv);size();
 const clk=new THREE.Clock();
-let drawn=0;
-(function loop(now=0){requestAnimationFrame(loop);if(now-drawn<10)return;drawn=now;/* 60 pictures a second are enough, also on a 120 Hz phone */const t=clk.getElapsedTime();
+let drawn=0,moved=0;addEventListener('pointermove',()=>{moved=performance.now()},{passive:true});
+(function loop(now=0){requestAnimationFrame(loop);const busy=mood!=='idle'||wave>0||now-moved<700||Math.hypot(window.NP?.vx??0,window.NP?.vy??0)>.3;if(now-drawn<(busy?10:31))return;drawn=now;/* 60 pictures a second are enough, and 30 while she just hovers there */const t=clk.getElapsedTime();
  if(mood!=='idle'&&performance.now()>moodT)mood='idle';
  gaze+=(m.x-gaze)*.1;drawFace(t);
  nyx.position.y=Math.sin(t*1.6)*.14;
