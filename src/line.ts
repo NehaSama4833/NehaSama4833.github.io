@@ -45,9 +45,9 @@ export function walk(reduce: boolean) {
   const set = (i: number): void => { goal = Math.max(first, i); rest = 0; };
   return {
     /** a new line, or the same one in a new size. from: she never walks further back than this, start: where she is at first (both are parts of the way) */
-    lay(way: SVGPathElement, l: Layout, from: number, start: number, beside = 98): void {
-      const long = way.getTotalLength(), n = Math.round(long / 5); size = l.size; path = Array.from({ length: n + 1 }, (_, i) => { const p = way.getPointAtLength(long * i / n); return [p.x, p.y]; });
-      stops = Object.fromEntries(l.spots.map((s) => [s.id, s.nyx === undefined ? nearest([s.x, s.y]) - Math.round(beside * size / 5) : nearest([s.nyx, s.y])])); // she stops next to a thing, not on it
+    lay(way: SVGPathElement, l: Layout, from: number, start: number, beside = 98, big = 1): void {
+      const long = way.getTotalLength(), n = Math.round(long / 5); size = l.size * big; path = Array.from({ length: n + 1 }, (_, i) => { const p = way.getPointAtLength(long * i / n); return [p.x, p.y]; });
+      stops = Object.fromEntries(l.spots.map((s) => [s.id, s.nyx === undefined ? nearest([s.x, s.y]) - Math.round(beside * l.size / 5) : nearest([s.nyx, s.y])])); // she stops next to a thing, not on it
       first = Math.round(n * from) || stops[l.spots[0]!.id]!; if (here < first || here > n) here = goal = Math.max(first, Math.round(n * start)); else goal = Math.min(goal, n);
     },
     /** near: she may take a short cut if it's far */

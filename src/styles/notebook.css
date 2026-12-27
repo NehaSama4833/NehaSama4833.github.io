@@ -1,0 +1,59 @@
+/* The notebooks: paper, a pen and two pages (src/notes.ts). This is Neha's handwriting corner, so it keeps its own colours at night too. */
+#nb{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:var(--sky);opacity:0;pointer-events:none;transition:opacity .4s;perspective:2200px}
+#nb.on{opacity:1;pointer-events:auto}
+.nbbar{color:var(--pen);position:absolute;left:clamp(14px,2.4vw,28px);top:clamp(12px,2vw,22px);display:flex;gap:26px;z-index:2}
+.book{position:relative;width:min(1240px,95vw);height:min(88vh,800px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);transform-origin:left center;transform:rotateY(-70deg) translateX(30px);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s;filter:drop-shadow(0 24px 30px rgba(20,30,50,.18))}
+#nb.on .book{transform:none;opacity:1}
+.pg{position:relative;overflow-y:auto!important;scrollbar-width:thin;background:#fffdf6;background-image:repeating-linear-gradient(transparent 0 33px,#d6e3f3 33px 34px);background-position:0 70px;padding:30px 34px 26px 74px;overflow:hidden;font:400 21px/34px Caveat,cursive;color:#1f2a6b}
+.pg:first-child{border-radius:14px 4px 4px 14px}
+.pg:last-child{border-radius:4px 14px 14px 4px;padding-left:44px}
+.pg:first-child::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:2px;background:#f2a7a0}
+.pg:first-child::after{content:"";position:absolute;right:0;top:0;bottom:0;width:40px;background:linear-gradient(90deg,transparent,rgba(60,40,100,.09))}
+.pg:last-child::after{content:"";position:absolute;left:0;top:0;bottom:0;width:40px;background:linear-gradient(270deg,transparent,rgba(60,40,100,.09))}
+.rings{position:absolute;left:50%;top:18px;bottom:18px;width:26px;transform:translateX(-50%);background:repeating-linear-gradient(transparent 0 22px,#9a96b4 22px 30px,transparent 30px 44px);z-index:3;border-radius:6px;opacity:.8}
+.pg h1{margin:0;font:700 60px/1 Caveat,cursive;color:#1f2a6b}
+.pg h1 small{font:400 24px Caveat;color:#d33a2c;margin-left:10px;white-space:nowrap}
+.pg h1.long{font-size:44px}
+.dt{position:absolute;right:30px;top:24px;font:400 18px Kalam,cursive;color:#7a7896}
+.q{margin:10px 0 6px;font:600 29px/36px Caveat;display:inline;background:linear-gradient(transparent 55%,#ffe27a 55%);padding:0 4px}
+.pg p{margin:0}
+.pg ul{margin:0;padding:0;list-style:none}
+.pg li::before{content:"→ ";color:#d33a2c}
+.u{text-decoration:underline wavy #d33a2c 1.5px;text-underline-offset:4px}
+.rd{color:#d33a2c}
+.hl{background:linear-gradient(transparent 60%,#c9b8ff 60%)}
+.h{font:700 27px/34px Caveat;color:#d33a2c;margin-top:6px}
+.sticky{position:relative;margin:10px 0 0 auto;width:min(380px,86%);padding:10px 16px 10px;background:#fff1a6;transform:rotate(2.5deg);box-shadow:0 10px 18px rgba(60,40,20,.15);font:400 17px/22px Kalam,cursive;color:#4a3b10}
+.sticky b{display:block;font:700 22px Caveat;margin-bottom:4px}
+.tape{position:absolute;width:110px;height:28px;background:rgba(255,220,200,.7);transform:rotate(-4deg);top:-12px;left:40%;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.dia{width:100%;height:auto;display:block}
+a.btn.stamp{text-transform:none;position:absolute;right:28px;top:20px;height:48px;padding:0 20px;border-radius:12px;background:#d33a2c;color:#fff;font:700 25px Caveat;transform:rotate(-2deg);box-shadow:0 10px 22px -12px rgba(211,58,44,.9)}
+a.btn.stamp:hover{background:#1f2a6b;color:#fff}
+/* Nyx's notebook */
+.pg a:not(.btn){color:#d33a2c}
+.lookin{display:flex;gap:12px}.lookin input{flex:1;min-width:0;height:36px;padding:0 6px;border:0;border-bottom:2px solid #1f2a6b;border-radius:0;background:rgba(255,241,166,.35);font:600 25px Caveat;color:#1f2a6b}.lookin button{height:38px;padding:0 18px;border:2px solid #1f2a6b;border-radius:10px;background:#fff1a6;font:700 23px Caveat;color:#1f2a6b;cursor:pointer}.lookin button:hover{background:#1f2a6b;color:#fff}
+.try{font:400 16px/28px Kalam,cursive;color:#5b5a7a}.try button{padding:0 3px;border:0;background:none;font:inherit;color:#1f2a6b;text-decoration:underline;text-decoration-color:#c9b8ff;text-underline-offset:3px;cursor:pointer}.try button:hover{text-decoration-color:#d33a2c}
+.steps{min-height:290px;line-height:31px}@keyframes stepin{from{opacity:0;transform:translateY(8px)}}.step{animation:stepin .5s backwards}.step b{margin-right:8px}.step .dia{margin:2px 0}.step small{margin-left:8px;font:400 15px Kalam,cursive;color:#7a7896}
+.pcs i{display:inline-block;margin-left:2px;padding:0 5px;border:1.5px solid #1f2a6b;border-radius:6px;background:#fffdf6;font-style:normal;line-height:22px}.pcs i.gap{margin-left:9px}
+.step .line{background:linear-gradient(transparent 60%,#c9b8ff 60%)}.said::before{content:"\201C"}.said::after{content:"\201D"}.wait{color:#7a7896}
+.pg .gate li{line-height:30px}.gate~.side{line-height:24px}.gate~.sticky{margin-top:12px}
+.pg .gate li::before{content:"\2713\00a0";color:#5f7a1c;font-weight:700}
+.side{font:400 18px/26px Kalam,cursive;color:#5b5a7a}
+.pg a.early{display:none}@media (max-width:860px){.pg a.early{display:inline-flex;margin:12px 0 4px;color:#fffdf7;font:600 17px var(--loose)}a.btn.stamp{display:none}.book{grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;height:calc(100dvh - 76px);margin-top:66px;overflow:auto;transform:none;filter:none;border-radius:14px 14px 0 0}.rings,.pg::after{display:none}.pg{overflow:visible!important;padding:26px 20px 26px 52px}.pg:first-child::before{left:36px}.pg:last-child{padding:26px 18px 130px 22px}.pg h1 small{display:block;margin:4px 0 0;white-space:normal}.dt{top:4px;right:20px}.pg:first-child,.pg:last-child{border-radius:14px}.sticky{position:relative;right:auto;bottom:auto;width:auto;margin-top:16px}}
+/* plumbline's slider */
+.toy{max-width:540px;margin:-3px 0 2px}.toy label{display:block;font:700 24px/1.2 Caveat;color:#d33a2c}.toy label b{display:inline-block;min-width:1.1em;text-align:center;font-size:29px}.toy .side{min-height:2.5em;margin:0}
+.toy input{-webkit-appearance:none;appearance:none;width:100%;height:29px;margin:0;background:none;cursor:pointer}.toy input::-webkit-slider-runnable-track{height:5px;border-radius:9px;background:#24306e}.toy input::-moz-range-track{height:5px;border-radius:9px;background:#24306e}
+.toy input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#ff5a3c;border:3px solid #24306e}.toy input::-moz-range-thumb{width:23px;height:23px;border-radius:50%;background:#ff5a3c;border:3px solid #24306e}
+/* a red circle at the edge of a drawing may reach into the margin */
+#dia,#bars{overflow:visible}
+/* a notebook page that goes on below the edge */
+.pg .more{position:sticky;bottom:-26px;z-index:2;display:block;height:70px;margin:-70px -34px 0 -74px;padding:38px 0 0 40px;text-align:center;font:700 21px/1 Caveat;color:#d33a2c;background:linear-gradient(rgba(255,253,246,0),#fffdf6 62%);opacity:0;pointer-events:none;transition:opacity .25s}
+.pg.cut .more{opacity:1}
+@media (max-width:860px){.pg .more{display:none}}
+/* laptops: the notebook starts under its two buttons, and the round ones move up next to them, so nothing lies on the page */
+@media (min-width:861px){.book{height:min(calc(100dvh - 104px),800px);margin-top:46px}.nbbar{top:14px}body:has(#nb.on) #ctl{top:14px;bottom:auto}}
+@media (min-width:861px) and (max-width:1100px){a.btn.stamp{top:12px;right:20px;height:38px;padding:0 13px;font-size:20px}}
+.pg .proof{margin:8px 0 0;font:700 21px/1.25 Caveat;color:#4c6212}
+@media (min-width:821px) and (max-width:1180px){.pg h1.long{font-size:38px;margin-top:14px}}
+/* the paper stays light at night, so what is on it stays dark */
+html.dark .pg a.btn.early{background:#1a1c22}

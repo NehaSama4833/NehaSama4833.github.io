@@ -47,3 +47,17 @@ export const STEPS: Art = {
   door: { fill: [], line: 'M-34 0V-110H34V0M-34-110 10-98V-8L-34 0M1-54V-50' }, // it's open. No colour, because nobody has walked through it yet
   pad: PROJECTS['behavioral-autoscaler']!, tower: PROJECTS['promptsentinel']!, plumb: PROJECTS['plumbline']!, flask: { fill: [['paper', 'M-42-3-14-56V-84H12V-55L40-3Z'], ['sage', 'M-32-6-20-32H20L34-6Z']], line: THINGS['research']!.line },
 };
+
+// Everything else: the groups and the talks on Community, and what has to be protected on Security.
+export const OTHERS: Art = {
+  fire: THINGS['community']!, post: THINGS['contact']!, pencil: THINGS['writing']!, cloud: STEPS['cloud']!, mic: STEPS['mic']!, robot: PROJECTS['nyx']!,
+  flag: { fill: [['pink', 'M-24-110H42L26-91 42-72H-24Z']], line: 'M-24 0V-118M-24-110H42L26-91 42-72H-24M-38 0H-10' },
+  camera: { fill: [['denim', 'M-36-98H16V-62H-36Z'], ['paper', 'M16-86 38-98V-62L16-74Z']], line: 'M-36-98H16V-62H-36ZM16-86 38-98V-62L16-74M-28-88H-20M-10-62V-44M-10-44-32 0M-10-44 12 0M-10-44V-4' },
+  bulb: { fill: [['butter', 'M-11-30V-38Q-34-52-34-76-34-108 0-108 34-108 34-76 34-52 11-38V-30Z']], line: 'M-11-30V-38Q-34-52-34-76-34-108 0-108 34-108 34-76 34-52 11-38V-30ZM-11-30V-8Q-11 0-3 0H3Q11 0 11-8V-30M-11-19H11M-9-38-13-66-4-60 4-68 13-60 9-38' },
+  plant: { fill: [['pink', 'M-24-36H24L17 0H-17Z'], ['sage', 'M0-54Q-28-50-36-78-6-82 0-54Z'], ['sage', 'M0-70Q24-68 34-98 4-102 0-70Z']], line: 'M-24-36H24L17 0H-17ZM0-36V-88M0-54Q-28-50-36-78-6-82 0-54M0-70Q24-68 34-98 4-102 0-70' },
+  board: { fill: [['sage', 'M-46-108H46V-44H-46Z']], line: 'M-46-108H46V-44H-46ZM-28-44-38 0M28-44 38 0M-54-44H54M-30-82Q-22-96-14-82T2-82 18-82M-30-62H12' },
+  mug: { fill: [['butter', 'M-32-58H22V-8Q22 0 14 0H-24Q-32 0-32-8Z']], line: 'M-32-58H22V-8Q22 0 14 0H-24Q-32 0-32-8ZM22-48H34Q45-48 45-35T34-20H22M-16-72Q-9-80-16-88T-16-104M6-72Q13-80 6-88T6-104' },
+  browser: { fill: [['denim', 'M-50-98H50V-8Q50 0 42 0H-42Q-50 0-50-8Z'], ['butter', 'M-19-42H19V-14H-19Z']], line: 'M-50-98H50V-8Q50 0 42 0H-42Q-50 0-50-8ZM-50-78H50M-40-88H-38M-30-88H-28M-20-88H-18M-19-42H19V-14H-19ZM-12-42V-50Q-12-62 0-62 12-62 12-50V-42M0-30V-26' },
+  moon: { fill: [['butter', 'M16-106Q-34-98-34-53-34-8 16 0-8-20-8-53-8-86 16-106Z']], line: 'M16-106Q-34-98-34-53-34-8 16 0-8-20-8-53-8-86 16-106ZM28-88V-74M21-81H35M40-50V-38M34-44H46' },
+  medal: { fill: [['pink', 'M-28-80a28 28 0 1 0 56 0a28 28 0 1 0-56 0'], ['denim', 'M-18-58-28 0-11-12 0-2-2-54ZM18-58 28 0 11-12 0-2 2-54Z']], line: 'M-28-80a28 28 0 1 0 56 0a28 28 0 1 0-56 0M-18-58-28 0-11-12 0-2 11-12 28 0 18-58M-12-80-3-71 14-90' },
+};

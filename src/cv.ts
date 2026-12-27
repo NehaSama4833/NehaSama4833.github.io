@@ -1,7 +1,7 @@
 // The Résumé page: the line is a staircase. It climbs from the diploma to today, and the last step is dotted, because it hasn't happened yet.
 import { SCHOOL, TIMELINE, month, type Step } from './career.ts';
-import { bend, smooth, thing, type Point, type Spot } from './line.ts';
-import type { Page, Shelf } from './shelf.ts';
+import { thing, type Spot } from './line.ts';
+import { beside, ledges, type Page, type Shelf } from './shelf.ts';
 import { STEPS } from './things.ts';
 
 type Stop = Pick<Step, 'art' | 'what' | 'more' | 'to'> & { when: string };
@@ -17,19 +17,11 @@ export function stairs(ids: string[], w: number, h: number): Shelf {
   const last = up.length - 1, turn = left + col * last, path = `M-6 ${y(0)}${climb(0, last - 1)}H${n(turn - r)}`, open = `M${n(turn - r)} ${y(last - 1)}${climb(last - 1, last)}H${w + 6}`;
   return { path, open, road: path + open.replace(/^M[\d.]+ [\d.]+/, ''), spots, size, tall: low + under, signs: [] };
 }
-/** A phone: a narrow flight of steps on the left, the newest one on top, and the words next to it. */
-export function ledges(ids: string[], w: number, tall: (id: string, wide: number) => number): Shelf {
-  let at = 88; const col = Math.round(Math.min(440, w - 160)), rows = ids.map((id) => { const y = at; at += Math.max(112, tall(id, col) + 20); return y; }); // long words push the next step down
-  const size = .64, a = 12, b = 132, y = (i: number) => rows[i]!, spots: Spot[] = ids.map((id, i) => ({ id, x: 90, y: y(i), nyx: 34 }));
-  const way = (from: number, to: number): Point[] => Array.from({ length: to - from }, (_, k) => k + from).flatMap((i): Point[] => [...(i ? bend(i % 2 ? b : a, y(i - 1), y(i), i % 2 ? 1 : -1) : [[-6, y(0)]] as Point[]), ...((i % 2 ? [[96, y(i)], [44, y(i)]] : [[44, y(i)], [96, y(i)]]) as Point[])]);
-  const all = way(0, ids.length), first = way(0, 1); all.push([ids.length % 2 ? b : -6, y(ids.length - 1)]);
-  return { path: smooth(all.slice(first.length + 1)), open: smooth(all.slice(0, first.length + 2)), road: smooth(all), spots, size, tall: y(ids.length - 1) + 40 + (w > 700 ? 40 : 0), signs: [] };
-}
 export function cvPage(list: Stop[]): Page {
   const ids = list.map((s) => s.art), wide = (w: number) => w > 1180;
   return {
-    lay: (w, h, tall) => (wide(w) ? stairs(ids, w, h) : ledges(ids, w, tall)),
-    words: (s, l, w) => (wide(w) ? `left:${n(s.x - w * .968 / ids.length * .1)}px;top:${s.y + 8}px;--up:${Math.round(116 * l.size)}px;--col:${Math.round(w * .968 / ids.length - 4)}px` : `left:148px;top:${s.y - 78}px;--col:${Math.round(Math.min(440, w - 160))}px`),
+    lay: (w, h, tall) => (wide(w) ? stairs(ids, w, h) : ledges(ids, w, tall, { dotted: true })),
+    words: (s, l, w) => (wide(w) ? `left:${n(s.x - w * .968 / ids.length * .1)}px;top:${s.y + 8}px;--up:${Math.round(116 * l.size)}px;--col:${Math.round(w * .968 / ids.length - 4)}px` : beside(s, w)),
     art: (l) => `<path class="ink" data-line pathLength="1" d="${l.path}"/><path class="ink open" d="${l.open}"/><path data-way fill="none" d="${l.road}"/>${l.spots.map((s, i) => thing(s, i, l.size, STEPS, ' transform="translate(6 5)"')).join('')}`,
     tell: (id) => { const s = list.find((x) => x.art === id)!; return `${s.when}: ${s.more}.`; },
   };

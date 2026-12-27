@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TIMELINE } from '../src/career.ts';
-import { cvPage, ledges, stairs, stepItem, steps } from '../src/cv.ts';
+import { cvPage, stairs, stepItem, steps } from '../src/cv.ts';
+import { ledges } from '../src/shelf.ts';
 import { STEPS } from '../src/things.ts';
 
 const all = steps(TIMELINE.map((s) => s.to!)), ids = all.map((s) => s.art);
@@ -24,7 +25,7 @@ test('the stairs go up, and only the last step is dotted', () => {
 });
 
 test('on a phone the newest step is on top, and long words push the next one down', () => {
-  const plain = ledges(ids, 412, () => 80), long = ledges(ids, 320, (id) => (id === 'match' ? 170 : 80));
+  const plain = ledges(ids, 412, () => 80, { dotted: true }), long = ledges(ids, 320, (id) => (id === 'match' ? 170 : 80), { dotted: true });
   assert.equal(plain.spots[0]!.id, 'door'); assert.equal(plain.spots.at(-1)!.id, 'cap');
   const gap = (l: typeof plain, id: string) => { const i = l.spots.findIndex((s) => s.id === id); return l.spots[i + 1]!.y - l.spots[i]!.y; };
   assert.equal(gap(plain, 'match'), 112); assert.equal(gap(long, 'match'), 190); assert.doesNotMatch(long.path + long.open + long.road, /NaN|undefined/);

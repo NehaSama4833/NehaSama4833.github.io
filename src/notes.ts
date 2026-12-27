@@ -19,7 +19,7 @@ export const NOTES: Record<string, Note> = {
   dia:{n:[N(10,52,160,56,'visitor','any browser',L),N(235,52,180,56,'GitHub Pages','static · no server',Y),N(470,52,160,56,'Vite bundle','rough · fonts',P),N(10,160,160,56,'Nyx','a puppet, 31 KB',P),N(235,160,180,56,'the line','7 things, 7 pages',G),N(470,160,160,56,'notebooks','Rough.js',B),N(235,270,180,56,'contact chat','never leaves your tab',R)],
    a:[[172,80,231,80],[419,80,466,80],[325,112,325,156],[231,188,174,188],[419,188,466,188],[325,220,325,266]],
    o:[[548,80,190,82]],t:[[548,138,'pinned, no CDN ✓',18,'middle'],[440,295,'no backend =',17,'start'],[440,315,'nothing to hack',17,'start']]},
-  res:'what your browser downloads (KB, gzipped)',bars:[['the page itself',78,'~78 KB'],['fonts',85,'~85 KB'],['Nyx',31,'~31 KB'],['CSS',17,'~17 KB']],max:90,hi:2,
+  res:'what your browser downloads (KB, gzipped)',bars:[['the page itself',81,'~81 KB'],['Nyx',31,'~31 KB'],['fonts',29,'~29 KB'],['CSS',11,'~11 KB']],max:90,hi:1,
   x1:'Things that broke while I built it: a grey blank page, a first version so loud that nobody could tell what I do, a second one so quiet that I got bored, a 3D one that made laptops sweat, a training curve going <span class="u">up</span> instead of down, an invisible panel that blocked every click, and lines that vanished in dark mode. All fixed and tested.',
   x2:'Security: no inline scripts, no CDN, no cookies, no analytics, no server. Every push is typechecked and built by GitHub Actions before it goes live. Full threat model: <a href="/security/">Security</a>.',repo:'NehaSama4833.github.io'},
 

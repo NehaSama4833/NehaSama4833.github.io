@@ -1,0 +1,125 @@
+/* What every page shares: the colours, the letters, Nyx, the round buttons, the chat, the dialogs, and the page on paper. */
+:root{color-scheme:light;--sky:#b9d4ec;--pen:#1a1c22;--soft:#40495a;--paper:#fffdf7;--sheet:#fffdf7;--butter:#f7df8e;--pink:#f1bccb;--sage:#9fcbab;--denim:#6d9ad0;--coral:#ec8468;--loose:"Funnel Display Variable",system-ui,sans-serif}
+html.dark{color-scheme:dark;--sky:#172033;--pen:#e6ecf5;--soft:#a9b4c8;--paper:#3a465f;--sheet:#232e45;--butter:#b79b52;--pink:#a8677d;--sage:#4f8567;--denim:#40699c;--coral:#c2654c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--pen);font:400 17px/1.45 var(--loose);background:var(--sky)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.br i{width:var(--w)!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 20px;border:0;border-radius:99px;background:var(--pen);color:var(--sheet);font:600 17px var(--loose);text-decoration:none;text-transform:lowercase;white-space:nowrap;cursor:pointer}a.btn:hover,button.btn:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+a.btn.ghost,button.btn.ghost{background:none;color:inherit;border:2px solid var(--pen)}
+@keyframes pulse{50%{opacity:.3}}
+
+/* Nyx and what she says. How she looks: home.css */
+#nyx{position:fixed;left:0;top:0;width:200px;height:250px;z-index:6;cursor:grab;will-change:transform;pointer-events:none}
+@media (max-height:780px){#nyx{width:160px;height:200px}}
+@media (max-width:820px),(max-height:560px){#nyx{width:140px;height:175px}}
+#nyxhit{position:absolute;inset:2% 24% 5%;padding:0;border:0;border-radius:48px;background:none;cursor:inherit;pointer-events:auto;touch-action:none}
+#nyx.grab{cursor:grabbing}
+#say{position:fixed;left:0;top:0;z-index:7;max-width:230px;padding:10px 14px;border-radius:18px!important;background:var(--sheet);color:var(--pen);font:400 16px/1.35 var(--loose);text-transform:lowercase;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}
+#say.on{opacity:1;transform:none}#say.away{visibility:hidden}
+
+/* the round buttons */
+#ctl{position:fixed;right:clamp(10px,1.6vw,20px);bottom:clamp(10px,1.6vw,18px);z-index:9;display:flex;gap:8px}
+#ctl button{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid transparent;border-radius:50%;background:none;color:var(--pen);cursor:pointer}#ctl button:hover{background:var(--sheet)}
+#park[aria-pressed="true"]{background:var(--pen)!important;color:var(--sheet)!important}
+@media (max-width:1080px),(max-height:700px){body:has(#view.on) #ctl button{border-color:var(--pen);background:var(--sheet)}}
+body:has(#nb.on,.rb:not([hidden])) #ctl button{border-color:var(--pen);background:var(--sheet)}
+#ctl .i{grid-area:1/1;display:grid;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#theme .i-sun{opacity:0;transform:rotate(-90deg) scale(.4)}html.dark #theme .i-moon{opacity:0;transform:rotate(90deg) scale(.4)}html.dark #theme .i-sun{opacity:1;transform:none}
+body:has(#view.on) #ctl .findb,body:has(#nb.on) #ctl .findb{display:none}
+body:has(#view.on .cx) #askbtn{display:none} /* Contact has its own Nyx */
+/* a phone has room for two of them */
+@media (max-width:820px){body:has(#view.on) #park,body:not(:has(#view.on)) #park{display:none}}
+@media (max-width:820px),(max-height:560px){.asking #ctl{display:none}}
+/* small screens: nobody stands on what you are reading. Her chat button is still there */
+@media (max-width:820px){body:has(.rb:not([hidden])) :is(#nyx,#say),body:has(#nb.on) :is(#nyx,#say),body:has(#view.on .cx) :is(#nyx,#say,#ctl){display:none}}
+@media (max-width:820px) and (max-height:480px){#nyx,#say{display:none}}
+
+/* night falls in a circle */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-night::view-transition-new(root){-webkit-mask:radial-gradient(closest-side,#000 72%,transparent) no-repeat;mask:radial-gradient(closest-side,#000 72%,transparent) no-repeat}
+html.vt-day::view-transition-old(root){z-index:2;-webkit-mask:radial-gradient(closest-side,#000 72%,transparent) no-repeat;mask:radial-gradient(closest-side,#000 72%,transparent) no-repeat}
+html.vt-day::view-transition-new(root){z-index:1}
+
+/* the page that lies over the home page */
+#view{position:fixed;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:var(--sky);clip-path:circle(0 at var(--ox,80%) var(--oy,30%));transition:clip-path .75s cubic-bezier(.7,0,.2,1)}
+#view.on{clip-path:circle(150% at var(--ox,80%) var(--oy,30%))}
+.vtop{display:flex;align-items:center;flex-wrap:wrap;gap:6px 26px;padding:clamp(16px,2.6vh,30px) clamp(16px,2.7vw,40px) 6px}
+.vtop h2{margin:0;font-size:clamp(44px,5.1vw,84px);font-weight:600;line-height:.95;letter-spacing:-.05em;text-transform:lowercase}
+.vtop .st{flex:1 1 20em;max-width:36em;min-height:2.7em;display:flow-root;font-size:clamp(16px,1.32vw,21px);line-height:1.35;text-transform:lowercase;text-wrap:pretty}
+.back,.findbtn{height:44px;padding:0;border:0;background:none;font:400 17px var(--loose);text-transform:lowercase;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;white-space:nowrap;cursor:pointer}.back:hover,.findbtn:hover{text-decoration-thickness:4px}.findbtn{margin-left:auto}.findbtn kbd{display:none}
+.vbody{position:relative;min-height:0;overflow:auto}
+@media (max-width:1000px){.vtop .findbtn{display:none}}
+@media (max-width:820px){.vtop{gap:0 16px;padding:8px 16px 0}.vtop h2{font-size:44px}.vtop .st{flex-basis:100%;min-height:0;margin-top:4px;font-size:16px}}
+/* a shared link shows its page straight away, not the home page first */
+.js.deep main{visibility:hidden}.js.deep #vbody{display:none}.landing :is(#view,#nb,.book,#rb,.rbp){transition:none!important;animation:none!important}
+
+/* a study, opened */
+.rb{position:fixed;inset:0;z-index:5;display:flex;justify-content:flex-end}.rb[hidden]{display:none!important}
+.rbs{position:absolute;inset:0;background:rgba(26,28,34,.4);opacity:0;transition:opacity .3s}
+.rbp{position:relative;width:min(600px,100%);height:100%;overflow:auto;padding:22px 34px 90px;border-radius:28px 0 0 28px;background:var(--sheet);transform:translateX(40px);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.rb.on .rbs{opacity:1}.rb.on .rbp{transform:none;opacity:1}
+.rbp header{position:sticky;top:-22px;z-index:3;display:flex;align-items:center;gap:10px;margin:-22px -34px 4px;padding:14px 34px 8px;background:var(--sheet)}.rbp header .k,.rbp .state{color:var(--soft)}
+.rbp .copylink{margin-left:auto;min-height:44px;padding:0 10px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.rbp .x{width:40px;height:40px;border:0;border-radius:50%;background:none;font-size:20px;cursor:pointer}.rbp .x:hover{background:var(--sky)}
+.rbp h3{margin:6px 0 18px;font-size:clamp(28px,2.6vw,38px);font-weight:600;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}.rbp .lbl{margin:26px 0 6px;font-weight:600;font-size:19px;line-height:1.2;letter-spacing:-.02em;text-transform:lowercase}
+.rbp :is(p,ol){margin:0 0 12px;font-size:17px;line-height:1.5}.rbp ol{padding-left:22px}.rbp li{margin-bottom:6px}.rbp .state,.rbp .proof{font-size:16px}
+.rbc{margin:22px 0 0}.rbp .rbc .lbl{margin:0 0 10px;text-transform:none}
+.br{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 54px;align-items:center;gap:10px;margin-top:9px;font-size:16px;line-height:1.3}.br span{color:var(--soft)}.br b{font-weight:600;text-align:right}
+.br i{height:18px;width:0;border:2px solid var(--pen);border-radius:4px;background:var(--sky);animation:grow .9s cubic-bezier(.2,.8,.2,1) .15s forwards}.br i[style*="--w:0%"]{border-width:0 0 0 2px;border-radius:0}.br.hi i{background:var(--butter)}.br.hi span{color:inherit;font-weight:600}@keyframes grow{to{width:var(--w)}}
+@media (max-width:820px){.rbp{padding:20px 20px 120px;border-radius:0}.rbp header{margin:-20px -20px 4px;padding:12px 20px 8px}}
+@media (max-width:600px){.br{grid-template-columns:minmax(0,1fr) 56px}.br i{grid-column:1/-1;grid-row:2}}
+
+/* the two chats with Nyx: #ask everywhere, .letter on Contact */
+.chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden;border-radius:28px;background:var(--sheet)}
+.ch{display:flex;align-items:center;gap:8px;padding:16px 22px 6px;font-size:16px;text-transform:lowercase}.ch b{font-size:21px;font-weight:600;letter-spacing:-.03em}.ch span{color:var(--soft)}
+.log{overflow:auto;padding:12px 22px;display:flex;flex-direction:column;gap:12px}
+.b{max-width:90%;font-size:16.5px;line-height:1.42}.b.n{align-self:flex-start}.b.u{align-self:flex-end;max-width:85%;padding:9px 15px;border-radius:20px;background:var(--sky);text-decoration:none}
+.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--soft);animation:pulse 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.b.req{width:100%;max-width:100%}.req .lt{margin-bottom:6px;color:var(--soft)}.req textarea{display:block;width:100%;min-height:120px;margin-top:10px;padding:12px 14px;border:2px solid var(--pen);border-radius:16px;background:none;color:inherit;font:400 16.5px/1.5 var(--loose);resize:vertical}
+.ltb,.askgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ownw[hidden]{display:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 22px 6px}.chip{min-height:42px;padding:0 15px;border:2px solid var(--pen);border-radius:99px;background:none;cursor:pointer;font:400 16px var(--loose);white-space:nowrap}.chip:hover{background:var(--butter)}
+.say{display:flex;gap:8px;padding:8px 16px 14px}.say input{flex:1;min-height:46px;padding:0 6px;border:0;border-bottom:2px solid var(--pen);border-radius:0;background:none;color:inherit;font:400 17px var(--loose)}.say input:focus{outline:0;border-bottom-width:4px;background:var(--sky);border-radius:8px 8px 0 0}.say input::placeholder,#findin::placeholder{color:var(--soft);opacity:1}
+.chat .err{padding:0 22px 10px;font-weight:600}.chat .err:empty{display:none}
+#ask{position:fixed;right:clamp(10px,1.6vw,20px);bottom:74px;z-index:8;width:min(400px,calc(100vw - 20px));height:min(580px,calc(100dvh - 96px));border:2px solid var(--pen);outline:0;animation:askin .35s cubic-bezier(.2,.8,.2,1)}#ask[hidden]{display:none}@keyframes askin{from{opacity:0;transform:translateY(18px) scale(.98)}}
+#ask .ch{padding:8px 8px 0 22px}#ask .ch>span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ask .b{overflow-wrap:anywhere;flex:none}#ask .b.n:empty{display:none}
+#askhow{min-height:44px;padding:0 6px;border:0;background:none;font:400 16px var(--loose);text-transform:lowercase;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}#askclose,#mailx,#about .x{width:46px;height:46px;border:0;border-radius:50%;background:none;font-size:17px;cursor:pointer}#askclose:hover,#mailx:hover,#about .x:hover{background:var(--sky)}
+.asktrace{margin-top:6px;font-size:14px;color:var(--soft)}.askwrong{margin-left:8px;color:inherit;text-underline-offset:3px;white-space:nowrap}
+.askchecks,.asksteps{margin:10px 0 0;padding:0 0 0 24px;font-size:15.5px;line-height:1.45}.askchecks{list-style:none}.askchecks li{position:relative;padding:3px 0}.askchecks li::before{position:absolute;left:-24px;font-weight:700}.askchecks b{font-weight:600;margin-right:6px}.askchecks span,.asksteps li{color:var(--soft)}
+.askchecks .yes::before{content:"\2713"}.askchecks .no::before{content:"\2717"}.askchecks .maybe::before{content:"?"}
+#askaloud{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:820px),(max-height:560px){#ask{bottom:12px}}
+@media (max-width:820px){#ask .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ask .chip{flex:none}#ask{left:0;right:0;bottom:var(--lift,0px);width:auto;height:min(68dvh,540px);max-height:calc(100dvh - var(--lift,0px) - 12px);border-width:2px 0 0;border-radius:28px 28px 0 0}}
+
+/* the small windows: about me, write to me, search */
+#about,#mail,#find{margin:auto;border:0;border-radius:28px;background:var(--sheet);color:var(--pen)}:is(#about,#mail,#find)::backdrop{background:rgba(26,28,34,.45)}#mailx,#about .x{position:absolute;right:12px;top:12px}
+#mail{width:min(450px,calc(100vw - 24px));padding:28px 30px 26px}#mail h2{margin:0;font-size:38px;font-weight:600;line-height:1;letter-spacing:-.045em;text-transform:lowercase}#mailad{margin:14px 0 18px;font-size:clamp(17px,5vw,21px);overflow-wrap:anywhere;user-select:all}
+.mailb{display:flex;flex-wrap:wrap;gap:8px}.mailb .btn{flex:1 1 auto}.mailb #mailcopy{flex-basis:100%}#mailnyx{margin:14px 0 0;padding:6px 0;border:0;background:none;text-transform:lowercase;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#mailq{margin:0 0 16px;padding:12px 16px;max-height:190px;overflow:auto;border-radius:16px;background:var(--sky);font:400 16px/1.5 var(--loose);white-space:pre-wrap;overflow-wrap:anywhere}#mailq[hidden],#mailnyx[hidden]{display:none}
+#find{width:min(580px,calc(100vw - 24px));margin-top:12vh;padding:14px}#findin{width:100%;height:54px;padding:0 14px;border:0;border-bottom:2px solid var(--pen);border-radius:0;background:none;color:inherit;font:400 21px var(--loose);outline:0}
+#findlist{list-style:none;margin:8px 0;padding:0;max-height:52vh;overflow:auto}#findlist li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:10px 14px;border-radius:14px;cursor:pointer}#findlist b{font-weight:600;overflow-wrap:anywhere}#findlist span{color:var(--soft);font-size:15px;text-align:right}#findlist [aria-selected=true]{background:var(--sky)}#findlist [aria-selected=true] span{color:inherit}#find p{margin:4px 14px 4px;font-size:14px;color:var(--soft)}
+@media (forced-colors:active){#findlist [aria-selected=true]{outline:2px solid Highlight}}
+
+/* The page as plain text (scripts/pages.ts): what search engines read, and what everyone sees if the site can't run. */
+.js #flat{display:none}
+html:not(.js) body{overflow:auto;height:auto}html:not(.js) :is(#line,#ctrs,.aside,#nyx,#say,#ctl,#ask,#view,#nb){display:none}
+html:not(.js) main{display:block;height:auto;max-width:760px;margin:0 auto;padding:28px 24px 0}html:not(.js) .hello{position:static}
+#flat{max-width:760px;margin:0 auto;padding:12px 24px 80px;line-height:1.6}#flat h1{margin:18px 0 8px;font-size:44px;line-height:1.05;letter-spacing:-.04em}#flat h2{margin:30px 0 8px;font-size:27px;line-height:1.2;letter-spacing:-.03em}#flat h3{font-size:18px;margin:18px 0 4px}
+#flat .q{margin:0 0 8px;font-size:24px;line-height:1.3}#flat a{color:inherit}#flat li{margin:5px 0}#flat table{border-collapse:collapse}#flat th,#flat td{text-align:left;font-weight:400;padding:4px 22px 4px 0;border-bottom:1px solid var(--soft)}
+
+/* on paper: the open page, all of it, and nothing you'd need a mouse for */
+@media print{
+@page{margin:14mm}
+html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+#line,.aside,#ctl,#nyx,#say,#ask,#find,#mail,.findbtn,.back,.nbbar,.more,#cform,#chips,.toy,.try,.rings{display:none!important}
+body:has(#view.on) main,body:has(#nb.on) #view,#view:not(.on),#nb:not(.on){display:none!important}
+*,*::before,*::after{animation:none!important;transition:none!important;box-shadow:none!important;print-color-adjust:exact}
+svg *{opacity:1!important;stroke-dashoffset:0!important}.br i{width:var(--w)!important}
+main,#view,#nb,.vbody,.book,.pg,.cx{overflow:visible!important;height:auto!important;max-height:none!important;min-height:0!important}
+main,#view,#nb{position:static!important;display:block!important;clip-path:none!important;opacity:1!important;background:#fff!important;padding:0!important}
+.book{display:block!important;width:auto!important;margin:0!important;transform:none!important;opacity:1!important;filter:none!important}
+.pg{padding:10px 0!important;background:#fff!important}a.btn.stamp{position:static!important}.sticky,svg{break-inside:avoid}
+#rb:not([hidden]){position:static!important;display:block!important}#rb:not([hidden]) .rbs{display:none!important}.rbp{position:static!important;width:auto!important;max-height:none!important;overflow:visible!important;transform:none!important}
+.vbody:has(#rb:not([hidden])) #shelf{display:none!important}
+}

@@ -9,6 +9,7 @@ import { shelfHTML, onShelf, rows } from './shelf.ts';
 import { cvPage, stepItem, steps } from './cv.ts';
 import { PROJECT_PLAN, projectItem } from './projects.ts';
 import { RESEARCH_PLAN, studyItem } from './research.ts';
+import { THREATS, communityPage, entries, esc as escHTML, icon, kiteHTML, kitesPage, mailPage, pencilPage, securityPage, together } from './more.ts';
 import { NOTES } from './notes.ts';
 import { overload } from './overload.ts';
 import { rollbacks } from './peeking.ts';
@@ -40,9 +41,6 @@ const fmtDay=iso=>{const d=new Date(iso);return `${d.getDate()} ${MON[d.getMonth
 const SMALL=matchMedia('(max-width:820px),(max-height:560px)');
 // "4 numbers here match the repo": counted by scripts/claims.ts every night, so it is only there when it was really checked
 const proof=name=>{const n=LIVE?.claims?.checked[name];return n?`<p class="proof">✓ ${n} ${n===1?'number':'numbers'} on this page checked against the repo, ${fmtDay(LIVE.syncedAt)}</p>`:''};
-// the notebooks where a visitor can do something: drag the slider, or talk to Nyx
-const PUSH=LIVE?.github.lastPush?`last push ${fmtDay(LIVE.github.lastPush.at).replace(/ \d{4}$/,'')}`:'';
-const GIVEN=TALKS_SRC.filter(t=>t.status==='given').length;
 // the button that leads to the code, the same one everywhere
 const REPO=(name,cls='')=>`<a class="btn repo ${cls}" href="https://github.com/NehaSama4833/${name}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View repo ↗</a>`;
 
@@ -87,7 +85,7 @@ function textBoxes(el){
 // what she shouldn't stand on, in whatever is open right now
 function around(){
  const layer=$('nb').classList.contains('on')?$('nb'):$('rb')&&!$('rb').hidden?$('rbp'):$('view');
- return {buttons:[...layer.querySelectorAll('button,a,input'),...document.querySelectorAll('#ctl button')].map(b=>b.getBoundingClientRect()).filter(visible),text:[...layer.children].filter(c=>c.id!=='vfx').flatMap(textBoxes)};
+ return {buttons:[...layer.querySelectorAll('button,a,input'),...document.querySelectorAll('#ctl button')].map(b=>b.getBoundingClientRect()).filter(visible),text:[...layer.children].flatMap(textBoxes)};
 }
 function settle(){
  // while someone is chatting with her she stands next to the panel, or on top of it on a phone
@@ -179,18 +177,18 @@ let waits=12;setTimeout(function hello(){
 const $=id=>document.getElementById(id);
 const view=$('view'),vb=$('vbody');
 const GH='https://github.com/NehaSama4833/';
+// what every page is called, and what it says at the top
 const STAGES={
- projects:{t:'Projects',st:'Things I broke. Each one has a notebook. Only got two minutes? Start with the <i class="star">★</i> ones.'}, // no colours and no title in two languages: this page has the new look
- socials:{t:'Socials',e:'data ingestion',st:'stage 07 · follow',bg:'radial-gradient(45vmax 45vmax at 90% 85%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffe78a,transparent 70%),radial-gradient(35vmax 35vmax at 55% 40%,#ffc9e4,transparent 70%),#f5f9ff',fx:['{"source":"github","ok":true}','INSERT INTO neha_public','schema: v1 ✓','rows/s: 0.7','{"type":"post","tag":"mlops"}','dedupe: 0 collisions','watermark: now()','null_rate: 0.00'],big:'INGEST'},
+ projects:{t:'Projects',st:'Things I broke. Each one has a notebook. Only got two minutes? Start with the <i class="star">★</i> ones.'},
  research:{t:'Research',st:'Things I measured. The coloured bar is the one to look at. Dotted means still running: no numbers until I trust them.'},
- writing:{t:'Writing',e:'observability',st:'stage 05 · watch',bg:'radial-gradient(45vmax 45vmax at 100% 100%,#d8e78a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 50% 50%,#bfe4ff,transparent 70%),#fbfaf2',fx:['level=info msg="draft saved"','alert: writer_block firing','trace_id=9d1e span=intro','scrape_interval: 15s','up{job="blog"} 1','latency_ms=420','level=warn msg="too many em dashes"','rate(words[5m])'],big:'LOGS'},
  resume:{t:'Résumé',st:'The serious one. Every date on these stairs is real.'},
- community:{t:'Community',e:'cluster',st:'stage 06 · grow',bg:'radial-gradient(45vmax 45vmax at 10% 10%,#ffb8a3,transparent 70%),radial-gradient(45vmax 45vmax at 95% 90%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 60% 40%,#dfe89b,transparent 70%),#fbf7ff',fx:['kubectl get nodes','node/sbg-nmiet Ready','members: friendly','talks: more, please','role=leader','replicas: growing','taint: none','join token: say hi'],big:'NODES'},
- security:{t:'Security',e:'threat model',st:'stage 08 · harden',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#c9b8ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#9fd6ff,transparent 70%),radial-gradient(30vmax 30vmax at 55% 50%,#ffc0a8,transparent 70%),#f6f4ff',fx:['Content-Security-Policy ✓','script-src self ✓','rel="noopener" ✓','escape(input) ✓','cookies: 0','servers: 0','threat: prompt injection','report: mailto','<img onerror> → blocked','base-uri none'],big:'CSP'},
- contact:{t:'Contact',e:'inference endpoint',st:'stage 04 · serve',bg:'radial-gradient(45vmax 45vmax at 0% 0%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 100%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 60% 30%,#d9ccff,transparent 70%),#f6f7ff',fx:['HTTP/1.1 200 OK','content-type: text/human','x-reply-p99: 24h','retry-after: never','POST /v1/neha','x-powered-by: curiosity','connection: keep-alive','x-nyx: online'],big:'PING'}
+ contact:{t:'Contact',st:'I do reply, usually within a day.'},
+ writing:{t:'Writing',st:'Notes to self. You can read them too.'},
+ community:{t:'Community',st:'It got crowded.'},
+ socials:{t:'Socials',st:'If you must. Somebody has to hold the strings.'},
+ security:{t:'Security',st:'No server, no cookies, no third-party scripts. There isn\'t much to steal here, but I looked anyway.'}
 };
-let timers=[];const later=(f,ms)=>timers.push(setInterval(f,ms));
-const clear=()=>{timers.forEach(clearInterval);timers=[];window.nyxRoad?.stop();window.nyxRoad=null;document.body.classList.remove('line-ended')};
+const clear=()=>{window.nyxRoad?.stop();window.nyxRoad=null;document.body.classList.remove('line-ended')};
 
 // Projects, Research and Résumé: everything stands on one long line, and Nyx walks on it
 function stand(page){
@@ -203,38 +201,19 @@ function projects(){
  stand(rows(PROJECT_PLAN));
 }
 
-const DATES=['2025-11-01','2026-01-12','2026-01-12','2026-02-01','2026-02-08','2026-02-09','2026-02-19','2026-03-07','2026-03-17','2026-03-27','2026-03-27','2026-03-27','2026-04-20','2026-04-29','2026-05-15','2026-06-03','2026-07-23','2026-07-30','2026-08-01','2026-08-10','2026-08-13','2026-09-06','2026-10-14',...Array(11).fill('2026-10-31'),...Array(10).fill('2026-11-06'),'2026-11-13','2026-11-14','2026-12-18'];
-const kpis=a=>`<div class="kpis">${a.map(([n,l,c])=>`<div class="card"><b style="${c?'color:'+c:''}">${n}</b><span>${l}</span></div>`).join('')}</div>`;
-function heat(){
- const dates=LIVE?.github.createdDates||DATES,cnt={};dates.forEach(d=>cnt[d]=(cnt[d]||0)+1);
- const weeks=61,today=new Date(),start=new Date(today);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7)-(weeks-1)*7);let cells='';
- const inRange=dates.filter(d=>new Date(d+'T00:00:00')>=start);
- const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(([,c])=>c>1);
- for(let w=0;w<weeks;w++)for(let d=0;d<7;d++){const t=new Date(start);t.setDate(t.getDate()+w*7+d);const k=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,c=cnt[k]||0;
-  cells+=`<i style="grid-column:${w+1};grid-row:${d+1};background:${c?['','#c9b8ff','#9d86ff','#ff8a6e','#ff5a3c'][Math.min(4,c>5?4:c>2?3:c)]:'rgba(21,23,58,.06)'}"${c?` title="${k}: ${c} repo${c>1?'s':''}"`:''}></i>`}
- return `<div class="heat card"><div class="hh"><p class="lbl">ingest history · public repos created per day</p><span class="mono">${MON[start.getMonth()]} ${start.getFullYear()} → ${MON[today.getMonth()]} ${today.getFullYear()} · ${inRange.length} rows</span></div><div class="hg">${cells}</div><div class="hh">${top.map(([d,c])=>`<span class="mono">${fmtDay(d+'T00:00:00')}: ${c} repos in one day</span>`).join('')}</div></div>`;
-}
 function socials(){
- const S=[['GH','GitHub','NehaSama4833','https://github.com/NehaSama4833','#c9b8ff',`${REPO_N} public repos${PUSH?` · ${PUSH}`:''}`],['in','LinkedIn','neha-sharma-b08737316','https://www.linkedin.com/in/neha-sharma-b08737316','#8fd0ff','what I\'m up to'],['X','X','@Nehaa_4833','https://x.com/Nehaa_4833','#ffc9b8','whatever broke today'],['S','Sessionize','NehaSharma','https://sessionize.com/NehaSharma/','#ffe27a','speaker profile'],['M','Medium','@neharakeshsharma2207','https://medium.com/@neharakeshsharma2207','#e3e3e3','longer posts'],['@','Email','nehasharma.byte@gmail.com','mailto:nehasharma.byte@gmail.com','#dfe89b','fastest way to reach me']];
- const R=[['github','repo','plumbline — ground-truth LLM latency'],['github','repo','flowguard — IFC vs prompt injection'],['linkedin','role','AWS Student Builder Group leader'],...OSS.map(o=>['github','oss',o.row]),['linkedin','role','GDGoC cloud lead'],['github','repo','regress — seed noise vs regression'],...TALKS_SRC.map(t=>['talks',t.status,`${t.title} · ${t.where.split(' · ')[0]}`]),...(LIVE?.github.portfolio||[]).slice(0,3).map(r=>['github','repo',`${r.name}${r.description?' — '+r.description:''}`]),...(LIVE?.medium.articles||[]).slice(0,2).map(a=>['medium','post',a.title]),['github','repo','batchsim — continuous batching'],['email','open','internships · ML infra · AI security']];
- vb.innerHTML=`<div class="full">${kpis([['6','sources'],[REPO_N,'public repos'],[String(GIVEN),'talks, plus our meetups'],[LIVE?'nightly':'live','freshness','#4d5a12']])}
- <div class="ing"><div class="srcs">${S.map(([ic,n,h,u,c,m],i)=>`<a class="src card" href="${u}" target="_blank" rel="noopener" style="--sc:${c};--d:${i*.4}s"><span class="ic">${ic}</span><span><b>${n}</b><span>${h}</span><span class="m">${m}</span></span><em>${ic==='@'?'● open':'● live'}</em></a>`).join('')}</div>
- <div class="rcol"><div class="ds card"><header><b>dataset: neha_public_v1</b><span class="mono" style="font-size:12px;color:var(--dim)">rows ingested <b id="rc" style="color:var(--ink)">0</b> · schema ok</span></header><div class="tw"><table><thead><tr><th>source</th><th>type</th><th>record</th></tr></thead><tbody id="rows"></tbody></table></div><p class="sample">These rows are a small preview of what's on each one. Click a card to visit the real thing.</p></div>${heat()}</div></div></div>`;
- let k=0,n=0;const tb=$('rows');
- const add=()=>{const r=R[k++%R.length];const tr=document.createElement('tr');tr.className='new';tr.innerHTML=`<td>${escHTML(r[0])}</td><td>${escHTML(r[1])}</td><td>${escHTML(r[2])}</td>`;tb.prepend(tr);while(tb.rows.length>9)tb.deleteRow(-1);$('rc').textContent=(++n).toLocaleString()};
- // only whole rows: one that is cut in half looks broken
- const whole=()=>{const end=tb.closest('.tw').getBoundingClientRect().bottom+1;for(const tr of tb.rows)tr.style.visibility=tr.getBoundingClientRect().bottom>end?'hidden':''};
- for(let i=0;i<7;i++)add();whole();later(()=>{add();whole()},1400);
+ const kites=[{id:'github',name:'GitHub',who:'NehaSama4833',what:`${REPO_N} public repos`,to:'https://github.com/NehaSama4833'},{id:'linkedin',name:'LinkedIn',who:'neha-sharma-b08737316',what:'what I\'m up to',to:'https://www.linkedin.com/in/neha-sharma-b08737316'},{id:'x',name:'X',who:'@Nehaa_4833',what:'whatever broke today',to:'https://x.com/Nehaa_4833'},{id:'sessionize',name:'Sessionize',who:'NehaSharma',what:'speaker profile',to:'https://sessionize.com/NehaSharma/'},{id:'medium',name:'Medium',who:'@neharakeshsharma2207',what:'longer posts',to:'https://medium.com/@neharakeshsharma2207'},{id:'email',name:'Email',who:'nehasharma.byte@gmail.com',what:'fastest way to reach me',to:'mailto:nehasharma.byte@gmail.com'}];
+ vb.innerHTML=kiteHTML(kites);stand(kitesPage(kites.map(k=>k.id)));
 }
 
 function research(){
  vb.innerHTML=`${shelfHTML(RESEARCH_PLAN,studyItem)}
- <div class="rb" id="rb" role="dialog" aria-modal="true" aria-labelledby="rbq" hidden><div class="rbs" id="rbs"></div><article class="rbp card" id="rbp"></article></div>`;
+ <div class="rb" id="rb" role="dialog" aria-modal="true" aria-labelledby="rbq" hidden><div class="rbs" id="rbs"></div><article class="rbp" id="rbp"></article></div>`;
  const rb=$('rb'),rbp=$('rbp'),behind=[vb.firstElementChild,view.querySelector('.vtop')];
  window.closeBrief=()=>{rb.classList.remove('on');behind.forEach(b=>b.inert=false);setTimeout(()=>{if(!rb.classList.contains('on'))rb.hidden=true},300)};
  window.openBrief=n=>{const r=RUNS.find(x=>x[0]===n),d=B[n],run=r[1]==='run',mx=d.bars?Math.max(...d.bars.map(b=>b[1]))||1:1;
-  rbp.innerHTML=`<header><div><b class="mono">${n}</b> <span class="mono k">${d.m}</span></div><button class="copylink mono" type="button">copy link</button><button class="x" id="rbx" aria-label="Close brief">×</button></header>
-  <span class="pill ${r[1]}">${run?'running · no public repo yet':'finished · '+d.run}</span>
+  rbp.innerHTML=`<header><div><b>${n}</b> <span class="k">${d.m}</span></div><button class="copylink" type="button">copy link</button><button class="x" id="rbx" aria-label="Close brief">×</button></header>
+  <p class="state">${run?'Still running, no public repo yet':'Finished. '+d.run}</p>
   <h3 id="rbq">${d.q}</h3>${run?'':REPO(r[4])}
   ${run?`<p class="lbl">why it matters</p><p>${d.why}</p><p class="lbl">where it is now</p><p>${d.now}</p><p class="note">I\'ll share the results once I trust them. No numbers until then!</p>`:
   `<p class="lbl">what I did</p><p>${d.set}</p>
@@ -254,14 +233,14 @@ const middle=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
 function runNote(runs,when){const ok=runs.filter(r=>r.result==='passed'),last=ok.findLast(r=>r.trigger==='nightly');
  return `<b>Usually live in ${middle(ok.map(r=>r.seconds))} s.</b>${last?` Last nightly run: ${when(last.at)}, ${last.seconds} s.`:''}`}
 function runChart(runs,day,when){
- const lbl='<p class="lbl">how many seconds each update took</p>';
- if(!runs.some(r=>r.result==='passed'))return `<div class="pan card chartp">${lbl}<p class="read">GitHub didn\'t share the run history last night. It\'ll be back after the next run.</p></div>`;
+ const lbl='<h4>How many seconds each update took</h4>';
+ if(!runs.some(r=>r.result==='passed'))return `<section class="chartp">${lbl}<p class="read">GitHub didn\'t share the run history last night. It\'ll be back after the next run.</p></section>`;
  const max=Math.max(...runs.map(r=>r.seconds)),step=max>150?60:30,top=Math.ceil(max/step)*step,ticks=Array.from({length:top/step+1},(_,i)=>i*step),off=runs.some(r=>r.result!=='passed');
- return `<div class="pan card chartp">${lbl}<p class="read" id="runread">${runNote(runs,when)}</p>
+ return `<section class="chartp">${lbl}<p class="read" id="runread">${runNote(runs,when)}</p>
  <div class="plot" id="runplot" tabindex="0" role="group" aria-label="The last ${runs.length} runs. Left and right arrow keys go through them one by one.">${ticks.map(t=>`<i class="gl" style="bottom:${t/top*100}%"><b>${t}</b></i>`).join('')}<div class="cols">${runs.map((r,i)=>`<span class="col ${r.result==='passed'?r.trigger:'off'}" data-i="${i}"><i style="height:${Math.max(2,r.seconds/top*100)}%"></i></span>`).join('')}</div></div>
- <div class="xax mono"><span>${day(runs[0].at)}</span><span>${runs.length} runs</span><span>${day(runs.at(-1).at)}</span></div>
+ <div class="xax"><span>${day(runs[0].at)}</span><span>${runs.length} runs</span><span>${day(runs.at(-1).at)}</span></div>
  <div class="leg"><span class="nightly">nightly</span><span class="push">after a change</span>${off?'<span class="off">cancelled or failed</span>':''}</div>
- <div class="sr"><table><caption>Pipeline runs</caption><tr><th>When</th><th>Why</th><th>Result</th></tr>${runs.map(r=>`<tr><td>${when(r.at)}</td><td>${RAN[r.trigger]}</td><td>${ENDED[r.result]} ${r.seconds} seconds</td></tr>`).join('')}</table></div></div>`;
+ <div class="sr"><table><caption>Pipeline runs</caption><tr><th>When</th><th>Why</th><th>Result</th></tr>${runs.map(r=>`<tr><td>${when(r.at)}</td><td>${RAN[r.trigger]}</td><td>${ENDED[r.result]} ${r.seconds} seconds</td></tr>`).join('')}</table></div></section>`;
 }
 // point at a column, tap it, or use the arrow keys, and the line above the chart tells you about that run
 function readRunsWith(runs,when){
@@ -276,31 +255,21 @@ function writing(){
  const ARTS=(LIVE?.medium.articles||[]).filter(a=>a.url.startsWith('https://medium.com/'));
  const runs=LIVE?.pipeline?.runs||[],steps=LIVE?.log||[],ist=(iso,o)=>new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour12:false,...o});
  const day=iso=>ist(iso,{day:'numeric',month:'short'}),when=iso=>ist(iso,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST';
- vb.innerHTML=`<div class="wr">
- <section class="pan card arts"><p class="lbl">articles · on Medium</p>${ARTS.slice(0,3).map(a=>`<a class="art" href="${escHTML(a.url)}" target="_blank" rel="noopener"><b>${escHTML(a.title)}</b><span class="mono">${ist(a.date,{day:'numeric',month:'long',year:'numeric'})}</span><span class="btn">Read it ↗</span></a>`).join('')||'<p>Medium is having a nap. My articles are at <a href="https://medium.com/@neharakeshsharma2207" target="_blank" rel="noopener">medium.com/@neharakeshsharma2207 ↗</a></p>'}</section>
- <section class="pan card reads"><p class="lbl">lab notes · two-minute reads, one question each</p><ul>${READS.map(n=>`<li><a href="/projects/${n}/"><b>${NOTES[n].q}</b><span class="mono">${NOTES[n].title}</span></a></li>`).join('')}</ul></section>
- <section class="pan card behind"><h3>Behind the scenes</h3><p>This website looks after itself. Every night it picks up my newest repos and articles, checks the numbers on it against my code, and puts itself live again. This is the real thing, not a drawing.</p></section>
+ vb.innerHTML=`<div id="shelf"><svg class="drawn" aria-hidden="true"></svg></div><div class="wr">
+ <section><h3>Articles</h3>${ARTS.slice(0,3).map(a=>`<a class="art" href="${escHTML(a.url)}" target="_blank" rel="noopener"><b>${escHTML(a.title)}</b><span>${ist(a.date,{day:'numeric',month:'long',year:'numeric'})}, on Medium ↗</span></a>`).join('')||'<p>Medium is having a nap. My articles are at <a href="https://medium.com/@neharakeshsharma2207" target="_blank" rel="noopener">medium.com/@neharakeshsharma2207 ↗</a></p>'}</section>
+ <section class="reads"><h3>Two-minute reads</h3><ul>${READS.map(n=>`<li><a href="/projects/${n}/">${icon(n)}<span>${NOTES[n].q}</span></a></li>`).join('')}</ul></section>
+ <section class="behind"><h3>Behind the scenes</h3><p>This website looks after itself. Every night it picks up my newest repos and articles, checks the numbers on it against my code, and puts itself live again. This is the real thing, not a drawing.</p></section>
  ${runChart(runs,day,when)}
- <div class="pan card logs"><p class="lbl">${steps.length?`what it did last time, step by step · ${when(steps[0].at)}`:'what it did last time'}</p>${steps.map(l=>`<div><span class="mono t">${ist(l.at,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="lv ${l.level==='warn'?'w':'i'}">${l.level==='warn'?'WARN':'INFO'}</span>${escHTML(l.text)}</div>`).join('')||'<div>No log yet. The nightly run writes one.</div>'}</div>
+ <section class="logs"><h4>${steps.length?`What it did last time, ${when(steps[0].at)}`:'What it did last time'}</h4>${steps.map(l=>`<div><span class="t">${ist(l.at,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span>${l.level==='warn'?'<b>Careful:</b> ':''}${escHTML(l.text)}</div>`).join('')||'<div>No log yet. The nightly run writes one.</div>'}</section>
  </div>`;
+ stand(pencilPage);
  readRunsWith(runs,when);
 }
 
-// one dot for each of us, and a red circle around the first one
-const crowd=wide=>{const dots=[...'.'.repeat(1600)].map((_,i)=>`<circle cx="${i%wide*10+9}" cy="${(i/wide|0)*10+9}" r="${i?2.9:3.6}"/>`).join('');return `<svg class="all" viewBox="-6 -6 ${wide*10+14} ${1600/wide*10+14}" role="img" aria-label="1,600 dots, and a red circle around the first one">${dots}<path d="M12 0C3 -2 -3 4 0 12s14 8 18 1S17 -3 7 -1"/></svg>`};
 function community(){
- const NODES=[['sbg-nmiet','AWS Student Builder Group','leader','#ffb8a3','I started it from zero in February 2026. We got into action in April and do something every month.'],['gdgoc','Google Developer Groups on Campus','cloud lead','#c9b8ff','I run the cloud track for Google\'s developer community on campus.'],['amar-media','AMAR Media','social sector lead','#ffe27a','A media team linked to the Salesian Sisters of Don Bosco. I lead the social sector work there.'],['acm','ACM chapter','mentor','#dfe89b','I mentor juniors in my college\'s ACM chapter.'],['hertechera','HerTechEra · AWS User Group Pune','volunteer','#9fd6ff','I volunteer with HerTechEra at the AWS User Group Pune.']];
- const TALKS=TALKS_SRC.map(t=>[t.status==='regular'?'regular':'done',[t.where,fmtWhen(t.when)].filter(Boolean).join(' · '),t.title,t.about||'']);
- vb.innerHTML=`<div class="full"><section class="crowd card"><div><p class="lbl" style="margin:0">how it started</p><h3>In February 2026 this was just me</h3><p>I started an AWS Cloud Club at my college with zero members. We got into action in April. Today it's called AWS Student Builder Group, there are <b>1,600+</b> of us, and we do something every month.</p></div>${crowd(innerWidth<700?50:100)}</section>
- <div class="cgrid"><div class="nodes">${NODES.map(([id,n,r,c,d],i)=>`<div class="node card" style="--nc:${c};animation-delay:${i*.08}s"><div class="rt"><span class="mono">node/${id}</span><span class="pill ok">Ready</span></div><h3>${n}</h3><p class="role">role: <b>${r}</b></p><p class="nd2">${d}</p></div>`).join('')}
- <div class="node card kn"><span class="mono">$ kubectl get nodes</span><pre class="mono">NAME         STATUS  ROLE
-sbg-nmiet    Ready   leader
-gdgoc        Ready   cloud-lead
-amar-media   Ready   social-lead
-acm          Ready   mentor
-hertechera   Ready   volunteer</pre></div></div>
- <div class="evs"><p class="lbl" style="margin:0">talks · <a href="https://sessionize.com/NehaSharma/" target="_blank" rel="noopener" style="color:var(--ink)">speaker profile ↗</a></p>${TALKS.map(([st,w,t,about],i)=>`<div class="ev card" style="animation:pop2 .5s ${.2+i*.1}s backwards"><div class="rt" style="display:flex;justify-content:space-between;gap:8px"><span class="lbl" style="margin:0">${escHTML(w)}</span><span class="pill ok">${st}</span></div><h3>${escHTML(t)}</h3>${about?`<p>${escHTML(about)}</p>`:''}</div>`).join('')}<div class="ev card invite"><div><b>Want me at your event?</b><span>MLOps, LLM serving, AI security: pick one.</span></div><button class="btn" type="button" id="invite">Invite me →</button></div></div></div></div>`;
- $('invite').onclick=()=>window.go('contact');
+ const list=together(TALKS_SRC.map(x=>({...x,when:fmtWhen(x.when)})));
+ vb.innerHTML=`<div class="cv fire"><div class="cvtop"><h3>In February 2026 this was just me</h3><p>I started an AWS Cloud Club at my college with zero members. We got into action in April. Today it's called AWS Student Builder Group, there are <b>1,600+</b> of us, and we do something every month. Every dot is one of us.</p></div>${entries(list,['Groups','Talks'])}<p class="more"><a href="https://sessionize.com/NehaSharma/" target="_blank" rel="noopener">My speaker profile ↗</a></p></div>`;
+ stand(communityPage(list));
 }
 
 function resume(){
@@ -334,28 +303,21 @@ function security(){
  const OPEN=[['\'unsafe-inline\' is still allowed for styles','Scripts are fully locked down, but some animations set inline styles. Moving those into CSS classes will let me remove it.'],
   ['My email is public','Bots can read it, but I\'d rather real people can reach me.'],
   ['No anti-framing header','GitHub Pages can\'t send one. Low risk, since nothing here changes anything when clicked.']];
- const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own tiny LLM)','prompt injection, or saying wrong things about me','she can only state what\'s on her fact sheet, and a test blocks the deploy if that breaks'],['the nightly data','hidden HTML in a repo description or feed, or broken data','escaping, a link allow-list, and a data contract that blocks the deploy'],['my reputation','a number on this site that isn\'t true','every result links to its repo, and 97 of the numbers get checked against it every night']];
- vb.innerHTML=`<div class="full secwrap">${kpis([['0','servers to hack'],['0','cookies or trackers'],['0','third-party scripts'],['1','way to report a bug','#ff5a3c']])}
- <div class="secg">
-  <div class="card sec"><p class="lbl">what I protect</p><ul class="ck">${OK.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div>
-  <div class="secr">
-   <div class="card sec"><p class="lbl">threat model</p><div class="tmw"><table class="tm"><thead><tr><th>what</th><th>could go wrong</th><th>what stops it</th></tr></thead><tbody>${TM.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
-   <div class="card sec"><p class="lbl">still open · honest limits</p><ul class="op">${OPEN.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div>
-   <div class="card sec rep"><div><p class="lbl">found something?</p><p>Please tell me! I'll reply within a day, fix it, and credit you here if you'd like.</p></div><a class="btn" href="mailto:nehasharma.byte@gmail.com?subject=Security%20report%3A%20pod%2Fneha">Report a bug</a></div>
-  </div>
- </div></div>`;
+ vb.innerHTML=`${entries(THREATS)}<div class="cvmore safe">
+  <section class="all"><h3>What I protect</h3><div class="three">${OK.map(([t,d])=>`<p><b>${t}</b>${d}</p>`).join('')}</div></section>
+  <section class="all"><h3>Still open</h3><div class="three">${OPEN.map(([t,d])=>`<p><b>${t}</b>${d}</p>`).join('')}</div></section>
+  <section class="all"><h3>Found something?</h3><p>Please tell me! I'll reply within a day, fix it, and credit you here if you'd like.</p><p><a class="btn" href="mailto:nehasharma.byte@gmail.com?subject=Security%20report%3A%20pod%2Fneha">Report a bug</a></p></section></div>`;
+ stand(securityPage());
 }
 
 function contact(){
  vb.innerHTML=`<div class="cx"><div class="cl">
-  <p class="lbl">POST /v1/neha · model: nyx-online</p>
-  <h3>Say hi!<br><em>Let's talk tech.</em></h3>
-  <p class="lede">Open to internships, research collaborations, talks, or just a good conversation about tech. Bonus points if you have strong opinions about p99. I'll get back to you within a day.</p>
-  <button class="mail" id="mailcp">nehasharma.byte@gmail.com<span id="mailst">copy ↗</span></button>
-  <div class="socs"><a href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Nehaa_4833" target="_blank" rel="noopener">X</a><a href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div>
-  <div class="slo"><div><b>~24h</b><span>reply target</span></div><div><b>IST</b><span>UTC+5:30</span></div><div><b>0</b><span>ghosting incidents</span></div></div>
- </div>
- <div class="chat card"><div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· writes your letter to Neha</span></div>
+  <h3>Say hi</h3>
+  <p class="lede">I'm open to internships, research collaborations, talks, or just a good conversation about tech. Bonus points if you have strong opinions about p99. Ghosting incidents so far: zero.</p>
+  <button class="mail" id="mailcp" type="button">nehasharma.byte@gmail.com<span id="mailst">copy</span></button>
+  <p class="socs"><a href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Nehaa_4833" target="_blank" rel="noopener">X</a><a href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call</a></p>
+ </div><div id="shelf"><svg class="drawn" aria-hidden="true"></svg></div>
+ <div class="chat letter"><div class="ch"><b>Your letter to me</b><span>Nyx helps you write it</span></div>
   <div class="log" id="clog" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
   <form class="say" id="cform"><input id="cin" placeholder="Messy is fine, I'll tidy it…" autocomplete="off" maxlength="2000" aria-label="Message to Nyx"><button class="btn" type="submit">Send</button></form>
@@ -398,7 +360,7 @@ function contact(){
   st.more=t=>{const was=box.value;if(was===both.own||was===both.tidy){st.msgs.push(t);both=write();box.value=mine?both.own:both.tidy;offer()}else box.value=addTo(was,t,x=>neat([x],''));sync();return box.value!==was};
   box.oninput=()=>{swap.hidden=true;sync()};sync();st.box=box;st.sync=sync;
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(`To: ${MAIL}\nSubject: ${subject}\n\n${box.value}`);copy.textContent='Copied ✓'}catch{box.focus();box.select();copy.textContent='Press Ctrl+C'}};
-  setChips(['Give me an idea','Start over']);down(card);window.nyxMood?.('happy',1600)}
+  setChips(['Give me an idea','Start over']);down(card);window.nyxMood?.('happy',1600);vb.querySelector('.thing')?.classList.add('on')} // the mailbox can't wait
  // A question she can answer herself doesn't need a letter. This is the same brain as in the other chat, loaded when the first question comes.
  const SKIP=/^(unknown|offtopic|nyxemail|contact|email|collab|huh|ok|private|others|care)$/;
  function answer(t){nyx(window.nyxThink(t).then(r=>!r.topic||SKIP.test(r.topic)||/not on my sheet|don't know that/i.test(r.text)?null:
@@ -435,25 +397,18 @@ function contact(){
  const asked=window.letterStart;window.letterStart=null; // someone already told the other Nyx what they want to say
  if(asked){st.reason=readReason(asked)||'Something else';st.msgs.push(asked);st.again=true;bub('u',asked);nyx('Let\'s write it! Who should I sign it from?')}
  else nyx('Hi! I\'m Nyx, I help Neha with her messages. What brings you here?',()=>setChips(REASONS));
+ stand(mailPage);
  chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||busy)return;st.used.push(c.textContent);handle(c.textContent,true)});
  $('cin').oninput=()=>$('cerr').textContent='';
  $('cform').onsubmit=e=>{e.preventDefault();const v=$('cin').value.trim();if(!v){$('cerr').textContent='Oops, you forgot to type something.';return}if(busy)return;$('cin').value='';handle(v)};
  $('mailcp').onclick=async()=>{try{await navigator.clipboard.writeText('nehasharma.byte@gmail.com');$('mailst').textContent='copied ✓'}catch{$('mailst').textContent='select to copy'}};
 }
 
-let curId=null;
-// Decorative text is data, never markup: escape it before it goes into innerHTML.
-const escHTML=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const vbg=b=>document.documentElement.classList.contains('dark')?b.replace(/(#[0-9a-f]{6}),transparent/gi,'$140,transparent').replace(/,#[0-9a-f]{6}$/i,',#06071a'):b;
-window.onTheme=()=>{if(STAGES[curId]?.bg&&view.classList.contains('on'))view.style.setProperty('--vbg',vbg(STAGES[curId].bg))};
 const R={projects,socials,research,writing,resume,contact,community,security};
 window.openView=id=>{
  const s=STAGES[id],r=(document.querySelector(`.ctr[data-id="${id}"]`)||$('ctrs')).getBoundingClientRect(); // Security has a page but no button
  view.style.setProperty('--ox',(r.left+r.width/2)+'px');view.style.setProperty('--oy',(r.top+r.height/2)+'px');
- curId=id;view.classList.toggle('line',!s.bg);view.style.setProperty('--vbg',s.bg?vbg(s.bg):'none');
- $('vtitle').innerHTML=s.e?`${s.t} <em>/ ${s.e}</em>`:s.t;$('vstage').innerHTML=s.bg?`<b>${s.st}</b>`:s.st;
- clear();R[id]();vb.scrollTop=0;
- const fx=$('vfx');fx.innerHTML=!s.bg?'':`<span class="big" data-t="${escHTML(s.big)}"></span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('');
+ $('vtitle').textContent=s.t;$('vstage').innerHTML=s.st;clear();R[id]();vb.scrollTop=0;
  view.classList.add('on');window.viewOpen=true;window.nyxSettle();setTimeout(window.nyxSettle,900);
 };
 window.closeView=()=>{view.classList.remove('on');window.viewOpen=false;setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},800)};

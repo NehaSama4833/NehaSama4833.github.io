@@ -10,6 +10,7 @@ I didn't want a site that only lists what I built. So this one is a project too:
 - **The things:** boxes for Projects, a flask for Research, a suitcase for the Résumé, a mailbox for Contact, a pencil for Writing, a fire for Community and a kite for Socials.
 - **Projects:** the same line, only longer. Every project has its own drawing, and each one is a hint: fuuin scans pickle files, so it's a jar of pickles.
 - **Research:** here the line draws the results. Every finished study is a small bar chart in one stroke, with the real numbers. Studies that are still running get dots until I trust them.
+- **Contact, Writing, Community, Socials:** a mailbox, a pencil that writes the line, a whole crowd around one campfire, and six kites that Nyx has to hold.
 - **Résumé:** the line is a staircase. Every step has its month and its drawing, and the last one is dotted, because it hasn't happened yet.
 - **Security:** the threat model lives at [/security/](https://nehavoc.dev/security/), linked from the pod/neha notebook.
 - **Nyx:** a robot who strolls along the line with an umbrella. She's a puppet: photos of a 3D model, cut into parts, so she's light enough for any laptop. Drag her anywhere, double-click and she goes back to her place. Click her and ask about me, or paste a job ad and she checks it line by line. Her brain is a tiny language model trained from scratch that runs in your browser. Watch her think in [her notebook](https://nehavoc.dev/projects/nyx/). How it works, and how a new version gets released: [`nyx/`](nyx/README.md).

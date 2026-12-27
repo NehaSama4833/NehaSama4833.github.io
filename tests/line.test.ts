@@ -31,11 +31,11 @@ test('Nyx is a puppet: small pictures, and no 3D engine that keeps laptops busy'
 });
 
 test('nothing on the page keeps moving where nobody can see it', () => {
-  const css = read('src/styles/site.css') + read('src/styles/home.css'); // a drifting background once painted the whole screen again and again
+  const css = ['base', 'home', 'notebook'].map((f) => read(`src/styles/${f}.css`)).join(''); // a drifting background once painted the whole screen again and again
   assert.doesNotMatch(css, /@keyframes[^{]*\{[^@]*background-position/); assert.doesNotMatch(read('index.html'), /id="stars"/);
 });
 
 test('a story for the Community page and the timeline, not the first thing people see', () => {
   for (const f of ['index.html', 'src/line.ts', 'README.md']) assert.ok(!/1[,.]?600/.test(read(f)), f);
-  assert.match(read('nyx/fact-sheet.md'), /1,600\+ members/); assert.match(read('src/app.js'), /repeat\(1600\)/);
+  assert.match(read('nyx/fact-sheet.md'), /1,600\+ members/); assert.match(read('src/more.ts'), /many = 1600/);
 });

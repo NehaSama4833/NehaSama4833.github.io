@@ -43,8 +43,8 @@
 
 <div id="nyx"><button id="nyxhit" type="button" title="Drag to move me · double-click to let me roam" aria-label="Nyx, a small robot companion. Click to ask her something, drag to move."></button></div>
 <div id="say" aria-hidden="true"></div>
-<section id="ask" class="chat card" role="dialog" aria-label="Ask Nyx" tabindex="-1" hidden>
- <div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· <span id="askspeed">runs in your browser</span></span><button id="askhow" type="button">how I work</button><button id="askclose" type="button" aria-label="Close the chat with Nyx">✕</button></div>
+<section id="ask" class="chat" role="dialog" aria-label="Ask Nyx" tabindex="-1" hidden>
+ <div class="ch"><b>nyx</b><span id="askspeed">runs in your browser</span><button id="askhow" type="button">how I work</button><button id="askclose" type="button" aria-label="Close the chat with Nyx">✕</button></div>
  <div class="log" id="asklog"></div>
  <div class="chips" id="askchips"></div>
  <form class="say" id="askform"><input id="askin" placeholder="Ask, or paste a job ad…" autocomplete="off" maxlength="6000" aria-label="Your question for Nyx"><button class="btn" type="submit">Ask</button></form>
@@ -60,9 +60,9 @@
 
 <dialog id="about" aria-labelledby="abouth"><button class="x" type="button" aria-label="Close">✕</button><img width="132" height="132" alt="Neha, smiling" loading="lazy"><h2 id="abouth">Hi, me again</h2><div id="abouttext"></div><p class="acts"><a class="btn" href="/projects/">See what I built</a><a class="btn ghost" href="mailto:nehasharma.byte@gmail.com?subject=Hi%20Neha">Say hi</a></p></dialog>
 <dialog id="mail" aria-labelledby="mailh"><button id="mailx" type="button" aria-label="Close">✕</button><h2 id="mailh">Write to me</h2><p id="mailad">nehasharma.byte@gmail.com</p><pre id="mailq" hidden></pre><div class="mailb"><button class="btn" id="mailcopy" type="button">Copy address</button><a class="btn ghost" id="mailgm" href="https://mail.google.com/" target="_blank" rel="noopener">Open Gmail ↗</a><a class="btn ghost" id="mailapp" href="mailto:nehasharma.byte@gmail.com">Mail app</a></div><button id="mailnyx" type="button">No idea what to write? Nyx will help →</button></dialog>
-<dialog id="find" aria-label="Search this site"><input id="findin" type="text" role="combobox" aria-expanded="true" aria-controls="findlist" aria-autocomplete="list" aria-label="Search pages, projects and studies" placeholder="Where to? Try plumbline, hire, dark…" autocomplete="off" spellcheck="false" maxlength="200"><ul id="findlist" role="listbox" aria-label="Results"></ul><p class="mono">↑ ↓ to move · Enter to open · Esc to close</p></dialog>
+<dialog id="find" aria-label="Search this site"><input id="findin" type="text" role="combobox" aria-expanded="true" aria-controls="findlist" aria-autocomplete="list" aria-label="Search pages, projects and studies" placeholder="Where to? Try plumbline, hire, dark…" autocomplete="off" spellcheck="false" maxlength="200"><ul id="findlist" role="listbox" aria-label="Results"></ul><p>↑ ↓ to move · Enter to open · Esc to close</p></dialog>
 
-<section id="view" aria-labelledby="vtitle"><div class="vfx" id="vfx" aria-hidden="true"></div><div class="vtop"><button class="back" id="vback">← home</button><h2 id="vtitle"></h2><span class="st" id="vstage"></span><button class="findbtn" type="button" data-find>search <kbd>Ctrl K</kbd></button></div><div class="vbody" id="vbody"></div></section>
+<section id="view" aria-labelledby="vtitle"><div class="vtop"><button class="back" id="vback">← home</button><h2 id="vtitle"></h2><span class="st" id="vstage"></span><button class="findbtn" type="button" data-find>search <kbd>Ctrl K</kbd></button></div><div class="vbody" id="vbody"></div></section>
 
 
 
