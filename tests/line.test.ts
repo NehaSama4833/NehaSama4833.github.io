@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { PAGES } from '../src/pages.ts';
-import { THINGS, draw, layout } from '../src/line.ts';
+import { draw, layout } from '../src/line.ts';
+import { THINGS } from '../src/things.ts';
 
 const at = (f: string) => new URL(`../${f}`, import.meta.url), read = (f: string) => readFileSync(at(f), 'utf8');
 

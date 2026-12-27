@@ -5,7 +5,7 @@ import TALKS_SRC from '../content/talks.json';
 import { parseRoute, routePath } from './route.ts';
 import { ITEMS, pageOf } from './pages.ts';
 import { pickSpot } from './nyx-spot.ts';
-import { spread } from './spread.ts';
+import { shelfHTML, onShelf } from './shelf.ts';
 import { NOTES } from './notes.ts';
 import { overload } from './overload.ts';
 import { rollbacks } from './peeking.ts';
@@ -18,7 +18,7 @@ import { ALSO, SKILLS, TIMELINE, ahead, month } from './career.ts';
 import { finder } from './finder.ts';
 import { mailbox } from './mail.ts';
 import { openSource } from './open-source.ts';
-import { PROJ, EXTRA, HOOK, START, RUNS, BRIEFS as B } from './catalog.ts';
+import { RUNS, BRIEFS as B } from './catalog.ts';
 import { nyxChat } from './nyx-chat.ts';
 import { lookInside } from './nyx-look.ts';
 import VERSIONS from '../nyx/versions.json';
@@ -33,12 +33,11 @@ const REPO_N=LIVE?String(LIVE.github.publicRepos):'50+';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtWhen=w=>!w?'':w.length===7?`${MON[+w.slice(5)-1]} ${w.slice(0,4)}`:w;
 const fmtDay=iso=>{const d=new Date(iso);return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`};
-// Phones, upright or sideways: Nyx stays small and docked, and Projects is a list instead of a graph.
+// Phones, upright or sideways: Nyx stays small and docked.
 const SMALL=matchMedia('(max-width:820px),(max-height:560px)');
 // "4 numbers here match the repo": counted by scripts/claims.ts every night, so it is only there when it was really checked
 const proof=name=>{const n=LIVE?.claims?.checked[name];return n?`<p class="proof">✓ ${n} ${n===1?'number':'numbers'} on this page checked against the repo, ${fmtDay(LIVE.syncedAt)}</p>`:''};
 // the notebooks where a visitor can do something: drag the slider, or talk to Nyx
-const play=n=>NOTES[n]?.toy||NOTES[n]?.lab?'<span class="try">try it</span>':'';
 const PUSH=LIVE?.github.lastPush?`last push ${fmtDay(LIVE.github.lastPush.at).replace(/ \d{4}$/,'')}`:'';
 const GIVEN=TALKS_SRC.filter(t=>t.status==='given').length;
 // the button that leads to the code, the same one everywhere
@@ -113,8 +112,8 @@ let nyxW=0,nyxH=0,told='';const measure=()=>{nyxW=nyxEl.offsetWidth;nyxH=nyxEl.o
 function moveNyx(t,steps=1){
  if(window.viewOpen&&!NP.hold)NP.hold=1;
  if(!window.viewOpen&&NP.hold===1)NP.hold=0;
- const strolls=!window.viewOpen&&!NP.hold&&!NP.pin,size=strolls?Math.max(.3,132*(+$('line').style.getPropertyValue('--size')||1)/nyxH):NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:!window.viewOpen?.66:1;
- if(strolls){let p;for(let i=0;i<steps;i++)p=LINE.stroll();NP.tx=p[0];NP.ty=p[1]-nyxH*size*.487} // on the home page she walks along the line
+ const strolls=!window.viewOpen&&!NP.hold&&!NP.pin,road=strolls?LINE:NP.hold===1&&!NP.pin&&!$('nb').classList.contains('on')&&window.nyxRoad,size=road?Math.max(.3,132*road.size/nyxH):NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:!window.viewOpen?.66:1;
+ if(road){let p;for(let i=0;i<steps;i++)p=road.step();NP.tx=p[0];NP.ty=p[1]-nyxH*size*.487} // on the home page and in Projects she walks along the line
  for(let i=0;i<steps;i++){
   NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
   const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
@@ -125,7 +124,7 @@ function moveNyx(t,steps=1){
  if(now===told)return;told=now; // standing still costs nothing
  nyxEl.style.transform=now;nyxEl.classList.toggle('strolls',strolls);say.classList.toggle('away',NP.x<0||NP.x>innerWidth); // no speech bubble without a robot
  const left=NP.x>innerWidth*.6,wide=nyxW*NP.sc;
- say.style.translate=`${Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-wide*.35-240:NP.x+wide*(strolls?.95:.3)))}px ${NP.y-nyxH*NP.sc*(strolls?.42:.55)}px`; // not left and top: moving those makes the browser lay out the page again
+ say.style.translate=`${Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-wide*.35-240:NP.x+wide*(road?.95:.3)))}px ${NP.y-nyxH*NP.sc*(road?.42:.55)}px`; // not left and top: moving those makes the browser lay out the page again
  say.style.borderRadius=left?'16px 16px 4px 16px':'16px 16px 16px 4px';
 }
 const say=$('say');let sayT;
@@ -176,7 +175,7 @@ const $=id=>document.getElementById(id);
 const view=$('view'),vb=$('vbody');
 const GH='https://github.com/NehaSama4833/';
 const STAGES={
- projects:{t:'Projects',e:'pipeline DAG',st:'stage 01 · build',bg:'radial-gradient(45vmax 45vmax at 85% 10%,#ffb8a3,transparent 70%),radial-gradient(50vmax 50vmax at 5% 95%,#cbbcff,transparent 70%),radial-gradient(35vmax 35vmax at 60% 60%,#fff0a8,transparent 70%),#f7f2ff',fx:['git log --oneline','a3f9c1 fix: p99 regression','merge branch faultline','feat: prefix-aware router','test: retry budget holds','refactor: queue core','docs: honest limitations','chore: seed everything'],big:'DAG'},
+ projects:{t:'Projects',st:'Things I broke. Each one has a notebook. Only got two minutes? Start with the <i class="star">★</i> ones.'}, // no colours and no title in two languages: this page has the new look
  socials:{t:'Socials',e:'data ingestion',st:'stage 07 · follow',bg:'radial-gradient(45vmax 45vmax at 90% 85%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffe78a,transparent 70%),radial-gradient(35vmax 35vmax at 55% 40%,#ffc9e4,transparent 70%),#f5f9ff',fx:['{"source":"github","ok":true}','INSERT INTO neha_public','schema: v1 ✓','rows/s: 0.7','{"type":"post","tag":"mlops"}','dedupe: 0 collisions','watermark: now()','null_rate: 0.00'],big:'INGEST'},
  research:{t:'Research',e:'experiment tracking',st:'stage 02 · test',bg:'radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 0%,#d8e78a,transparent 70%),radial-gradient(30vmax 30vmax at 70% 75%,#ffc0a8,transparent 70%),#f8f6ff',fx:['run_id=7f2c status=FINISHED','p = 0.031','n_seeds = 200','loss 0.412 → 0.408','hypothesis: rejected','ci95 [0.02, 0.07]','mlflow.log_metric("p99")','param batch_size=8'],big:'H₀'},
  writing:{t:'Writing',e:'observability',st:'stage 05 · watch',bg:'radial-gradient(45vmax 45vmax at 100% 100%,#d8e78a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 50% 50%,#bfe4ff,transparent 70%),#fbfaf2',fx:['level=info msg="draft saved"','alert: writer_block firing','trace_id=9d1e span=intro','scrape_interval: 15s','up{job="blog"} 1','latency_ms=420','level=warn msg="too many em dashes"','rate(words[5m])'],big:'LOGS'},
@@ -186,66 +185,13 @@ const STAGES={
  contact:{t:'Contact',e:'inference endpoint',st:'stage 04 · serve',bg:'radial-gradient(45vmax 45vmax at 0% 0%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 100%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 60% 30%,#d9ccff,transparent 70%),#f6f7ff',fx:['HTTP/1.1 200 OK','content-type: text/human','x-reply-p99: 24h','retry-after: never','POST /v1/neha','x-powered-by: curiosity','connection: keep-alive','x-nyx: online'],big:'PING'}
 };
 let timers=[];const later=(f,ms)=>timers.push(setInterval(f,ms));
-const clear=()=>{timers.forEach(clearInterval);timers=[]};
+const clear=()=>{timers.forEach(clearInterval);timers=[];window.nyxRoad?.stop();window.nyxRoad=null};
 
 function projects(){
  const fresh=(LIVE?.github.portfolio||[]).filter(r=>!window.hasNote?.(r.name)&&r.name.toLowerCase()!=='nehasama4833.github.io'&&r.url.startsWith('https://github.com/NehaSama4833/')).slice(0,4);
- vb.innerHTML='<div id="graph"><svg aria-hidden="true"></svg></div><p class="ghint">Pick any bubble to open my notes on it. Only got two minutes? Start with the ones marked <b>★</b></p>'+(fresh.length?`<aside class="fresh card" aria-label="New projects from GitHub"><p class="lbl">fresh from GitHub · added automatically</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?`<span>${escHTML(r.description)}</span>`:''}<small class="mono">${escHTML([r.language,'updated '+fmtDay(r.updated)].filter(Boolean).join(' · '))}</small></a>`).join('')}<p class="mono note">notebook coming when it's ready</p></aside>`:'');
- const g=$('graph'),svg=g.querySelector('svg');
- g.insertAdjacentHTML('beforeend','<button class="nd hub" tabindex="-1" style="left:50%;top:50%">neha</button>');
- function layout(){
-  g.querySelectorAll('.nd:not(.hub),.branch').forEach(n=>n.remove());
-  const list=SMALL.matches;g.classList.toggle('list',list);
-  if(list){ // no room to scatter 13 bubbles on a phone, so each group becomes a branch you can scroll
-   svg.innerHTML='';
-   g.insertAdjacentHTML('beforeend',PROJ.map(cl=>`<div class="branch" style="--cc:${cl.cc}"><span class="nd cl">${cl.c}</span>${cl.items.map(it=>`<button class="nd${START.includes(it[0])?' first':''}" data-r="${it[0]}">${it[0]}<small>${HOOK[it[0]]||''}</small>${play(it[0])}</button>`).join('')}</div>`).join('')+'<div class="branch"><button class="nd self" data-r="pod-neha">pod/neha<small>this website · you are here</small></button></div>');
-   return;
-  }
-  const W=g.clientWidth,H=g.clientHeight,cx=W*.47,cy=H*.5,R=Math.min(W*.27,H*.3),r=Math.min(W*.17,H*.27);
-  const ang=[Math.PI*1.03,-Math.PI*.3,Math.PI*.32],nodes=[];
-  const add=(x,y,html,line)=>{g.insertAdjacentHTML('beforeend',html);const n={x,y,line,el:g.lastElementChild};nodes.push(n);return n};
-  PROJ.forEach((cl,ci)=>{
-   const a=ang[ci],x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
-   const group=add(x,y,`<span class="nd cl" style="--cc:${cl.cc};animation-delay:${.15+ci*.1}s,${ci}s">${cl.c}</span>`,n=>`<path class="c" d="M${cx},${cy} Q${(cx+n.x)/2},${(cy+n.y)/2-30} ${n.x},${n.y}"/>`);
-   const n=cl.items.length,spread=Math.PI*(n>4?1.25:.95);
-   cl.items.forEach((it,i)=>{
-    const b=a-spread/2+spread*(n===1?.5:i/(n-1)),px=Math.max(70,Math.min(W-70,x+Math.cos(b)*r)),py=Math.max(30,Math.min(H-30,y+Math.sin(b)*r*.9));
-    add(px,py,`<button class="nd${START.includes(it[0])?' first':''}" data-r="${it[0]}" style="animation-delay:${.5+ci*.15+i*.06}s,${(i+ci)*.7}s">${it[0]}<small>${HOOK[it[0]]||cl.c.toLowerCase()}</small>${play(it[0])}</button>`,n=>`<path d="M${group.x},${group.y} L${n.x},${n.y}" style="animation-delay:${.4+i*.08}s"/>`);
-   });
-  });
-  add(Math.min(W-100,W*.88),H*.5,'<button class="nd self" data-r="pod-neha" style="animation-delay:.9s,1.4s">pod/neha<small>this website · you are here</small></button>',n=>`<path class="self" d="M${cx},${cy} Q${(cx+n.x)/2},${cy+40} ${n.x},${n.y}"/>`);
-  // on smaller windows some would overlap: nudge those apart, around the hub and the GitHub card
-  const o=g.getBoundingClientRect(),still=[g.querySelector('.hub'),vb.querySelector('.fresh')].filter(Boolean).map(el=>{const q=el.getBoundingClientRect();return {x:(q.left+q.right)/2-o.left,y:(q.top+q.bottom)/2-o.top,w:el.offsetWidth,h:el.offsetHeight,fixed:true}});
-  spread([...nodes.map(n=>({x:n.x,y:n.y,w:n.el.offsetWidth,h:n.el.offsetHeight})),...still],W,H).slice(0,nodes.length).forEach(({x,y},i)=>{const n=nodes[i];n.x=x;n.y=y;n.el.style.left=x+'px';n.el.style.top=y+'px'});
-  svg.innerHTML=nodes.map(n=>n.line(n)).join('');
- }
- layout();const ro=new ResizeObserver(layout);ro.observe(g);timers.push({ro});
- const FLAT=PROJ.flatMap((cl,ci)=>cl.items.map((it,i)=>({ci,i,cl,it})));
- function openProj(k){
-  const {cl,it}=FLAT[k],[name,desc,stat,arch]=it,[q,lim]=EXTRA[name]||['',''];
-  let pv=$('pv');if(!pv){vb.insertAdjacentHTML('beforeend','<section id="pv" aria-label="Project"></section>');pv=$('pv')}
-  pv.style.setProperty('--pc',cl.cc);
-  pv.innerHTML=`<div class="pvh"><div><p class="pvm"><button class="back" id="pvb">← all projects</button><span class="pill" style="background:${cl.cc}">${cl.c}</span><span class="mono">${String(k+1).padStart(2,'0')} / ${FLAT.length}</span></p>
-   <h3>${name}</h3><p class="pvd">${desc}</p>${REPO(name)}</div>
-   <div class="pvq"><p class="lbl">the question</p><blockquote>${q}</blockquote><p class="lbl">the finding</p><p class="find">${stat}</p></div></div>
-   <div class="pipe" id="pipe"><svg id="pipesvg" aria-hidden="true"></svg>${arch.map((st,i)=>{const [a,b]=st.split('|');return `<div class="stp" style="animation-delay:${.15+i*.12}s"><span class="sn">${String(i+1).padStart(2,'0')}</span><b>${a}</b><span>${b||''}</span></div>`}).join('')}</div>
-   <div class="pvf"><p class="lim"><b>Honest limits.</b> ${lim}</p><div class="pvn"><button class="btn ghost" id="pvp">← prev</button><button class="btn ghost" id="pvn">next →</button></div></div>`;
-  requestAnimationFrame(()=>pv.classList.add('on'));
-  const pipe=$('pipe'),sv=$('pipesvg');
-  const wire=()=>{const pr=pipe.getBoundingClientRect(),cs=[...pipe.querySelectorAll('.stp')].map(c=>c.getBoundingClientRect());let h='';
-   for(let i=0;i<cs.length-1;i++){const a=cs[i],b=cs[i+1];let d;
-    if(Math.abs(a.top-b.top)<20){const x1=a.right-pr.left,y=a.top+a.height/2-pr.top,x2=b.left-pr.left;d=`M${x1},${y} C${x1+30},${y} ${x2-30},${y} ${x2},${y}`}
-    else{const x1=a.left+a.width/2-pr.left,y1=a.bottom-pr.top,x2=b.left+b.width/2-pr.left,y2=b.top-pr.top;d=`M${x1},${y1} C${x1},${y1+20} ${x2},${y2-20} ${x2},${y2}`}
-    h+=`<path class="wire" d="${d}"/><path class="flow" d="${d}"/>`+[0,1,2].map(j=>`<circle r="4" class="pk"><animateMotion dur="1.8s" begin="${j*.6}s" repeatCount="indefinite" path="${d}"/></circle>`).join('')}
-   sv.innerHTML=h};
-  const ro=new ResizeObserver(wire);ro.observe(pipe);setTimeout(wire,700);
-  $('pvb').onclick=()=>{pv.classList.remove('on');ro.disconnect()};
-  $('pvp').onclick=()=>{ro.disconnect();openProj((k-1+FLAT.length)%FLAT.length)};
-  $('pvn').onclick=()=>{ro.disconnect();openProj((k+1)%FLAT.length)};
-  window.nyxSay?.({plumbline:'The flagship. Benchmarks lie; this proves it.',flowguard:'My bodyguard, basically.',fuuin:'Never unpickle strangers.',regress:'Seed noise is not a regression.'}[name]||name+'. One of my favourites.');
- }
- g.addEventListener('click',e=>{const n=e.target.closest('.nd[data-r]');if(!n)return;
-  window.hasNote(n.dataset.r)?window.go('projects',n.dataset.r):openProj(FLAT.findIndex(f=>f.it[0]===n.dataset.r))});
+ vb.innerHTML=shelfHTML()+(fresh.length?`<aside class="fresh" aria-label="New projects from GitHub"><p>Fresh from GitHub, no notebook yet:</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?` <span>${escHTML(r.description)}</span>`:''}</a>`).join('')}</aside>`:'');
+ const hint=$('vstage').innerHTML;
+ window.nyxRoad=onShelf($('shelf'),vb,matchMedia('(prefers-reduced-motion:reduce)').matches,found=>{found?$('vstage').textContent=found:$('vstage').innerHTML=hint},by=>{if(window.nyxRoad)window.NP.y+=by}); // she scrolls along with the page
 }
 
 const DATES=['2025-11-01','2026-01-12','2026-01-12','2026-02-01','2026-02-08','2026-02-09','2026-02-19','2026-03-07','2026-03-17','2026-03-27','2026-03-27','2026-03-27','2026-04-20','2026-04-29','2026-05-15','2026-06-03','2026-07-23','2026-07-30','2026-08-01','2026-08-10','2026-08-13','2026-09-06','2026-10-14',...Array(11).fill('2026-10-31'),...Array(10).fill('2026-11-06'),'2026-11-13','2026-11-14','2026-12-18'];
@@ -502,16 +448,16 @@ let curId=null;
 // Decorative text is data, never markup: escape it before it goes into innerHTML.
 const escHTML=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vbg=b=>document.documentElement.classList.contains('dark')?b.replace(/(#[0-9a-f]{6}),transparent/gi,'$140,transparent').replace(/,#[0-9a-f]{6}$/i,',#06071a'):b;
-window.onTheme=()=>{if(curId&&view.classList.contains('on'))view.style.setProperty('--vbg',vbg(STAGES[curId].bg))};
+window.onTheme=()=>{if(STAGES[curId]?.bg&&view.classList.contains('on'))view.style.setProperty('--vbg',vbg(STAGES[curId].bg))};
 const R={projects,socials,research,writing,resume,contact,community,security};
 window.openView=id=>{
  const s=STAGES[id],r=(document.querySelector(`.ctr[data-id="${id}"]`)||$('ctrs')).getBoundingClientRect(); // Security has a page but no button
  view.style.setProperty('--ox',(r.left+r.width/2)+'px');view.style.setProperty('--oy',(r.top+r.height/2)+'px');
- curId=id;view.style.setProperty('--vbg',vbg(s.bg));
- $('vtitle').innerHTML=`${s.t} <em>/ ${s.e}</em>`;$('vstage').innerHTML=`<b>${s.st}</b>`;
+ curId=id;view.classList.toggle('line',!s.bg);view.style.setProperty('--vbg',s.bg?vbg(s.bg):'none');
+ $('vtitle').innerHTML=s.e?`${s.t} <em>/ ${s.e}</em>`:s.t;$('vstage').innerHTML=s.bg?`<b>${s.st}</b>`:s.st;
  clear();R[id]();vb.scrollTop=0;
- const fx=$('vfx');fx.innerHTML=`<span class="big" data-t="${escHTML(s.big)}"></span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('');
- view.classList.add('on');window.viewOpen=true;;window.nyxSettle();setTimeout(window.nyxSettle,900);
+ const fx=$('vfx');fx.innerHTML=!s.bg?'':`<span class="big" data-t="${escHTML(s.big)}"></span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('');
+ view.classList.add('on');window.viewOpen=true;window.nyxSettle();setTimeout(window.nyxSettle,900);
 };
 window.closeView=()=>{view.classList.remove('on');window.viewOpen=false;setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},800)};
 $('vback').onclick=()=>window.up();
