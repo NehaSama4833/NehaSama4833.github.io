@@ -85,15 +85,23 @@ function textBoxes(el){
  while(walk.nextNode())if(walk.currentNode.data.trim()){range.selectNodeContents(walk.currentNode);out.push(...range.getClientRects())}
  return out.filter(visible);
 }
+// what she shouldn't stand on, in whatever is open right now
+function around(){
+ const layer=$('nb').classList.contains('on')?$('nb'):$('rb')&&!$('rb').hidden?$('rbp'):$('view');
+ return {buttons:[...layer.querySelectorAll('button,a,input'),...document.querySelectorAll('#ctl button')].map(b=>b.getBoundingClientRect()).filter(visible),text:[...layer.children].filter(c=>c.id!=='vfx').flatMap(textBoxes)};
+}
 function settle(){
  // while someone is chatting with her she stands next to the panel, or on top of it on a phone
  const panel=chat.box();NP.tuck=(!!window.viewOpen||!!panel)&&SMALL.matches;
  if(panel){NP.tuck?goTo(44,panel.top-34,2,true):goTo(panel.left-nyxEl.offsetWidth*.52,innerHeight-nyxEl.offsetHeight*.62,2,true);return} // 2: stays until the chat closes
  if(NP.pin===2||(NP.tuck&&!NP.pin))[NP.tx,NP.ty]=corner();
+ if(NP.pin===2&&window.viewOpen&&!SMALL.matches){ // parked: the corner without words. She stays where she sat if that's still free
+  const {buttons,text}=around(),hit=$('nyxhit'),[x,y]=corner(),at=(x,y)=>({x,y}),low=innerHeight-60,mid=innerHeight*.5;
+  const seat=pickSpot([...(NP.seat?[NP.seat]:[]),at(x,y),at(44,low),at(44,mid),at(innerWidth-44,mid),at(44,innerHeight*.3)],hit.offsetWidth*.5+12,hit.offsetHeight*.5,buttons,text);
+  NP.seat=seat;NP.tx=seat.x;NP.ty=seat.y}
+ else NP.seat=null;
  if(!window.viewOpen||NP.tuck||NP.pin)return;
- const layer=$('nb').classList.contains('on')?$('nb'):$('rb')&&!$('rb').hidden?$('rbp'):$('view'),hit=$('nyxhit');
- const buttons=[...layer.querySelectorAll('button,a,input'),...document.querySelectorAll('#ctl button')].map(b=>b.getBoundingClientRect()).filter(visible);
- const text=[...layer.children].filter(c=>c.id!=='vfx').flatMap(textBoxes);
+ const {buttons,text}=around(),hit=$('nyxhit');
  const xs=[80,innerWidth-80,innerWidth*.47,...Array.from({length:17},(_,i)=>80+i*(innerWidth-160)/16)],ys=[innerHeight-140,innerHeight*.7,innerHeight*.62,innerHeight*.53,innerHeight*.45,innerHeight*.37,innerHeight*.3];
  const spot=pickSpot(ys.flatMap(y=>xs.map(x=>({x,y}))),hit.offsetWidth+36,hit.offsetHeight+8,buttons,text,.12);
  if(spot){goTo(spot.x,spot.y,1);return}
@@ -307,7 +315,7 @@ function runChart(runs,day,when){
  <div class="plot" id="runplot" tabindex="0" role="group" aria-label="The last ${runs.length} runs. Left and right arrow keys go through them one by one.">${ticks.map(t=>`<i class="gl" style="bottom:${t/top*100}%"><b>${t}</b></i>`).join('')}<div class="cols">${runs.map((r,i)=>`<span class="col ${r.result==='passed'?r.trigger:'off'}" data-i="${i}"><i style="height:${Math.max(2,r.seconds/top*100)}%"></i></span>`).join('')}</div></div>
  <div class="xax mono"><span>${day(runs[0].at)}</span><span>${runs.length} runs</span><span>${day(runs.at(-1).at)}</span></div>
  <div class="leg"><span class="nightly">nightly</span><span class="push">after a change</span>${off?'<span class="off">cancelled or failed</span>':''}</div>
- <table class="sr"><caption>Pipeline runs</caption><tr><th>When</th><th>Why</th><th>Result</th></tr>${runs.map(r=>`<tr><td>${when(r.at)}</td><td>${RAN[r.trigger]}</td><td>${ENDED[r.result]} ${r.seconds} seconds</td></tr>`).join('')}</table></div>`;
+ <div class="sr"><table><caption>Pipeline runs</caption><tr><th>When</th><th>Why</th><th>Result</th></tr>${runs.map(r=>`<tr><td>${when(r.at)}</td><td>${RAN[r.trigger]}</td><td>${ENDED[r.result]} ${r.seconds} seconds</td></tr>`).join('')}</table></div></div>`;
 }
 // point at a column, tap it, or use the arrow keys, and the line above the chart tells you about that run
 function readRunsWith(runs,when){

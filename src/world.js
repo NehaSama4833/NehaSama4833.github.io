@@ -82,12 +82,12 @@ export function world({ canvas, links, reduce, onReady, onPoint }) {
   let GAP = .66, WIDE = 1.35;
   const target = (n) => { const o = hover >= 0 ? hover : rest; let y = 0; for (let k = 0; k < n; k++) y -= k + 1 === Math.max(1, o) ? WIDE : GAP; return y + (GAP * 5 + WIDE) / 2; };
   function size() { // the stack always fits the empty space the page leaves for it
-    W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; slot.style.top = innerWidth <= 820 ? `${Math.round(document.querySelector('header').getBoundingClientRect().bottom + 10)}px` : ''; const b = slot.getBoundingClientRect(); r.setPixelRatio(Math.min(devicePixelRatio, sharp)); r.setSize(W, H, false);
+    W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; slot.style.top = innerWidth <= 820 ? `${Math.round(document.querySelector('.hello').getBoundingClientRect().bottom + 10)}px` : ''; const b = slot.getBoundingClientRect(); r.setPixelRatio(Math.min(devicePixelRatio, sharp)); r.setSize(W, H, false);
     const wide = SIZE * Math.SQRT2 * 1.02, flat = SIZE * Math.SQRT2 * Math.sin(.52) + .5; let u = wide / b.width; // u: world units in one pixel
     GAP = Math.max(.6, Math.min(1.15, ((b.height * u - flat) / Math.cos(.52)) / 7)); WIDE = GAP * 2; u = Math.max(u, (flat + GAP * 7 * Math.cos(.52)) / b.height); // a tall, narrow phone gets more air between the layers
     cam.left = -(b.left + b.width / 2) * u; cam.right = cam.left + W * u; cam.top = (b.top + b.height / 2) * u; cam.bottom = cam.top - H * u; cam.near = -40; cam.far = 60; cam.updateProjectionMatrix(); board.position.y = -(GAP * 5 + WIDE) / 2 - .42;
   }
-  const ro = new ResizeObserver(size); ro.observe(canvas); ro.observe(slot); ro.observe(document.querySelector('header')); size();
+  const ro = new ResizeObserver(size); ro.observe(canvas); ro.observe(slot); ro.observe(document.querySelector('.hello')); size();
   function place() { // every name stands next to its layer, but never closer to the next one than a thumb needs
     const want = layers.map((l) => { p.set(SIZE / 2 - .05 - l.open * .22, l.y, SIZE / 2 - .05 + l.open * .22).applyMatrix4(all.matrixWorld).project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }), ys = want.map(([, y]) => y);
     for (let n = 1; n < ys.length; n++) ys[n] = Math.max(ys[n], ys[n - 1] + 37);
