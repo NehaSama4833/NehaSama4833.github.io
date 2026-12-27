@@ -27,7 +27,7 @@
 
 # ---------- who Neha is ----------
 [about] who Neha is > resume
-fact: Neha Sharma is a computer engineering student
+fact: Neha Sharma is a Computer Science and Engineering student
 fact: She works on ML infrastructure
 fact: She is open to internships
 ask: what (should|must|do|can|would) (i|we|people|anyone) (need to |have to |want to |)know about (neha|her|neha sharma)
@@ -52,7 +52,7 @@ say: {1} {2} {3}
 say: That's my human! {1} {2}
 
 [college] her college > resume
-fact: Neha Sharma is a computer engineering student
+fact: Neha Sharma is a Computer Science and Engineering student
 fact: Her college is affiliated
 ask: (college|university|institute|school|course|degree|branch) of (neha|her|neha sharma)
 ask: (where|which college) is {S} doing (her|) (engineering|degree|graduation|btech|b tech|be)
@@ -162,7 +162,7 @@ say: {1} {2} Write to her and tell her what the role is about.
 say: She is! {1} {2} An email to her is the quickest way in.
 
 [where] where she is > contact
-fact: Neha Sharma is a computer engineering student
+fact: Neha Sharma is a Computer Science and Engineering student
 fact: Her time zone is
 clock: yes
 ask: where is {S} (from|based|located|living|right now|at|staying|)
@@ -1418,7 +1418,7 @@ say: That's where my sheet ends. Neha knows the rest of the story.
 [do:fit] job check > contact
 fact: Her stack
 fact: She is looking for a 3 to 6 month
-fact: Neha Sharma is a computer engineering student
+fact: Neha Sharma is a Computer Science and Engineering student
 fact: She is in the class of
 fact: Her CGPA is
 plain: Tell me what the job needs, like the tools, the months and the city. I'll check it against my sheet.

@@ -34,7 +34,7 @@ function study(name: string): string {
 }
 const MAIL = link('mailto:nehasharma.byte@gmail.com', 'nehasharma.byte@gmail.com'), PDF = link('/Neha-Sharma-Resume.pdf', 'one-page résumé (PDF)');
 const TEXT: Record<string, () => string> = {
-  home: () => `<p>I'm a computer engineering student in Pune. I build ML systems, break them on purpose and write down what happened.</p><p><b>I'm looking for a 3 to 6 month internship from May or June 2027.</b> Here's my ${PDF}, or write to ${MAIL}.</p><h2>Projects</h2>${projects()}<h2>Research</h2>${studies()}<h2>More</h2>${list(PAGES.filter((p) => p.view && !p.item && !['projects', 'research'].includes(p.view)).map((p) => link(p.path, p.title.split(' · ')[0]!)))}`,
+  home: () => `<p>I'm a Computer Science and Engineering student in Pune. I build ML systems, break them on purpose and write down what happened.</p><p><b>I'm looking for a 3 to 6 month internship from May or June 2027.</b> Here's my ${PDF}, or write to ${MAIL}.</p><h2>Projects</h2>${projects()}<h2>Research</h2>${studies()}<h2>More</h2>${list(PAGES.filter((p) => p.view && !p.item && !['projects', 'research'].includes(p.view)).map((p) => link(p.path, p.title.split(' · ')[0]!)))}`,
   projects, research: studies,
   writing: () => list(facts('writing')),
   resume: () => `<p>Get it as a ${PDF}.</p><h2>Timeline</h2>${list(TIMELINE.map((x) => `${month(x.when)}: ${x.to ? link(x.to, esc(x.what)) : esc(x.what)}. ${esc(x.more)}`))}<p>${esc(ALSO)}.</p><h2>About me</h2>${list(facts('who Neha is', 'certifications', 'skills', 'open source', 'talks', 'community'))}`,
@@ -53,7 +53,7 @@ export function text(page: Page): string {
 // what a search engine should know, in the words it understands (schema.org)
 export function data(page: Page): object[] {
   const neha = { '@type': 'Person', '@id': `${SITE}/#neha`, name: 'Neha Sharma', url: `${SITE}/` }, url = SITE + page.path;
-  if (!page.view) return [{ '@context': 'https://schema.org', '@type': 'ProfilePage', url, mainEntity: { ...neha, description: page.description, jobTitle: 'Computer engineering student', affiliation: { '@type': 'CollegeOrUniversity', name: 'Nutan Maharashtra Institute of Engineering and Technology' }, homeLocation: { '@type': 'Place', name: 'Pune, India' }, knowsAbout: ['MLOps', 'ML infrastructure', 'LLM serving', 'Kubernetes', 'AI security'], sameAs: LINKS.map(([, href]) => href) } }];
+  if (!page.view) return [{ '@context': 'https://schema.org', '@type': 'ProfilePage', url, mainEntity: { ...neha, description: page.description, jobTitle: 'Computer Science and Engineering student', affiliation: { '@type': 'CollegeOrUniversity', name: 'Nutan Maharashtra Institute of Engineering and Technology' }, homeLocation: { '@type': 'Place', name: 'Pune, India' }, knowsAbout: ['MLOps', 'ML infrastructure', 'LLM serving', 'Kubernetes', 'AI security'], sameAs: LINKS.map(([, href]) => href) } }];
   const trail = [PAGES[0]!, PAGES.find((p) => p.view === page.view && !p.item)!, ...(page.item ? [page] : [])];
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title.replace(/ · Neha Sharma$/, ''), item: SITE + p.path })) };
   if (!page.item) return [crumbs];

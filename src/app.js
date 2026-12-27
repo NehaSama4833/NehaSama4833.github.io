@@ -354,13 +354,13 @@ function resume(){
  vb.innerHTML=`<div class="mc"><div class="mcl">
  <div class="card"><div class="mctop"><div class="who"><img src="/me.jpg" width="88" height="88" alt="Neha, smiling" decoding="async"><div><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span></div></div>
  <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><button class="btn ghost" id="cvjob" type="button">Check your job ad with Nyx</button><p class="lbl">one page · no phone number, bots read this too</p></div></div>
- <dl><dt>architecture</dt><dd>Computer engineering student at NMIET, Pune</dd>
+ <dl><dt>architecture</dt><dd>Computer Science and Engineering student at NMIET, Pune</dd>
  <dt>trained on</dt><dd>${REPO_N} public repos and a lot of late nights</dd>
  <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
  <dt>deployed at</dt><dd>AWS Student Builder Group leader · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
  <dt>known limitations</dt><dd>Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
  <div class="card spec">
-  <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9</em><span>as of 2nd year</span><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
+  <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Science and Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9</em><span>as of 2nd year</span><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
   ${OSS.length?`<div class="blk"><p class="lbl">open source</p>${OSS.map(o=>`<a href="${o.to}" target="_blank" rel="noopener"><b>${o.name}&nbsp;↗</b></a><span>${o.what}</span>`).join('')}</div>`:''}
   <div class="blk"><p class="lbl">talks</p><b>From Notebook to Production</b><span>AWKUM, Pakistan · 2026</span><b style="margin-top:8px">AI for school students</b><span>Auxilium Convent</span><b style="margin-top:8px">Our own meetups</b><span>AWS Student Builder Group</span></div>
   <div class="blk wide"><p class="lbl">stack</p><div class="tags">${SKILLS.map(([t,p])=>p.length?`<button type="button" aria-expanded="false" data-skill="${t}">${t}</button>`:`<span>${t}</span>`).join('')}</div><p class="where" id="where" aria-live="polite">Click one, I'll show you where I used it.</p></div>

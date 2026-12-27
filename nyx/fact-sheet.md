@@ -9,7 +9,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Change a line and her answer changes with it. A brand new line needs a lesson first: see README.md in this folder.
 
 ## who Neha is
-- Neha Sharma is a computer engineering student at Nutan Maharashtra Institute of Engineering and Technology (NMIET) in Pune, India.
+- Neha Sharma is a Computer Science and Engineering student at Nutan Maharashtra Institute of Engineering and Technology (NMIET) in Pune, India.
 - Her college is affiliated with Savitribai Phule Pune University (SPPU).
 - She is in the class of 2028.
 - Her CGPA is 9 (as of her second year).

@@ -329,7 +329,7 @@ export function fit(message: string, now: Date, sheet: Sheet): Worked | null {
   if (sheet.student) {
     const degree = /\b(bachelor|b\.?\s?tech|b\.e\b|be\s?\/|b\.?\s?sc|undergrad\w*|degree)/.test(text);
     if (!degree && /\b(ph\.?\s?d|doctora\w+|master's|masters|m\.?\s?tech|m\.?\s?sc|post-?\s?graduates?|mba)\b/.test(text)) check(sheet.student, "a master's or PhD", null, still, `You asked for a master's or PhD. ${start(still)}.`);
-    else if ((degree && ok) || /\b(pursuing|enrolled|currently studying|undergrad\w*|final.year|pre-?final|students?)\b/.test(text)) check(sheet.student, 'a student', true, `computer engineering${sheet.classOf ? `, class of ${sheet.classOf}` : ''}`);
+    else if ((degree && ok) || /\b(pursuing|enrolled|currently studying|undergrad\w*|final.year|pre-?final|students?)\b/.test(text)) check(sheet.student, 'a student', true, `Computer Science and Engineering${sheet.classOf ? `, class of ${sheet.classOf}` : ''}`);
     else if (degree) check(sheet.student, 'a degree', null, still);
     const years = /(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?(?:years?|yrs?)\b[^.;\n]{0,45}?\bexp(?:erience|\b)|\bexp(?:erience|\b)[^.;\n\d]{0,20}(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?(?:years?|yrs?)\b/.exec(text), n = Number(years?.[1] ?? years?.[2] ?? 0);
     if (years && n) check(sheet.student, `${many(n, 'year')} of experience`, null, still, `You asked for ${many(n, 'year')} of experience. ${start(still)}.`);

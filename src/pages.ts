@@ -10,14 +10,14 @@ const plain = (html: string): string => html.replace(/<[^>]+>/g, '').replace(/\s
 const SECTIONS: Record<string, [title: string, description: string]> = {
   projects: ['Projects', `${PROJ.flatMap(({ items }) => items).length + 1} projects on LLM serving, AI security and MLOps. Each one has a hand-drawn notebook with a diagram, the results and what it can't tell you.`],
   research: ['Research', 'Small, reproducible studies about ML systems. Does batch size change a prediction? Can you trust a seed? Every number comes from a public repo.'],
-  resume: ['Résumé', 'Computer engineering student at NMIET, Pune, class of 2028. Looking for a 3 to 6 month internship from May or June 2027. Download the one-page PDF.'],
+  resume: ['Résumé', 'Computer Science and Engineering student at NMIET, Pune, class of 2028. Looking for a 3 to 6 month internship from May or June 2027. Download the one-page PDF.'],
   contact: ['Contact', 'Internships, research, talks or just a good argument about p99. Nyx, my robot, helps you write the message.'],
   writing: ['Writing', 'What I have written, what I am working on, and a live look at the pipeline that publishes this site every night.'],
   community: ['Community', 'I lead the AWS Student Builder Group at my college, mentor juniors and speak about MLOps.'],
   socials: ['Socials', 'GitHub, LinkedIn, X, Sessionize, Medium and email. Everywhere you can find me.'],
   security: ['Security', 'The threat model of this website: what I protect, what could go wrong and what is still open.'],
 };
-const HOME: Page = { view: null, item: null, path: '/', title: 'Neha Sharma · ML infrastructure, LLM serving and AI security', description: 'Neha Sharma is a computer engineering student in Pune who builds and breaks ML systems. Looking for an internship from May 2027. A portfolio built like an MLOps system, with a robot called Nyx.' };
+const HOME: Page = { view: null, item: null, path: '/', title: 'Neha Sharma · ML infrastructure, LLM serving and AI security', description: 'Neha Sharma is a Computer Science and Engineering student in Pune who builds and breaks ML systems. Looking for an internship from May 2027. A portfolio built like an MLOps system, with a robot called Nyx.' };
 
 export const ITEMS: Record<string, readonly string[]> = { ...Object.fromEntries(Object.keys(SECTIONS).map((view) => [view, []])), projects: [...PROJ.flatMap(({ items }) => items.map(([name]) => name)), 'pod-neha'], research: RUNS.map(([name]) => name) };
 
