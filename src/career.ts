@@ -1,20 +1,22 @@
 // The timeline and the skills on the Résumé page. Only things that really happened, with the month they happened in.
 // Nothing that is still ahead belongs here, except the internship (tests/career.test.ts keeps it that way).
-export type Step = { when: string; kind: 'lead' | 'talk' | 'build' | 'open source' | 'next'; what: string; more: string; to?: string };
+export type Step = { when: string; kind: 'lead' | 'talk' | 'build' | 'open source' | 'next'; what: string; more: string; to?: string; art: string }; // art: its drawing (src/cv.ts)
 
 export const TIMELINE: Step[] = [ // newest first
-  { when: '2027-05', kind: 'next', what: 'An internship. Maybe yours?', more: '3 to 6 months, from May or June', to: '/contact/' },
-  { when: '2026-12', kind: 'open source', what: 'Opened my first llm-d pull request', more: 'a docs fix: why your dashboard panels stay empty', to: 'https://github.com/llm-d/llm-d/pull/3285' },
-  { when: '2026-11', kind: 'talk', what: 'Taught MLOps to college students', more: 'From Notebook to Production, AWKUM, Pakistan', to: '/community/' },
-  { when: '2026-11', kind: 'build', what: '7 finished studies and a guard for AI agents', more: 'every one with tests and its honest limits', to: '/research/' },
-  { when: '2026-10', kind: 'build', what: 'plumbline and the LLM serving simulators', more: 'benchmarks said 1.3 s, the truth was 18.5 s', to: '/projects/plumbline/' },
-  { when: '2026-09', kind: 'build', what: 'promptsentinel, a firewall for LLMs', more: '10 phases, runs with docker compose', to: '/projects/promptsentinel/' },
-  { when: '2026-08', kind: 'build', what: 'behavioral-autoscaler', more: 'game servers that start before the players arrive', to: '/projects/behavioral-autoscaler/' },
-  { when: '2026-07', kind: 'build', what: 'First MLOps pipeline', more: 'train, deploy, benchmark, retrain', to: 'https://github.com/NehaSama4833/mlops-titanic-pipeline' },
-  { when: '2026-02', kind: 'lead', what: 'Started an AWS Cloud Club at my college', more: 'zero members then, 1,600+ now. It is called AWS Student Builder Group today', to: '/community/' },
-  { when: '2026-01', kind: 'build', what: 'First apps on AWS', more: 'a static site, then a to-do app', to: 'https://github.com/NehaSama4833/todo-app-on-aws' },
-  { when: '2025-11', kind: 'build', what: 'Sarthi, my first Android app, on GitHub', more: 'where all of this started', to: 'https://github.com/NehaSama4833/Sarthi' },
+  { when: '2027-05', kind: 'next', art: 'door', what: 'An internship. Maybe yours?', more: '3 to 6 months, from May or June', to: '/contact/' },
+  { when: '2026-12', kind: 'open source', art: 'puzzle', what: 'Opened my first llm-d pull request', more: 'a docs fix: why your dashboard panels stay empty', to: 'https://github.com/llm-d/llm-d/pull/3285' },
+  { when: '2026-11', kind: 'talk', art: 'mic', what: 'Taught MLOps to college students', more: 'From Notebook to Production, AWKUM, Pakistan', to: '/community/' },
+  { when: '2026-11', kind: 'build', art: 'flask', what: '7 finished studies and a guard for AI agents', more: 'every one with tests and its honest limits', to: '/research/' },
+  { when: '2026-10', kind: 'build', art: 'plumb', what: 'plumbline and the LLM serving simulators', more: 'benchmarks said 1.3 s, the truth was 18.5 s', to: '/projects/plumbline/' },
+  { when: '2026-09', kind: 'build', art: 'tower', what: 'promptsentinel, a firewall for LLMs', more: '10 phases, runs with docker compose', to: '/projects/promptsentinel/' },
+  { when: '2026-08', kind: 'build', art: 'pad', what: 'behavioral-autoscaler', more: 'game servers that start before the players arrive', to: '/projects/behavioral-autoscaler/' },
+  { when: '2026-07', kind: 'build', art: 'pipe', what: 'First MLOps pipeline', more: 'train, deploy, benchmark, retrain', to: 'https://github.com/NehaSama4833/mlops-titanic-pipeline' },
+  { when: '2026-02', kind: 'lead', art: 'match', what: 'Started an AWS Cloud Club at my college', more: 'zero members then, 1,600+ now. It is called AWS Student Builder Group today', to: '/community/' },
+  { when: '2026-01', kind: 'build', art: 'cloud', what: 'First apps on AWS', more: 'a static site, then a to-do app', to: 'https://github.com/NehaSama4833/todo-app-on-aws' },
+  { when: '2025-11', kind: 'build', art: 'phone', what: 'Sarthi, my first Android app, on GitHub', more: 'where all of this started', to: 'https://github.com/NehaSama4833/Sarthi' },
 ];
+// before the timeline starts
+export const SCHOOL = { art: 'cap', when: '2022 to 2025', what: 'Diploma in Computer Engineering', more: 'MSBTE, 91%' };
 // what I also do, without a date
 export const ALSO = 'Also: cloud lead at GDGoC, mentor in the ACM chapter, social sector lead at AMAR Media, volunteer at HerTechEra';
 

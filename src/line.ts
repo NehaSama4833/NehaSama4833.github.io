@@ -2,7 +2,7 @@
 // The seven pages just lie around on it, and Nyx strolls from one to the next.
 import { playable } from './pull.ts';
 import { THINGS, type Art } from './things.ts';
-export type Spot = { id: string; x: number; y: number };
+export type Spot = { id: string; x: number; y: number; nyx?: number }; // nyx: where she stands when she visits, if it isn't simply next to it
 export type Layout = { path: string; spots: Spot[]; size: number };
 export type Point = [number, number];
 
@@ -47,13 +47,13 @@ export function walk(reduce: boolean) {
     /** a new line, or the same one in a new size. from: she never walks further back than this, start: where she is at first (both are parts of the way) */
     lay(way: SVGPathElement, l: Layout, from: number, start: number, beside = 98): void {
       const long = way.getTotalLength(), n = Math.round(long / 5); size = l.size; path = Array.from({ length: n + 1 }, (_, i) => { const p = way.getPointAtLength(long * i / n); return [p.x, p.y]; });
-      stops = Object.fromEntries(l.spots.map((s) => [s.id, nearest([s.x, s.y]) - Math.round(beside * size / 5)])); // she stops next to a thing, not on it
+      stops = Object.fromEntries(l.spots.map((s) => [s.id, s.nyx === undefined ? nearest([s.x, s.y]) - Math.round(beside * size / 5) : nearest([s.nyx, s.y])])); // she stops next to a thing, not on it
       first = Math.round(n * from) || stops[l.spots[0]!.id]!; if (here < first || here > n) here = goal = Math.max(first, Math.round(n * start)); else goal = Math.min(goal, n);
     },
     /** near: she may take a short cut if it's far */
     to(id: string, near = false): void { const i = stops[id]; if (i === undefined) return; set(i); if (near && Math.abs(goal - here) > 70) here = goal - Math.sign(goal - here) * 30; },
     /** keeps her where people can see her */
-    between(top: number, bottom: number): void { const ok = (i: number) => path[i]![1] > top && path[i]![1] < bottom, i = Object.values(stops).find((s) => s >= first && ok(s)); if (i !== undefined && !ok(Math.floor(here))) { set(i); here = goal; } },
+    between(top: number, bottom: number): boolean { const ok = (i: number) => path[i]![1] > top && path[i]![1] < bottom, i = Object.values(stops).find((s) => s >= first && ok(s)); if (i !== undefined && !ok(Math.floor(here))) { set(i); here = goal; } return i !== undefined; },
     get size() { return size; },
     /** how much of the way is behind her, from 0 to 1 */
     get part() { return here / Math.max(1, path.length - 1); },

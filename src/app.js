@@ -5,7 +5,8 @@ import TALKS_SRC from '../content/talks.json';
 import { parseRoute, routePath } from './route.ts';
 import { ITEMS, pageOf } from './pages.ts';
 import { pickSpot } from './nyx-spot.ts';
-import { shelfHTML, onShelf } from './shelf.ts';
+import { shelfHTML, onShelf, rows } from './shelf.ts';
+import { cvPage, stepItem, steps } from './cv.ts';
 import { PROJECT_PLAN, projectItem } from './projects.ts';
 import { RESEARCH_PLAN, studyItem } from './research.ts';
 import { NOTES } from './notes.ts';
@@ -16,7 +17,7 @@ import { pace } from './pace.ts';
 import { line } from './line.ts';
 import { puppet } from './nyx.ts';
 import { ABOUT } from './about.ts';
-import { ALSO, SKILLS, TIMELINE, ahead, month } from './career.ts';
+import { SCHOOL, SKILLS } from './career.ts';
 import { finder } from './finder.ts';
 import { mailbox } from './mail.ts';
 import { openSource } from './open-source.ts';
@@ -116,7 +117,7 @@ let nyxW=0,nyxH=0,told='';const measure=()=>{nyxW=nyxEl.offsetWidth;nyxH=nyxEl.o
 function moveNyx(t,steps=1){
  if(window.viewOpen&&!NP.hold)NP.hold=1;
  if(!window.viewOpen&&NP.hold===1)NP.hold=0;
- const strolls=!window.viewOpen&&!NP.hold&&!NP.pin,road=strolls?LINE:NP.hold===1&&!NP.pin&&!window.itemOpen&&window.nyxRoad,size=road?Math.max(.3,132*road.size/nyxH):NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:!window.viewOpen?.66:1;
+ const strolls=!window.viewOpen&&!NP.hold&&!NP.pin,road=strolls?LINE:NP.hold===1&&!NP.pin&&!window.itemOpen&&window.nyxRoad?.near&&window.nyxRoad,size=road?Math.max(.3,132*road.size/nyxH):NP.pin===2||NP.tuck||SMALL.matches&&!window.viewOpen?innerWidth<350?.38:.5:!window.viewOpen?.66:1;
  if(road){let p;for(let i=0;i<steps;i++)p=road.step();NP.tx=p[0];NP.ty=p[1]-nyxH*size*.487;if(road.playing&&NP.y>NP.ty){NP.y+=(NP.ty-NP.y)*.45;NP.vy=Math.min(NP.vy,0)}} // she walks along the line, wherever there is one
  for(let i=0;i<steps;i++){
   NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
@@ -183,23 +184,23 @@ const STAGES={
  socials:{t:'Socials',e:'data ingestion',st:'stage 07 · follow',bg:'radial-gradient(45vmax 45vmax at 90% 85%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffe78a,transparent 70%),radial-gradient(35vmax 35vmax at 55% 40%,#ffc9e4,transparent 70%),#f5f9ff',fx:['{"source":"github","ok":true}','INSERT INTO neha_public','schema: v1 ✓','rows/s: 0.7','{"type":"post","tag":"mlops"}','dedupe: 0 collisions','watermark: now()','null_rate: 0.00'],big:'INGEST'},
  research:{t:'Research',st:'Things I measured. The coloured bar is the one to look at. Dotted means still running: no numbers until I trust them.'},
  writing:{t:'Writing',e:'observability',st:'stage 05 · watch',bg:'radial-gradient(45vmax 45vmax at 100% 100%,#d8e78a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 50% 50%,#bfe4ff,transparent 70%),#fbfaf2',fx:['level=info msg="draft saved"','alert: writer_block firing','trace_id=9d1e span=intro','scrape_interval: 15s','up{job="blog"} 1','latency_ms=420','level=warn msg="too many em dashes"','rate(words[5m])'],big:'LOGS'},
- resume:{t:'Résumé',e:'model card',st:'stage 03 · release',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#ffe27a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 45% 55%,#ffc0a8,transparent 70%),#fdfaf2',fx:['model_type: human','license: open to internships','weights: 0.73 -0.12 0.98','epochs: 2025 → 2026','optimizer: curiosity','lr: warmup → steady','eval: 7 studies','dtype: bf16 (brain float)'],big:'v2026'},
+ resume:{t:'Résumé',st:'The serious one. Every date on these stairs is real.'},
  community:{t:'Community',e:'cluster',st:'stage 06 · grow',bg:'radial-gradient(45vmax 45vmax at 10% 10%,#ffb8a3,transparent 70%),radial-gradient(45vmax 45vmax at 95% 90%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 60% 40%,#dfe89b,transparent 70%),#fbf7ff',fx:['kubectl get nodes','node/sbg-nmiet Ready','members: friendly','talks: more, please','role=leader','replicas: growing','taint: none','join token: say hi'],big:'NODES'},
  security:{t:'Security',e:'threat model',st:'stage 08 · harden',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#c9b8ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#9fd6ff,transparent 70%),radial-gradient(30vmax 30vmax at 55% 50%,#ffc0a8,transparent 70%),#f6f4ff',fx:['Content-Security-Policy ✓','script-src self ✓','rel="noopener" ✓','escape(input) ✓','cookies: 0','servers: 0','threat: prompt injection','report: mailto','<img onerror> → blocked','base-uri none'],big:'CSP'},
  contact:{t:'Contact',e:'inference endpoint',st:'stage 04 · serve',bg:'radial-gradient(45vmax 45vmax at 0% 0%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 100%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 60% 30%,#d9ccff,transparent 70%),#f6f7ff',fx:['HTTP/1.1 200 OK','content-type: text/human','x-reply-p99: 24h','retry-after: never','POST /v1/neha','x-powered-by: curiosity','connection: keep-alive','x-nyx: online'],big:'PING'}
 };
 let timers=[];const later=(f,ms)=>timers.push(setInterval(f,ms));
-const clear=()=>{timers.forEach(clearInterval);timers=[];window.nyxRoad?.stop();window.nyxRoad=null};
+const clear=()=>{timers.forEach(clearInterval);timers=[];window.nyxRoad?.stop();window.nyxRoad=null;document.body.classList.remove('line-ended')};
 
-// Projects and Research: everything stands on one long line, and Nyx walks on it
-function stand(plan){
+// Projects, Research and Résumé: everything stands on one long line, and Nyx walks on it
+function stand(page){
  const hint=$('vstage').innerHTML;
- window.nyxRoad=onShelf(plan,$('shelf'),vb,matchMedia('(prefers-reduced-motion:reduce)').matches,words=>{words?$('vstage').textContent=words:$('vstage').innerHTML=hint},by=>{if(window.nyxRoad)window.NP.y=Math.max(vb.getBoundingClientRect().top+40,window.NP.y+by)}); // she scrolls along with the page
+ window.nyxRoad=onShelf(page,$('shelf'),vb,matchMedia('(prefers-reduced-motion:reduce)').matches,words=>{words?$('vstage').textContent=words:$('vstage').innerHTML=hint},by=>{if(window.nyxRoad)window.NP.y=Math.max(vb.getBoundingClientRect().top+40,window.NP.y+by)},near=>{document.body.classList.toggle('line-ended',!near);if(!near)window.nyxSettle()}); // she scrolls along with the page, until the line ends
 }
 function projects(){
  const fresh=(LIVE?.github.portfolio||[]).filter(r=>!window.hasNote?.(r.name)&&r.name.toLowerCase()!=='nehasama4833.github.io'&&r.url.startsWith('https://github.com/NehaSama4833/')).slice(0,4);
  vb.innerHTML=shelfHTML(PROJECT_PLAN,projectItem)+(fresh.length?`<aside class="fresh" aria-label="New projects from GitHub"><p>Fresh from GitHub, no notebook yet:</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?` <span>${escHTML(r.description)}</span>`:''}</a>`).join('')}</aside>`:'');
- stand(PROJECT_PLAN);
+ stand(rows(PROJECT_PLAN));
 }
 
 const DATES=['2025-11-01','2026-01-12','2026-01-12','2026-02-01','2026-02-08','2026-02-09','2026-02-19','2026-03-07','2026-03-17','2026-03-27','2026-03-27','2026-03-27','2026-04-20','2026-04-29','2026-05-15','2026-06-03','2026-07-23','2026-07-30','2026-08-01','2026-08-10','2026-08-13','2026-09-06','2026-10-14',...Array(11).fill('2026-10-31'),...Array(10).fill('2026-11-06'),'2026-11-13','2026-11-14','2026-12-18'];
@@ -243,7 +244,7 @@ function research(){
   rb.hidden=false;rbp.scrollTop=0; // scrolling to the top also lays it out, so the slide-in has a starting point
   rb.classList.add('on');behind.forEach(b=>b.inert=true);$('rbx').onclick=()=>window.up()};
  $('rbs').onclick=()=>window.up();
- stand(RESEARCH_PLAN);
+ stand(rows(RESEARCH_PLAN));
 }
 
 // This site's own deploys: one column per run, as tall as the seconds it took. Nothing here is made up:
@@ -303,32 +304,24 @@ hertechera   Ready   volunteer</pre></div></div>
 }
 
 function resume(){
- const today=new Date(),next=TIMELINE.filter(x=>ahead(x.when,today)),done=TIMELINE.filter(x=>!ahead(x.when,today)&&(x.kind!=='open source'||OSS.some(o=>o.to===x.to)));
- const step=x=>`<li class="k-${x.kind.replace(' ','-')}"><span class="mono">${x.kind==='next'?'May 2027':month(x.when)}</span><div><b>${x.to?`<a href="${x.to}"${x.to.startsWith('/')?'':' target="_blank" rel="noopener"'}>${x.what}${x.to.startsWith('/')?'':'&nbsp;↗'}</a>`:x.what}</b><i>${x.more}</i></div></li>`;
- vb.innerHTML=`<div class="mc"><div class="mcl">
- <div class="card"><div class="mctop"><div class="who"><img src="/me.jpg" width="88" height="88" alt="Neha, smiling" decoding="async"><div><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span></div></div>
- <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><button class="btn ghost" id="cvjob" type="button">Check your job ad with Nyx</button><p class="lbl">one page · no phone number, bots read this too</p></div></div>
- <dl><dt>architecture</dt><dd>Computer Science and Engineering student at NMIET, Pune</dd>
- <dt>trained on</dt><dd>${REPO_N} public repos and a lot of late nights</dd>
- <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
- <dt>deployed at</dt><dd>AWS Student Builder Group leader · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
- <dt>known limitations</dt><dd>Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
- <div class="card spec">
-  <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Science and Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9</em><span>as of 2nd year</span><b style="margin-top:8px">Diploma in Computer Engineering</b><span>MSBTE · 2022 to 2025</span><em>91%</em></div>
-  ${OSS.length?`<div class="blk"><p class="lbl">open source</p>${OSS.map(o=>`<a href="${o.to}" target="_blank" rel="noopener"><b>${o.name}&nbsp;↗</b></a><span>${o.what}</span>`).join('')}</div>`:''}
-  <div class="blk"><p class="lbl">talks</p><b>From Notebook to Production</b><span>AWKUM, Pakistan · 2026</span><b style="margin-top:8px">AI for school students</b><span>Auxilium Convent</span><b style="margin-top:8px">Our own meetups</b><span>AWS Student Builder Group</span></div>
-  <div class="blk wide"><p class="lbl">stack</p><div class="tags">${SKILLS.map(([t,p])=>p.length?`<button type="button" aria-expanded="false" data-skill="${t}">${t}</button>`:`<span>${t}</span>`).join('')}</div><p class="where" id="where" aria-live="polite">Click one, I'll show you where I used it.</p></div>
- </div></div>
- <div class="card th"><p class="lbl">training log · every date is real, the loss curve is a joke</p><svg id="loss" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lg"><stop offset="0" stop-color="#b9a3ff"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs><path d="${loss()}" fill="none" stroke="url(#lg)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
- <ol class="tl">${next.length?`<li class="mk mono">coming up</li>${next.map(step).join('')}<li class="mk mono">done</li>`:''}${done.map(step).join('')}</ol><p class="also">${ALSO}</p>
- <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],...(OSS.some(o=>o.pull)?[['1','open-source pull request']]:[]),[String(GIVEN),'talks, plus our meetups']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-  <div class="cta"><a class="btn ghost" href="mailto:nehasharma.byte@gmail.com?subject=About%20your%20r%C3%A9sum%C3%A9">Email me</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div></div></div>`;
+ const list=steps(OSS.map(o=>o.to)),out=(to,text)=>`<a href="${to}"${to.startsWith('/')||to.startsWith('mailto:')?'':' target="_blank" rel="noopener"'}>${text}</a>`;
+ vb.innerHTML=`<div class="cv"><div class="cvtop"><img src="/me.jpg" width="96" height="96" alt="Neha, smiling" decoding="async"><p>Computer Science and Engineering student at NMIET, Pune. Class of 2028. Looking for a 3 to 6 month internship in ML infrastructure or AI security, from May or June 2027.</p>
+ <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><button id="cvjob" type="button">Check your job ad with Nyx</button></div></div>
+ <div id="shelf" class="stairs"><svg class="drawn" aria-hidden="true"></svg>${list.map(stepItem).join('')}</div>
+ <div class="cvmore">
+  <section><h3>Education</h3><p><b>B.E. Computer Science and Engineering</b>NMIET, Pune (SPPU). Class of 2028.<br>CGPA 9, as of 2nd year.</p><p><b>${SCHOOL.what}</b>MSBTE, ${SCHOOL.when}. 91%.</p></section>
+  <section><h3>Stack</h3><p class="tags">${SKILLS.map(([t,p])=>p.length?`<button type="button" aria-expanded="false" data-skill="${t}">${t}</button>`:`<span>${t}</span>`).join(' ')}</p><p id="where" aria-live="polite">Click one, I'll show you where I used it.</p></section>
+  <section><h3>Talks</h3><p><b>From Notebook to Production</b>AWKUM, Pakistan, 2026</p><p><b>AI for school students</b>Auxilium Convent</p><p><b>Our own meetups</b>AWS Student Builder Group</p></section>
+  ${OSS.length?`<section><h3>Open source</h3>${OSS.map(o=>`<p><b>${out(o.to,o.name)}</b>${o.what}</p>`).join('')}</section>`:''}
+  <section><h3>Community</h3><p>AWS Student Builder Group leader<br>Cloud lead at GDGoC<br>Mentor in the ACM chapter<br>Social sector lead at AMAR Media<br>HerTechEra volunteer, AWS User Group Pune</p></section>
+  <section><h3>Model card</h3><p><b>Trained on</b>${REPO_N} public repos and a lot of late nights</p><p><b>Known limitations</b>Might benchmark a question that really didn't need benchmarking.</p></section>
+  <section class="hi"><h3>Say hi</h3><p>${[['mailto:nehasharma.byte@gmail.com?subject=About%20your%20r%C3%A9sum%C3%A9','Email me'],['https://www.linkedin.com/in/neha-sharma-b08737316','LinkedIn'],['https://github.com/NehaSama4833','GitHub'],['https://app.cal.com/neha-mvyelq','Book a call']].map(([to,text])=>out(to,text)).join(' ')}</p></section>
+ </div></div>`;
  vb.querySelector('.tags').onclick=e=>{const b=e.target.closest('[data-skill]');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
   for(const o of vb.querySelectorAll('[data-skill]'))o.setAttribute('aria-expanded','false');if(open){$('where').textContent='Click one, I\'ll show you where I used it.';return}
-  b.setAttribute('aria-expanded','true');$('where').innerHTML=`<b>${b.dataset.skill}</b>: ${SKILLS.find(([t])=>t===b.dataset.skill)[1].map(([n,to])=>`<a href="${to}"${to.startsWith('/')?'':' target="_blank" rel="noopener"'}>${n}${to.startsWith('/')?'':'&nbsp;↗'}</a>`).join(', ')}`};
+  b.setAttribute('aria-expanded','true');$('where').innerHTML=`${b.dataset.skill}: ${SKILLS.find(([t])=>t===b.dataset.skill)[1].map(([n,to])=>out(to,n)).join(', ')}`};
+ stand(cvPage(list));
 }
-// a loss curve that goes down, because of course it does
-function loss(){let p='';for(let i=0;i<=120;i++){const f=i/120;p+=`${i?'L':'M'}${(f*600).toFixed(0)},${(4+48*Math.pow(f,.5)+Math.sin(i*1.9)*5*(1-f)+Math.sin(i*.7)*2).toFixed(1)}`}return p}
 
 function security(){
  const OK=[['Strict Content Security Policy','Scripts can only come from this site itself, and inline scripts are blocked completely. Forms can\'t post anywhere.'],
