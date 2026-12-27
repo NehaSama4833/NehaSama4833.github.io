@@ -4,20 +4,21 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-const SIZE = 4, THICK = .1, RED = '#ff4a2b', PX = 640, SERVE = 4; // SERVE: the layer that gives up
+const SIZE = 4, THICK = .1, RED = '#ff4a2b', PX = 640;
 // always the same "random" numbers, so the drawings on the glass never change
 const dice = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 // What is etched into each layer, drawn on a 640 x 640 sheet. i: ink, a: accent
 export const LAYERS = [
-  { id: 'socials', draw(g, i, a, r) { for (let k = 0; k < 15; k++) { const y = 70 + k * 36; let x = 60; g.strokeStyle = k % 5 === 2 ? a : i; while (x < 580) { const w = 14 + r() * 90; line(g, x, y, Math.min(580, x + w), y); x += w + 12 + r() * 26; } } } }, // streams coming in
-  { id: 'research', draw(g, i, a, r) { axes(g, i); for (let k = 0; k < 90; k++) { const x = 100 + r() * 460, y = 540 - (x - 80) * .75 - (r() - .5) * 190; dot(g, x, Math.max(70, Math.min(550, y)), k % 9 ? 5 : 8, k % 9 ? i : a); } g.strokeStyle = a; line(g, 100, 525, 560, 180); } }, // one point per run
   { id: 'projects', draw(g, i, a, r) { for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { const hot = (x === 2 && y === 1) || (x === 3 && y === 3) || (x === 0 && y === 3), X = 62 + x * 106, Y = 62 + y * 106; g.strokeStyle = hot ? a : i; g.strokeRect(X, Y, 84, 84); if (hot) { g.fillStyle = a; g.globalAlpha = .28; g.fillRect(X, Y, 84, 84); g.globalAlpha = 1; } else if (r() < .6) { g.strokeRect(X + 26, Y + 26, 32, 32); } } } }, // blocks on a die
+  { id: 'research', draw(g, i, a, r) { axes(g, i); for (let k = 0; k < 90; k++) { const x = 100 + r() * 460, y = 540 - (x - 80) * .75 - (r() - .5) * 190; dot(g, x, Math.max(70, Math.min(550, y)), k % 9 ? 5 : 8, k % 9 ? i : a); } g.strokeStyle = a; line(g, 100, 525, 560, 180); } }, // one point per run
   { id: 'resume', draw(g, i, a) { g.strokeStyle = i; g.strokeRect(150, 70, 340, 500); g.strokeStyle = a; g.strokeRect(185, 105, 84, 84); g.strokeStyle = i; [[300, 120, 440], [300, 150, 400], [185, 235, 450], [185, 270, 420], [185, 305, 455], [185, 340, 380], [185, 400, 450], [185, 435, 430], [185, 470, 455], [185, 505, 330]].forEach(([x, y, to]) => line(g, x, y, to, y)); } }, // one page
   { id: 'contact', draw(g, i, a) { for (let k = 0; k < 4; k++) { const y = 95 + k * 122; g.strokeStyle = i; g.strokeRect(330, y, 230, 84); for (let d = 0; d < 6; d++) line(g, 352 + d * 34, y + 22, 352 + d * 34, y + 62); g.strokeStyle = a; line(g, 70, y + 42, 318, y + 42); dot(g, 70, y + 42, 9, a); } } }, // four slots, like in plumbline
   { id: 'writing', draw(g, i, a, r) { axes(g, i); g.globalAlpha = .4; g.strokeStyle = i; for (let k = 1; k < 5; k++) line(g, 80, 560 - k * 98, 570, 560 - k * 98); g.globalAlpha = 1; g.strokeStyle = a; g.lineWidth = 7; g.beginPath(); for (let x = 0; x <= 48; x++) g.lineTo(82 + x * 10, 430 - 40 * Math.sin(x / 3.2) - r() * 46 - (x > 33 && x < 39 ? 190 : 0)); g.stroke(); } }, // the line someone has to watch
   { id: 'community', draw(g, i, a, r) { const p = Array.from({ length: 34 }, () => [70 + r() * 500, 70 + r() * 500]); g.strokeStyle = i; g.globalAlpha = .55; for (let k = 1; k < p.length; k++) { const [x, y] = p[k], near = p.slice(0, k).sort((u, v) => Math.hypot(u[0] - x, u[1] - y) - Math.hypot(v[0] - x, v[1] - y))[0]; line(g, x, y, near[0], near[1]); } g.globalAlpha = 1; p.forEach(([x, y], k) => dot(g, x, y, k ? 8 : 17, k ? i : a)); } }, // it grew from one
+  { id: 'socials', draw(g, i, a, r) { for (let k = 0; k < 15; k++) { const y = 70 + k * 36; let x = 60; g.strokeStyle = k % 5 === 2 ? a : i; while (x < 580) { const w = 14 + r() * 90; line(g, x, y, Math.min(580, x + w), y); x += w + 12 + r() * 26; } } } }, // posts, one after the other
 ];
+const SERVE = LAYERS.findIndex((l) => l.id === 'contact'); // the layer that gives up
 const line = (g, x, y, X, Y) => { g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); };
 const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 const axes = (g, i) => { g.strokeStyle = i; line(g, 80, 60, 80, 562); line(g, 78, 560, 575, 560); };
@@ -83,9 +84,9 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
   paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   // ---- where everything goes ----
-  let sharp = 2, pace = 0, seen = 0, W = 0, H = 0, hover = -1, rest = 2, told = -1, awake = true, then = 0, first = true, enter = null; const aim = { x: 0, y: 0 }, soft = { x: 0, y: 0 }, p = new THREE.Vector3(), slot = document.getElementById('slot');
+  let sharp = 2, pace = 0, seen = 0, W = 0, H = 0, hover = -1, rest = 0, told = -1, awake = true, then = 0, first = true, enter = null; const aim = { x: 0, y: 0 }, soft = { x: 0, y: 0 }, p = new THREE.Vector3(), slot = document.getElementById('slot');
   let GAP = .66, WIDE = 1.35;
-  const target = (n) => { const o = hover >= 0 ? hover : rest; let y = 0; for (let k = 0; k < n; k++) y -= k + 1 === o ? WIDE : GAP; return y + (GAP * 5 + WIDE) / 2; };
+  const target = (n) => { const o = hover >= 0 ? hover : rest; let y = 0; for (let k = 0; k < n; k++) y -= k + 1 === Math.max(1, o) ? WIDE : GAP; return y + (GAP * 5 + WIDE) / 2; };
   function size() { // the stack always fits the empty space the page leaves for it
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; slot.style.top = innerWidth <= 820 ? `${Math.round(document.querySelector('header').getBoundingClientRect().bottom + 10)}px` : ''; const b = slot.getBoundingClientRect(); r.setPixelRatio(Math.min(devicePixelRatio, sharp)); r.setSize(W, H, false);
     const wide = SIZE * Math.SQRT2 * 1.02, flat = SIZE * Math.SQRT2 * Math.sin(.52) + .5; let u = wide / b.width; // u: world units in one pixel

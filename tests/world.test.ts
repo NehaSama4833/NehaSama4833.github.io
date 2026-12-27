@@ -12,7 +12,7 @@ test('the stack has one layer for every page in the menu, in the same order', ()
   const menu = [...read('index.html').matchAll(/class="ctr" data-id="([a-z]+)" href="([^"]+)"/g)];
   assert.deepEqual(LAYERS.map((l: { id: string }) => l.id), menu.map(([, id]) => id));
   for (const [, id, to] of menu) { assert.equal(to, `/${id}/`); assert.ok(PAGES.some((p) => p.path === to), to); }
-  assert.equal(LAYERS[4].id, 'contact'); // the one that breaks is the one that answers
+  assert.deepEqual(menu.slice(0, 3).map(([, id]) => id), ['projects', 'research', 'resume']); // what a recruiter wants to see first
 });
 
 test('what the break button shows is what plumbline measured', () => {
