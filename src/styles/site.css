@@ -708,3 +708,5 @@ main,#view,#nb{position:static!important;display:block!important;clip-path:none!
 #memes{display:none}
 @media (max-width:1024px),(max-height:500px){#swarm,.vfx span{display:none}}
 @media (max-width:360px),(max-width:820px) and (max-height:620px){#stats{display:none}}
+/* the coloured circle stays behind the words, and a long number may push its label to the next line */
+.node>:not(.pulse){position:relative;z-index:1}.kpis .card{flex-wrap:wrap}.kpis b{white-space:nowrap}

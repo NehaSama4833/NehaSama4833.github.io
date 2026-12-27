@@ -43,11 +43,12 @@ test('the site and the readme say how many numbers are checked, and they count r
 });
 
 test('the home page says what is really going on, and nobody shows off', async () => {
-  const { readFileSync, readdirSync } = await import('node:fs'), { RUNS } = await import('../src/catalog.ts');
+  const { readFileSync } = await import('node:fs'), { RUNS } = await import('../src/catalog.ts');
   const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), home = read('index.html');
   assert.equal(RUNS.filter(([, status]) => status === 'run').length, 2); assert.match(home, /<b>running<\/b> two experiments/);
-  // no member counts: not on a page, not in what Nyx knows
-  for (const f of ['index.html', 'nyx/fact-sheet.md', 'README.md', ...readdirSync(new URL('../src/', import.meta.url)).filter((n) => /\.(ts|js)$/.test(n) && n !== 'nyx-3d.js').map((n) => `src/${n}`)]) assert.ok(!/1[,.]?600(?:\+| (?:people|members|students))|\bmembers led\b/.test(read(f)), f);
+  // the members are a story for the Community page and the timeline, not the first thing people see
+  for (const f of ['index.html', 'README.md']) assert.ok(!/1[,.]?600/.test(read(f)), f);
+  for (const f of ['src/app.js', 'src/career.ts', 'nyx/fact-sheet.md']) assert.equal(read(f).match(/1,600\+/g)?.length, 1, `${f}: told once is enough`);
 });
 
 test('a busy GitHub gets a second and a third chance, and never more than four requests at once', async () => {

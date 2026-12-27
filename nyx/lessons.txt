@@ -777,6 +777,7 @@ ask: how many (people|members|volunteers) (does|did) {S} (lead|manage|run)
 ask: how (big|large|many people are in|many students are in|many members are in) (is|) (her|the|) (aws group|aws club|student builder group|group|aws student community)
 ask: (does|did|is) {S} (lead|leading|run|running|manage|head) (an|the|a|) (aws group|aws club|aws community|student builder group|cloud club|aws student group)
 ask: (how many|number of) (members|students|people) (in|does) (her aws community|the aws group|her group have|her club have)
+ask: (when|how) did {S} start (the|her|) (aws group|aws club|cloud club|student builder group)
 say: {1} That's a lot of name tags.
 
 [c:gdgoc] GDG on Campus > community :: group

@@ -23,8 +23,8 @@ test('nothing is announced before it has happened, except that she is looking fo
 });
 
 test('the timeline agrees with the fact sheet', () => {
-  assert.match(sheet, /from zero in April 2026/);
-  const lead = TIMELINE.find((s) => s.kind === 'lead')!; assert.equal(lead.when, '2026-04');
+  assert.match(sheet, /with zero members in February 2026/);
+  const lead = TIMELINE.find((s) => s.kind === 'lead')!; assert.equal(lead.when, '2026-02');
   assert.match(sheet, /AWKUM, Pakistan, in November 2026/);
 });
 
