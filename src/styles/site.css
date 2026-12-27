@@ -141,7 +141,7 @@ a.btn.ghost,button.btn.ghost{background:transparent;color:var(--ink);border:1px 
 .ghint{pointer-events:none;max-width:38ch}
 #graph.list{position:static;display:grid;gap:18px;justify-items:start;padding-top:4px}
 #graph.list svg{display:none}
-#graph.list .nd{position:static;transform:none;animation:none}
+#graph.list .nd{position:relative;inset:auto!important;transform:none;animation:none}
 #graph.list .hub{padding:8px 22px}
 .branch{position:relative;display:flex;flex-wrap:wrap;gap:8px;padding-left:26px}
 .branch::before{content:"";position:absolute;left:10px;top:-20px;bottom:0;border-left:2px solid var(--poppy);opacity:.5}
@@ -687,3 +687,17 @@ header::before{content:"";position:absolute;z-index:-1;inset:-70px -90px -60px -
 body:has(#view.on) #ctl .findb,body:has(#nb.on) #ctl .findb{display:none}
 /* nothing shines through the chat */
 #ask.card{background:#fbf9ff;backdrop-filter:none}html.dark #ask.card{background:#14152e}
+/* what someone types in the chat gets no red squiggle, that is only for the notebooks */
+.b.u{text-decoration:none}
+/* phones: a page has its name and nothing else on top, and what scrolls away fades out instead of being cut */
+@media (max-width:820px){.vtop{padding:12px 16px 8px;gap:12px;flex-wrap:nowrap}.vtop h2{font-size:34px;white-space:nowrap}.vtop h2 em,.vtop .st{display:none}.vbody{padding-top:14px;mask-image:linear-gradient(transparent,#000 14px)}
+/* the letter writer is one long page, not a window in a window. And no robot on the text box */
+.cx{gap:22px}.cl h3{font-size:46px;margin:0 0 10px}.cl>.lbl,.slo{display:none}.lede{margin-bottom:16px;font-size:16px}
+.cx .chat{height:auto;overflow:visible;grid-template-rows:auto}.cx .log{overflow:visible;padding:14px}.cx .b{max-width:90%;font-size:16px}.cx .b.req{width:100%;max-width:100%;padding:14px}.cx .chips{padding:0 14px 6px}
+#cform{padding:10px 12px}.chat .err{min-height:0;padding:0 14px}.chat .err:not(:empty){padding-bottom:10px}
+body:has(#view.on .cx) :is(#nyx,#say,#ctl){display:none}}
+#mailq{margin:0 0 16px;padding:12px 14px;max-height:190px;overflow:auto;border-radius:14px;background:rgba(127,127,170,.12);font:400 14.5px/1.5 Geist,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}#mailq[hidden],#mailnyx[hidden]{display:none}
+.askwrong{margin-left:8px;color:inherit;text-underline-offset:3px;white-space:nowrap}.askwrong:hover{color:var(--ink)}
+@media (min-width:821px){.cx .chat{height:min(560px,calc(100dvh - 132px))}}
+/* phones: the "try it" tag stays on its own bubble, and the drawing of the data set has no room next to the links */
+@media (max-width:820px){.full .ds,.ds{display:none}}

@@ -58,6 +58,26 @@ export const asksWhy = (text: string): boolean => /\bwhy\b|\bwhat for\b|need my 
 // "ok", "what?", "9876543210": nothing to sign with, and nothing to put in a letter either
 export const saysNothing = (text: string): boolean => { const t = tidy(text).toLowerCase(); return !/\p{L}/u.test(t) || (t.split(' ').length < 3 && t.replace(/[^\p{L}\p{M} ]/gu, '').split(' ').every((w) => NEVER.has(w) && !/^(hire|hiring|invite|help|internship|collab|event|job|meet|meeting|speak|talk)$/.test(w))); };
 
+// "What should I tell her?", "any ideas?", "idk what to write": they want help, that is not the message
+export const wantsIdeas = (text: string): boolean => {
+  const t = tidy(text).toLowerCase().replace(/^(?:(?:hm+|um+|uh+|well|so|ok|okay|ah|haha|lol|bro|nyx|but)\b[\s,.!]*)+/, '');
+  if (t.split(' ').length > 14) return false;
+  return /\bwh?at (?:else )?(?:should|can|could|do|shall|would|must) (?:i|we) (?:even )?(?:say|tell|write|ask|put|add|send|talk)\b|\bhow (?:should|do|can|could) (?:i|we) (?:start|begin|write|word|phrase|say)\b|\bwhat to (?:say|tell|write|ask|put|add)\b/.test(t)
+    || /\b(?:any|more|got any|(?:need|want)(?: some)?) (?:\w+ )?(?:ideas?|suggestions?|examples?|tips)\b|\b(?:give|show|gimme|tell) (?:me )?(?:an? |some |any )?(?:\w+ )?(?:ideas?|suggestions?|examples?|tips?)\b|^(?:some )?(?:ideas?|suggestions?|examples?|help(?: me)?(?: please| pls)?)\W*$/.test(t)
+    || /^(?:idk|i (?:do not|don'?t|dont) (?:really )?know|no idea|no clue|(?:i'?m |im )?not sure)\W*(?:yet|what|how|really|man|bro|tbh)?\W*$/.test(t) || /\byou (?:decide|choose|pick)\b|\bsuggest (?:something|me|one)\b|\bsurprise (?:me|her)\b/.test(t);
+};
+// Something Nyx may be able to answer herself, before it goes into a letter
+export const isQuestion = (text: string): boolean => {
+  const t = tidy(text).toLowerCase();
+  return t.split(' ').length < 26 && (/\?\W*$/.test(t) || /^(?:so |and |but |ok |hey |nyx )*(?:who|what|whats|when|where|why|how|which|is|are|does|do|did|can|has|have|will)\b (?!you (?:please |pls )?(?:tell|ask|write|send|let|draft|invite|forward|say))/.test(t)) && !isLetterRequest(text);
+};
+export const IDEAS: Record<string, string[]> = {
+  'Hiring an intern': ['I have an internship she might like', 'What kind of work is she looking for?', 'Is she free for a short call this week?'],
+  'Research collab': ['I have an idea for a study', 'I have a question about one of her experiments', 'Is she free for a short call this week?'],
+  'Speaking invite': ["I'd like to invite her to speak at our event", 'Which topics does she like to talk about?', 'Is she free for a short call this week?'],
+  any: ['I just wanted to say I love her website', 'I have a question about one of her projects', 'Is she free for a short call this week?'],
+};
+
 // ---------- what is it about? ----------
 export function readReason(text: string): string {
   const t = tidy(text).toLowerCase();
@@ -81,7 +101,7 @@ function toYou(t: string): string {
     .replace(/\b(?:she|you) (is|was|has|does|isn't|wasn't|hasn't|doesn't)\b/gi, (_, v: string) => `you ${swap[v.toLowerCase()]}`)
     .replace(/\bshe (wants|likes|needs|thinks|works|speaks|comes|gives|takes|loves|knows|feels|agrees|prefers|lives|plans|offers|accepts|mentors|teaches|goes)\b/gi, (_, v: string) => `you ${VERB[v.toLowerCase()] ?? v.toLowerCase().slice(0, -1)}`)
     .replace(/\bshe\b/gi, 'you').replace(/\bherself\b/gi, 'yourself').replace(/\bhers\b/gi, 'yours')
-    .replace(/\bher\b(?=\s+(?:to|at|in|on|for|about|if|that|and|or|with|by|as|a|an|the|know|when|what|how|because|before|after|from|is|was|so|but|again|today|tomorrow|soon|directly|please|back|here|there|over|out|up|too|also|first|next)\b|\s*[.,!?;:)]|\s*$)/gi, 'you')
+    .replace(/\bher\b(?=\s+(?:to|at|in|on|for|about|if|that|and|or|with|by|as|a|an|the|know|when|what|how|because|before|after|from|is|was|so|but|again|today|tomorrow|soon|directly|please|back|here|there|over|out|up|too|also|first|next|my|our|this|these|those|some|more)\b|\s*[.,!?;:)]|\s*$)/gi, 'you')
     .replace(/\bher\b/gi, 'your');
 }
 
@@ -107,7 +127,8 @@ export function letterBody(text: string): string {
   t = t.replace(/^(?:(?:ok|okay|so|nyx|please|pls|plz|kindly|can you|could you|will you|would you|can u|could u|i want you to|i'd like you to|i need you to|help me(?: to)?|just)\b[\s,!.]*)+/i, '');
   if (polite) t = t.replace(/\s*\?+$/, ''); // "could you tell her we're hiring?" isn't a question for Neha
   if (/^(?:write|say|draft|make|send|tell her|tell neha) (?:something|anything|whatever|it|one)\b(?: (?:nice|good|cool|formal|short|sweet|funny|for me|to her|to neha))*[.!]*$/i.test(t)) return '';
-  const letter = new RegExp(`^(?:draft|write|compose|make|create|prepare|send|type|generate|give me|leave|drop|shoot|pass on|forward|i (?:need|want|would like)|i'd like)\\b\\s*(?:(?:me|out|up|down|${HER})\\s+)*(?:(?:a|an|the|my|this|some)\\s+)?(?:[a-z]+\\s+){0,2}?(?:letter|e-?mail|mail|message|msg|note|invite|invitation|text|draft|request|dm)\\b\\s*(?:(?:for|to) ${HER}\\b)?[\\s,:;.-]*`, 'i');
+  if (new RegExp(`^(?:i|we) (?:(?:just )?want|would like|need|'d like) to (?:message|text|e-?mail|mail|write to|contact|dm|write) ${HER}\\W*$|^i'd like to (?:message|text|e-?mail|mail|write to|contact|dm|write) ${HER}\\W*$`, 'i').test(t)) return ''; // and what about?
+  const letter = new RegExp(`^(?:draft|write|compose|make|create|prepare|send|type|generate|give me|leave|drop|shoot|pass on|forward|i (?:need|want|would like)|i'd like)\\b\\s*(?:(?:me|out|up|down|${HER})\\s+)*(?:(?:a|an|the|my|this|some)\\s+)?(?:[a-z]+\\s+){0,2}?(?:letter|e-?mail|mail|message|msg|note|invite|invitation|text|draft|request|dm)\\b(?:\\s+(?:letter|e-?mail|mail|message|note)\\b)?(?!\\s+${HER}\\b)\\s*(?:(?:for|to) ${HER}\\b)?[\\s,:;.-]*`, 'i');
   const straight = new RegExp(`^(?:(?:write|send|speak|talk|reach out) to ${HER}\\b|(?:send|forward|pass|give) (?:this|that|it|the following)(?: on)? to ${HER}\\b)[\\s,:-]*`, 'i');
   const asked = letter.test(t) || straight.test(t);
   t = t.replace(letter, '').replace(straight, '').replace(/^(?:and|that|where i|in which i|so that i)\s+/i, '');

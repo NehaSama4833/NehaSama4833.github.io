@@ -3,6 +3,7 @@
 // Everything she says is put on the page as plain text, never as HTML.
 import type { Guess, Reply } from './nyx-brain.ts';
 import { isLetterRequest } from './letter.ts';
+import { MAIL } from './mail.ts';
 
 type Site = {
   go: (view: string, item?: string | null) => void;
@@ -99,6 +100,21 @@ export function nyxChat(site: Site) {
     down();
   }
 
+  // The way back to Neha. Nothing leaves the browser by itself: this fills in an email, and the visitor decides if it is sent.
+  const toNeha = (parent: Element, className: string, label: string, subject: string, body: string) => {
+    const a = add(parent, 'a', className, label) as HTMLAnchorElement;
+    a.href = `mailto:${MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+  const short = (q: string) => (q.length > 600 ? `${q.slice(0, 600).trimEnd()}…` : q);
+  function report(b: Element, question: string, reply: Reply) {
+    if (/^(private|inject|impersonate|insult|compliment|offtopic|others|rules|hi|howareyou|thanks|bye|ok|joke|human|huh|hindi|care)$/.test(reply.topic ?? '')) return;
+    if (!reply.topic || reply.topic === 'unknown' || /not on my sheet|Neha would know|You could ask her/.test(reply.text)) {
+      b.querySelector('.askgo')?.remove();
+      toNeha(add(b, 'div', 'askgo'), 'btn', 'Send this question to Neha', 'A question Nyx could not answer', `Hi Neha,\n\nI asked Nyx: "${short(question)}"\n\nShe didn't know. Can you tell me?`);
+    } else toNeha(b.querySelector('.asktrace') ?? b, 'askwrong', 'wrong answer?', 'Nyx got this wrong', `Hi Neha,\n\nI asked Nyx: "${short(question)}"\n\nShe said: "${short(reply.text)}"\n\nThat's not right, because `);
+    down();
+  }
+
   const next = (reply: Reply) => {
     if (reply.source === 'ask') return reply.topics.map((t) => t.label);
     const own = /^[pr]:/.test(reply.topic ?? '') ? ['Tell me more'] : reply.topic === 'do:gpu' ? ['Does a 70B fit on two 3090s?', 'What fits on 12 GB?'] : [];
@@ -129,6 +145,7 @@ export function nyxChat(site: Site) {
       if (reply.topic === 'care') { offer([]); return; } // someone having a hard time doesn't need statistics and suggestions
       const paste = reply.topic === 'do:fit' && reply.source !== 'steps'; // she just asked for a job ad
       if (reply.source !== 'ask') extras(b, reply, !paste);
+      if (!paste) report(b, question, reply);
       offer((reply.checks?.length ?? 0) > 3 ? next(reply).slice(0, 1) : next(reply)); // a long list needs the room
       box.placeholder = paste ? 'Paste the job ad here…' : 'Ask, or paste a job ad…';
       if (paste && !touch.matches) box.focus();
@@ -178,5 +195,5 @@ export function nyxChat(site: Site) {
   visualViewport?.addEventListener('resize', lift);
   visualViewport?.addEventListener('scroll', lift);
 
-  return { open, close, ask, box: () => (panel.hidden ? null : panel.getBoundingClientRect()) };
+  return { open, close, ask, think: (q: string) => { earlier = null; return think(q); }, box: () => (panel.hidden ? null : panel.getBoundingClientRect()) };
 }

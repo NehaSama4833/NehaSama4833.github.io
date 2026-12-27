@@ -10,17 +10,21 @@ export function toGmail(mailto: string): string {
 
 export function mailbox(write: () => void) {
   const box = document.getElementById('mail') as HTMLDialogElement, gmail = document.getElementById('mailgm') as HTMLAnchorElement, app = document.getElementById('mailapp') as HTMLAnchorElement;
-  const copy = document.getElementById('mailcopy')!, address = document.getElementById('mailad')!;
+  const copy = document.getElementById('mailcopy')!, address = document.getElementById('mailad')!, letter = document.getElementById('mailq')!;
+  let text = ''; // what the letter already says, if anything
+  const label = () => (text ? 'Copy letter' : 'Copy address');
 
   document.addEventListener('click', (e) => {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="mailto:"]');
     if (!a || a === app || a.closest('#clog') || e.ctrlKey || e.metaKey) return; // the letter Nyx wrote has its own three buttons
     e.preventDefault();
-    gmail.href = toGmail(a.href); app.href = a.href; copy.textContent = 'Copy address';
+    gmail.href = toGmail(a.href); app.href = a.href;
+    text = new URL(a.href).searchParams.get('body') ?? ''; letter.hidden = !text; letter.textContent = text; copy.textContent = label();
+    document.getElementById('mailnyx')!.hidden = !!text;
     box.showModal();
   });
   copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(MAIL); copy.textContent = 'Copied ✓'; } catch { getSelection()?.selectAllChildren(address); copy.textContent = 'Press Ctrl+C'; }
+    try { await navigator.clipboard.writeText(text ? `To: ${MAIL}\n\n${text}` : MAIL); copy.textContent = 'Copied ✓'; } catch { getSelection()?.selectAllChildren(text ? letter : address); copy.textContent = 'Press Ctrl+C'; }
   });
   document.getElementById('mailnyx')!.addEventListener('click', () => { box.close(); write(); });
   document.getElementById('mailx')!.addEventListener('click', () => box.close());
