@@ -709,3 +709,5 @@ body:has(#view.on .cx) :is(#nyx,#say,#ctl){display:none}}
 @media (max-width:400px){.tm{font-size:12px}}
 @media (max-width:820px){.mc .pill{flex:initial;white-space:normal}}
 @media (min-width:861px) and (max-width:1100px){a.btn.stamp{top:12px;right:20px;height:38px;padding:0 13px;font-size:20px}}
+/* small screens: nobody stands on what you are reading. Her chat button is still there */
+@media (max-width:820px){body:has(.rb:not([hidden])) :is(#nyx,#say),body:has(#nb.on) :is(#nyx,#say){display:none}}
