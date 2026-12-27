@@ -129,3 +129,7 @@ No pretrained weights and no other model's answers were used in training. The le
 | `brain.bin` | The trained model, 1.15 MB |
 | `../src/nyx-brain.ts` | The same transformer in plain TypeScript |
 | `../src/nyx-steps.ts` | The maths for questions that need thinking. No model in there |
+
+## License
+
+[MIT](LICENSE), for everything in this folder: code, lessons, exams and weights. Take her apart, train your own. Just write your own `fact-sheet.md`, because this one is about me.
