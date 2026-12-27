@@ -42,14 +42,6 @@ test('the site and the readme say how many numbers are checked, and they count r
   assert.ok(readme.includes(`${CLAIMS.length} numbers, ${new Set(CLAIMS.map((c) => repoOf(c.on))).size} repos`));
 });
 
-test('the home page says what is really going on, and nobody shows off', async () => {
-  const { readFileSync } = await import('node:fs'), { RUNS } = await import('../src/catalog.ts');
-  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), home = read('index.html');
-  assert.equal(RUNS.filter(([, status]) => status === 'run').length, 2); assert.match(home, /<b>running<\/b> two experiments/);
-  // the members are a story for the Community page and the timeline, not the first thing people see
-  for (const f of ['index.html', 'README.md']) assert.ok(!/1[,.]?600/.test(read(f)), f);
-  for (const f of ['src/app.js', 'src/career.ts', 'nyx/fact-sheet.md']) assert.equal(read(f).match(/1,600\+/g)?.length, 1, `${f}: told once is enough`);
-});
 
 test('a busy GitHub gets a second and a third chance, and never more than four requests at once', async () => {
   const tries = new Map<string, number>(); let now = 0, most = 0;

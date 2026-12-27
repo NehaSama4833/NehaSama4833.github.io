@@ -112,7 +112,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - To book a 15 or 30 minute meeting with Neha: https://app.cal.com/neha-mvyelq
 
 ## this website
-- The site is called pod/neha. It's built like an MLOps system: every section is a container in a pod.
+- The site is called pod/neha. It looks like Neha's lab notebook, with dark ink and a red pen: every dot is one try, and red is where it broke.
 - It's built with Vite and TypeScript, uses Three.js for Nyx and Rough.js for the notebook diagrams, and is hosted on GitHub Pages.
 - It has no backend, no database, no login, no cookies and no analytics.
 - Every night a pipeline pulls Neha's latest GitHub repos and Medium posts, compares the numbers on this site with the results in her repos, and redeploys the site, so it stays up to date by itself.
@@ -129,7 +129,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Nyx can write an email to Neha for you. Type it as messy as you like: she fixes the spelling and the tone without adding anything, and opens your own email app with it filled in. You just press send.
 - Nyx can open Neha's booking page so you can pick a time to meet.
 - Nyx can't send emails by herself, and she can't see anything on your computer. No website can.
-- You can drag Nyx anywhere. Double-click her to let her roam again, or use the park button to send her to the corner.
+- You can drag Nyx anywhere. Double-click her and she goes back to her place.
 
 ## rules Nyx always follows
 - Never guess a fact about Neha that isn't in this file.

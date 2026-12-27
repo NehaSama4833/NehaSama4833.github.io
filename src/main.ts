@@ -2,8 +2,6 @@
 // so the page needs no CDN and no inline scripts (see the CSP in index.html).
 
 // Fonts, self-hosted (latin only, to keep the download small).
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/geist/latin-400.css';
 import '@fontsource/geist/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
@@ -15,6 +13,7 @@ import '@fontsource/kalam/latin-300.css';
 import '@fontsource/kalam/latin-400.css';
 
 import './styles/site.css';
+import './styles/calm.css';
 import './app.js';
 
 // The site is up, so the plain-text version of the page isn't needed (see public/theme-init.js).

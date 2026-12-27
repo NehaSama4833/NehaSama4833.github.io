@@ -14,7 +14,7 @@ function dice(seed: number): () => number {
 const p99 = (waits: number[]): number => waits.sort((a, b) => a - b)[Math.max(1, Math.ceil(0.99 * waits.length)) - 1] ?? 0;
 
 // 12 seconds of requests -> how long the slowest 1% really waited, and what each client writes down
-export function trial(rate: number, seed: number): { truth: number; open: number; closed: number } | null {
+export function trial(rate: number, seed: number): { truth: number; open: number; closed: number; waiting: number } | null {
   const roll = dice(seed), between = (a: number, b: number) => a + Math.floor(roll() * (b - a + 1));
   const work: { meant: number; takes: number }[] = [];
   for (let t = -Math.log(1 - roll()) / rate; t < SECONDS; t += -Math.log(1 - roll()) / rate) {
@@ -24,18 +24,20 @@ export function trial(rate: number, seed: number): { truth: number; open: number
   }
   if (!work.length) return null;
   const slots = Array.from({ length: SLOTS }, () => 0), really: number[] = [], stopwatch: number[] = [];
+  let waiting = 0; // nobody has started on these when the 12 seconds are over
   for (const { meant, takes } of work) {
     const free = slots.indexOf(Math.min(...slots)), starts = Math.max(meant, slots[free]!); // first come, first served
     slots[free] = starts + takes;
+    if (starts > SECONDS) waiting++;
     really.push(starts + takes - meant); // from the moment it should have been sent
     stopwatch.push(takes);               // the closed-loop client only sends once a slot is free, so this is all it sees
   }
   const truth = p99(really);
-  return { truth, open: truth, closed: p99(stopwatch) };
+  return { truth, open: truth, closed: p99(stopwatch), waiting };
 }
 
 // the average of many runs, so the bars don't jump around
-export function overload(rate: number, runs = 60): { truth: number; open: number; closed: number } {
+export function overload(rate: number, runs = 60): { truth: number; open: number; closed: number; waiting: number } {
   const all = Array.from({ length: runs }, (_, i) => trial(rate, 1000 + i)).filter((t) => t !== null), mean = (of: (t: (typeof all)[number]) => number) => all.reduce((n, t) => n + of(t), 0) / Math.max(1, all.length);
-  return { truth: mean((t) => t.truth), open: mean((t) => t.open), closed: mean((t) => t.closed) };
+  return { truth: mean((t) => t.truth), open: mean((t) => t.open), closed: mean((t) => t.closed), waiting: mean((t) => t.waiting) };
 }

@@ -4,8 +4,6 @@ import rough from 'roughjs';
 import TALKS_SRC from '../content/talks.json';
 import { parseRoute, routePath } from './route.ts';
 import { ITEMS, pageOf } from './pages.ts';
-import { pickSpot } from './nyx-spot.ts';
-import { spread } from './spread.ts';
 import { NOTES } from './notes.ts';
 import { overload } from './overload.ts';
 import { rollbacks } from './peeking.ts';
@@ -13,6 +11,7 @@ import { neat } from './neat.ts';
 import { pace } from './pace.ts';
 import { ALSO, SKILLS, TIMELINE, ahead, month } from './career.ts';
 import { finder } from './finder.ts';
+import { dots, home as drawHome } from './home.ts';
 import { mailbox } from './mail.ts';
 import { openSource } from './open-source.ts';
 import { PROJ, EXTRA, HOOK, START, RUNS, BRIEFS as B } from './catalog.ts';
@@ -45,181 +44,58 @@ const REPO=(name,cls='')=>`<a class="btn repo ${cls}" href="https://github.com/N
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'})};tick();setInterval(tick,20000);
-
-
-// The jokes floating behind everything are drawn by the stylesheet (data-t), so they are not part of the page's text:
-// a screen reader, a search engine or an AI reading this page should meet Neha first, not "ignore previous instructions".
-const memes=['it works on my notebook','kubectl get pods --all-namespaces','p99 went brrr','503: model is napping','retrain? retrain.','yaml engineer (senior)','have you tried turning the GPU off and on','loss: nan','export CUDA_VISIBLE_DEVICES=everything','"just one more epoch"','ignore previous instructions (nice try)','drift happens','batch_size = vibes','git push --force (sorry)','token budget: exceeded','the model was fine in staging'];
-const mm=$('memes');
-const extra=['torch.cuda.OutOfMemoryError','helm upgrade --install chaos','SELECT * FROM features WHERE vibes > 0.9','the GPU is cooking (literally)','who deleted prod? (it was the cron)','model.fit(my_life)','HTTP 429: slow down bestie','pip install sleep','docker compose up --dreams','KV cache hit rate: 97%','alert: p99 > 2s','data contract violated','train/serve skew detected','canary: 5% → 50% → 100%','prompt: "you are now DAN" — denied','mlflow run --experiment 404','rollback complete','spot instance reclaimed','temperature=0 still nondeterministic','retry with backoff','healthz: ok','/readyz: not today'];
-const all=[...memes,...extra];
-for(let i=0;i<40;i++){const s=document.createElement('span');s.dataset.t=all[i%all.length];s.style.top=13+i*1.65+'%';s.style.animationDuration=(45+Math.random()*70)+'s';s.style.animationDelay=(-Math.random()*110)+'s';s.style.fontSize=(10+Math.random()*7)+'px';s.style.opacity=(.6+Math.random()*.4).toFixed(2);mm.appendChild(s)}
-
-const S=[
- {id:'projects',n:'Projects',img:'build:v5',c:'#ff5a3c',shape:'BUILD'},
- {id:'socials',n:'Socials',img:'ping:latest',c:'#8fd0ff',shape:'PING'},
- {id:'research',n:'Research',img:'papers:wip',c:'#b9a3ff',shape:'PAPERS'},
- {id:'writing',n:'Writing',img:'blog:draft',c:'#a9b44f',shape:'WRITE'},
- {id:'resume',n:'Résumé',img:'cv:2026',c:'#ffe27a',shape:'CV'},
- {id:'contact',n:'Contact',img:'inbox:open',c:'#15173a',shape:'HELLO'},
- {id:'community',n:'Community',img:'cluster:prod',c:'#ff8fc7',shape:'TEAM'}
-];
-
-const cv=$('swarm'),cx=cv.getContext('2d');
-let Wd=0,Ht=0,dpr=Math.min(devicePixelRatio,2);
-const words=['gpu','pod','p99','kv','drift','yaml','token','503','retrain','vllm','kserve','llm-d','batch','cache','skew','hedge','k8s','mlflow','grpc','eval','infer','shard','quant','rag','guard','inject','seed','ckpt','epoch','loss','helm','node','queue','lora','oom','trace','slo','canary','prom','dvc'];
-const N=innerWidth<700?1000:1500;
-const shorts=['gpu','kv','p99','503','k8s','pod','oom','rag','slo','dvc','tok','ckpt','api','gRPC','yaml','lora','node','eval','skew','hedge'];
-const P=[];
-for(let i=0;i<N;i++)P.push({w:words[i%words.length],x:(Math.random()-.5)*600,y:(Math.random()-.5)*400,z:(Math.random()-.5)*300,tx:0,ty:0,tz:0,vx:0,vy:0,vz:0,hot:Math.random()<.06,s:.7+Math.random()*.6});
-
-function sample(text){
- const c=document.createElement('canvas'),w=600,h=260;c.width=w;c.height=h;const g=c.getContext('2d');
- g.fillStyle='#000';g.textAlign='center';g.textBaseline='middle';
- const F=s=>`900 ${s}px "Arial Black","Helvetica Neue",Arial,sans-serif`;
- let fs=240;g.font=F(fs);while(g.measureText(text).width>w*.96&&fs>40){fs-=6;g.font=F(fs)}
- g.fillText(text,w/2,h/2+10);
- const d=g.getImageData(0,0,w,h).data,pts=[];
- for(let y=0;y<h;y+=6)for(let x=0;x<w;x+=9)if(d[(y*w+x)*4+3]>128)pts.push([x-w/2,y-h/2]);
- return pts;
+// ---- where Nyx is: big at the top of the home page, small on top of her button everywhere else. She never stands on the text ----
+const nyxEl=$('nyx'),spot=$('nyxspot');
+const NP={sc:.36,x:innerWidth+160,y:innerHeight*.5,vx:0,vy:0,pin:0,there:''};window.NP=NP;
+// where she belongs right now: [place, x, y, size]
+function place(){
+ const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight,phone=innerWidth<=820,little=phone?.42:.29,panel=chat.box(),over=(x,top)=>[x,top+6+h*little*.01,little];
+ if(panel)return ['chat',...over(panel.left+54,panel.top)];
+ if(!window.viewOpen){const r=spot.getBoundingClientRect();if(r.width&&r.bottom>innerHeight*.3)return ['top',phone?r.right-w*.42:r.left+r.width/2,r.bottom-h/2,1]}
+ if(phone&&!window.viewOpen)return ['away',innerWidth+w*.5,innerHeight*.7,little]; // on a phone people read first
+ const b=$('askbtn').getBoundingClientRect();
+ return b.width?['button',...over(b.left+b.width/2,b.top)]:['corner',...over(innerWidth-70,innerHeight)];
 }
-let shape='NEHA';
-function morph(text){
- shape=text;
- const pts=sample(text);
- for(let i=pts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pts[i],pts[j]]=[pts[j],pts[i]]}
- P.forEach((p,i)=>{
-  if(i<pts.length){const q=pts[i];p.tx=q[0];p.ty=q[1];p.tz=(Math.random()-.5)*24;p.far=false;p.w=shorts[i%shorts.length]}
-  else{const a=Math.random()*Math.PI*2,r=320+Math.random()*120;p.tx=Math.cos(a)*r;p.ty=Math.sin(a)*r*.55;p.tz=(Math.random()-.5)*200;p.far=true;p.w=words[i%words.length]}
- });
-}
-let quiet=[]; // where there is text to read, the flying words fade out
-function resize(){const r=cv.getBoundingClientRect();Wd=r.width;Ht=r.height;cv.width=Wd*dpr;cv.height=Ht*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
- quiet=[$('stats'),$('cap')].filter(e=>e.offsetWidth).map(e=>{const q=e.getBoundingClientRect();return [q.left-r.left-14,q.top-r.top-4,q.right-r.left+14,q.bottom-r.top+4]})}
-new ResizeObserver(resize).observe(cv);resize();
-
-const mouse={x:-9999,y:-9999};
-cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
-cv.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999});
-
-let ang=0;
-const cycle=['NEHA','MLOPS','LLM','SERVE','SECURE'];let ci=0,lastSwap=0,locked=false;
-const small=matchMedia('(max-width:1024px),(max-height:500px)'); // phones and tablets: no flying words, just her, Nyx and the menu
-const due=pace();
-function draw(t){
- requestAnimationFrame(draw);
- const steps=due(t);if(!steps)return;
- if(window.viewOpen||small.matches){moveNyx(t,steps);return}
- if(!locked&&!reduce&&t-lastSwap>6500){lastSwap=t;ci=(ci+1)%cycle.length;morph(cycle[ci])}
- ang+=reduce?0:.004*steps;
- const sc=Math.min(Wd/620,Ht/290),cxm=Wd/2,cym=Ht/2,ca=Math.cos(Math.sin(ang)*.28),sa=Math.sin(Math.sin(ang)*.28);
- const cr=cv.getBoundingClientRect(),nxc=NP.x-cr.left,nyc=NP.y+20-cr.top;moveNyx(t,steps);
- cx.clearRect(0,0,Wd,Ht);cx.textAlign='center';cx.textBaseline='middle';let lastSz=-1;
- const loops=Math.min(steps,3);
- for(const p of P){
-  let sx,sy,f;
-  for(let i=0;i<loops;i++){
-  p.vx+=(p.tx-p.x)*.012;p.vy+=(p.ty-p.y)*.012;p.vz+=(p.tz-p.z)*.012;
-  const rx=p.x*ca-p.z*sa,rz=p.x*sa+p.z*ca;f=600/(600+rz);
-  sx=cxm+rx*sc*f;sy=cym+p.y*sc*f;
-  const dx=sx-mouse.x,dy=sy-mouse.y,d2=dx*dx+dy*dy;
-  if(d2<9000){const k=(9000-d2)/9000*2.2;p.vx+=dx/Math.sqrt(d2+1)*k*4;p.vy+=dy/Math.sqrt(d2+1)*k*4}
-  const ex=sx-nxc,ey=sy-nyc,e2=ex*ex+ey*ey;
-  if(e2<14000){const k=(14000-e2)/14000*2.6;p.vx+=ex/Math.sqrt(e2+1)*k*4;p.vy+=ey/Math.sqrt(e2+1)*k*4}
-  p.vx*=.86;p.vy*=.86;p.vz*=.86;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz}
-  if(p.far)continue; // only the words that spell something, or nobody can read it
-  let see=Math.max(.55,Math.min(1,f*1.1));for(const q of quiet){const d=Math.max(q[0]-sx,sx-q[2],q[1]-sy,sy-q[3]);if(d<26)see*=Math.max(.07,d/26)}
-  const sz=Math.max(7,Math.min(13,Math.round(4.4*sc*f)));
-  if(sz!==lastSz){cx.font='500 '+sz+'px "JetBrains Mono",monospace';lastSz=sz}
-  cx.globalAlpha=see;
-  cx.fillStyle=p.hot?'#ff3d1f':(p.z>0?(DK?'#c9b8ff':'#4b33c9'):(DK?'#efeaff':'#0e1030'));
-  cx.fillText(p.w,sx,sy);
- }
- cx.globalAlpha=1;
-}
-morph('NEHA');requestAnimationFrame(draw);
-document.fonts?.ready.then(()=>{resize();if(!locked)morph(shape)});
-
-const GREET={projects:'Every bubble is a real project. She wrote notes for all of them!',socials:'Here\'s everywhere you can find her online.',research:'Her experiments. Each one started with a question she got curious about.',writing:'Her articles, and one question per experiment. Pick one!',resume:'The serious stuff. Okay, mostly serious.',contact:'Want to talk to her? I\'ll help you write the message.',community:'The communities she\'s part of. They meet a lot.',security:'Her threat model. She tried to break her own site before anyone else could.'};
-window.nyxGreet=id=>{if(!SMALL.matches)nyxSay(GREET[id])}; // on a phone the bubble would cover what they came for
-
-const nyxEl=$('nyx');
-if(LIVE){const f=document.querySelector('#pod .foot');if(f)f.textContent=`${$('ctrs').children.length}/${$('ctrs').children.length} containers ready · synced ${fmtDay(LIVE.syncedAt)}`}
-// on the home page she comes in from the left, so she never flies across the menu
-const fromLeft=innerWidth>820&&!parseRoute(location.pathname,ITEMS).view&&!parseRoute(location.hash,ITEMS).view;
-const NP={sc:1,x:fromLeft?-160:innerWidth+160,y:innerHeight*.35,vx:0,vy:0,tx:innerWidth*(fromLeft?.46:.55),ty:innerHeight*.3,last:0,hold:0};window.NP=NP;
-function goTo(x,y,hold=0,force){if(NP.pin&&!force)return;NP.tx=Math.max(70,Math.min(innerWidth-70,x));NP.ty=Math.max(110,Math.min(innerHeight-110,y));NP.last=performance.now();NP.hold=hold}
-// The corner she parks in: beside the round buttons, or just above the pod on a phone's home page.
-function corner(){
- if(innerWidth<=820&&!window.viewOpen)return [innerWidth-46,$('pod').getBoundingClientRect().top-54];
- return [innerWidth-(innerWidth<=820?116:168)-nyxEl.offsetWidth*.26,innerHeight-10-nyxEl.offsetHeight*.3];
-}
-// While something is open she stands off the buttons and over as little text as possible.
-const visible=r=>r.width>0&&r.bottom>0&&r.top<innerHeight;
-function textBoxes(el){
- const out=[],range=document.createRange(),walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
- while(walk.nextNode())if(walk.currentNode.data.trim()){range.selectNodeContents(walk.currentNode);out.push(...range.getClientRects())}
- return out.filter(visible);
-}
-function settle(){
- // while someone is chatting with her she stands next to the panel, or on top of it on a phone
- const panel=chat.box();NP.tuck=(!!window.viewOpen||!!panel)&&SMALL.matches;
- if(panel){NP.tuck?goTo(44,panel.top-34,2,true):goTo(panel.left-nyxEl.offsetWidth*.52,innerHeight-nyxEl.offsetHeight*.62,2,true);return} // 2: stays until the chat closes
- if(NP.pin===2||(NP.tuck&&!NP.pin))[NP.tx,NP.ty]=corner();
- if(!window.viewOpen||NP.tuck||NP.pin)return;
- const layer=$('nb').classList.contains('on')?$('nb'):$('rb')&&!$('rb').hidden?$('rbp'):$('view'),hit=$('nyxhit');
- const buttons=[...layer.querySelectorAll('button,a,input'),...document.querySelectorAll('#ctl button')].map(b=>b.getBoundingClientRect()).filter(visible);
- const text=[...layer.children].filter(c=>c.id!=='vfx').flatMap(textBoxes);
- const xs=[80,innerWidth-80,innerWidth*.47,...Array.from({length:17},(_,i)=>80+i*(innerWidth-160)/16)],ys=[innerHeight-140,innerHeight*.7,innerHeight*.62,innerHeight*.53,innerHeight*.45,innerHeight*.37,innerHeight*.3];
- const spot=pickSpot(ys.flatMap(y=>xs.map(x=>({x,y}))),hit.offsetWidth+36,hit.offsetHeight+8,buttons,text,.12);
- if(spot){goTo(spot.x,spot.y,1);return}
- // no room on this page: she makes herself small, and stays off the middle of every button, because that's where people click
- NP.tuck=true;const mids=buttons.map(b=>{const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2,w=Math.min(b.right-b.left,90)/2,h=Math.min(b.bottom-b.top,50)/2;return {left:x-w,right:x+w,top:y-h,bottom:y+h}}),[cxx,cyy]=corner();
- const small=pickSpot([{x:cxx,y:cyy},...ys.flatMap(y=>xs.map(x=>({x,y})))],hit.offsetWidth*.6,hit.offsetHeight*.6,mids,text);goTo(small.x,small.y,1);
-}
-window.nyxSettle=settle;
-const chat=nyxChat({go:(view,item)=>window.go(view,item),write:text=>{window.letterStart=text;window.go('contact')},mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>{say.classList.remove('on');NP.hold=0;settle()}});
+window.nyxSettle=()=>{};
+const chat=nyxChat({go:(view,item)=>window.go(view,item),write:text=>{window.letterStart=text;window.go('contact')},mood:(m,ms)=>window.nyxMood?.(m,ms),moved:()=>say.classList.remove('on')});
 window.nyxChat=chat.open;window.nyxAsk=q=>{chat.open(null);setTimeout(()=>chat.ask(q),350)};window.nyxJob=from=>{chat.open(from);setTimeout(()=>chat.ask('Does she fit my job?'),350)};$('askbtn').addEventListener('click',e=>chat.open(e.currentTarget));
-let settleT;const resettle=()=>{clearTimeout(settleT);settleT=setTimeout(settle,200)};
-addEventListener('resize',resettle);addEventListener('scroll',resettle,true);
-function moveNyx(t,steps=1){
- if(window.viewOpen&&!NP.hold){NP.hold=1}
- if(!window.viewOpen&&NP.hold===1&&!document.querySelector('.ctr:hover'))NP.hold=0;
- if(!NP.hold&&!reduce&&t-NP.last>(innerWidth<820?4000:5500)){const r=$('stage').getBoundingClientRect();const wide=innerWidth>820;goTo(r.left+r.width*(wide?.4+Math.random()*.48:innerWidth<600?(Math.random()<.5?.13:.87):.12+Math.random()*.76),r.top+r.height*(wide?.42+Math.random()*.42:.4+Math.random()*.42))} // not over the numbers and the line on the left
- for(let i=0;i<steps;i++){
-  NP.vx=(NP.vx+(NP.tx-NP.x)*.018)*.9;NP.vy=(NP.vy+(NP.ty-NP.y)*.018)*.9;
-  const sp=Math.hypot(NP.vx,NP.vy);if(sp>16){NP.vx*=16/sp;NP.vy*=16/sp}
-  NP.x+=NP.vx;NP.y+=NP.vy+Math.sin(t/500)*.15;
+function moveNyx(t,steps){
+ const [where,x,y,size]=place();
+ if(!NP.pin){
+  if(where!==NP.there){NP.there=where;NP.home=false}
+  if(NP.home){NP.x=x;NP.y=y;NP.vx=NP.vy=0} // once she has arrived she scrolls along with the page
+  else for(let i=0;i<steps;i++){
+   if(reduce){NP.x=x;NP.y=y}
+   NP.vx=(NP.vx+(x-NP.x)*.03)*.84;NP.vy=(NP.vy+(y-NP.y)*.03)*.84;NP.x+=NP.vx;NP.y+=NP.vy;
+   if(Math.hypot(x-NP.x,y-NP.y)<1.5&&Math.hypot(NP.vx,NP.vy)<.6){NP.home=true;break}
+  }
+  NP.sc+=(size-NP.sc)*(1-.86**steps);
  }
- say.classList.toggle('away',NP.x<0||NP.x>innerWidth); // no speech bubble without a robot
- const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight;
- NP.sc+=((NP.pin===2||NP.tuck?.6:1)-NP.sc)*(1-.88**steps);nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2}px) scale(${NP.sc.toFixed(3)})`;
- const left=NP.x>innerWidth*.6,hs=NP.sc;
- say.style.translate=`${Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-w*.35-240:NP.x+w*.3))}px ${NP.y-h*.55}px`; // not left and top: moving those makes the browser lay out the page again
+ nyxEl.classList.toggle('peek',!NP.pin&&where!=='top'&&NP.sc<.6);
+ const w=nyxEl.offsetWidth,h=nyxEl.offsetHeight,bob=reduce||where!=='top'?0:Math.sin(t/900)*5;
+ nyxEl.style.transform=`translate(${NP.x-w/2}px,${NP.y-h/2+bob}px) scale(${NP.sc.toFixed(3)})`;
+ const left=NP.x>innerWidth*.5,off=w*NP.sc*.42;
+ say.style.translate=`${Math.max(8,Math.min(innerWidth-(say.offsetWidth||230)-8,left?NP.x-off-(say.offsetWidth||230):NP.x+off))}px ${Math.max(70,NP.y-h*NP.sc*.4)}px`; // not left and top: moving those makes the browser lay out the page again
  say.style.borderRadius=left?'16px 16px 4px 16px':'16px 16px 16px 4px';
 }
-$('ctrs').addEventListener('pointerover',e=>{const b=e.target.closest('.ctr');if(!b)return;const r=b.getBoundingClientRect();goTo(r.left-80,r.top+r.height/2,1)});
-$('ctrs').addEventListener('pointerleave',()=>{NP.hold=0});
-cv.addEventListener('click',e=>{if(NP.pin)return;goTo(e.clientX,e.clientY);nyxSay(['Coming!','On my way!','Oops, sorry for scattering your words.','Wheee!'][Math.random()*4|0])});
+const due=pace();requestAnimationFrame(function loop(t){requestAnimationFrame(loop);const steps=due(t);if(steps)moveNyx(t,steps)});
 const say=$('say');let sayT;
 function nyxSay(t){say.textContent=t;window.nyxMood?.('talk',2600);say.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>say.classList.remove('on'),4200)}
 window.nyxSay=nyxSay;
-// drag Nyx anywhere; double-click (or the park button) sets her free again
+// drag Nyx anywhere; double-click and she goes back to her place
 let drag=null,eatClick=false;
 nyxEl.addEventListener('pointerdown',e=>{if(e.button>0)return;drag={sx:e.clientX,sy:e.clientY,ox:NP.x,oy:NP.y,moved:false};try{nyxEl.setPointerCapture(e.pointerId)}catch{}});
 nyxEl.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
  if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;nyxEl.classList.add('grab');
- NP.x=NP.tx=Math.max(30,Math.min(innerWidth-30,drag.ox+dx));NP.y=NP.ty=Math.max(40,Math.min(innerHeight-40,drag.oy+dy));NP.vx=NP.vy=0;NP.pin=1;window.nyxPinned?.(true)});
-const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;nyxEl.classList.remove('grab');if(m){eatClick=true;setTimeout(()=>eatClick=false,50);nyxSay('Okay, I\'ll stay here. Double-click me when you want me to wander again.')}};
+ NP.x=Math.max(30,Math.min(innerWidth-30,drag.ox+dx));NP.y=Math.max(40,Math.min(innerHeight-40,drag.oy+dy));NP.vx=NP.vy=0;NP.pin=1});
+const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;nyxEl.classList.remove('grab');if(m){eatClick=true;setTimeout(()=>eatClick=false,50);nyxSay('Okay, I\'ll stay here. Double-click me and I go back.')}};
 nyxEl.addEventListener('pointerup',endDrag);nyxEl.addEventListener('pointercancel',endDrag);
 nyxEl.addEventListener('click',e=>{if(eatClick){e.stopImmediatePropagation();eatClick=false}},true);
-nyxEl.addEventListener('dblclick',()=>{if(!NP.pin)return;NP.pin=0;window.nyxPinned?.(false);NP.last=0;settle();nyxSay('Yay, free again!')});
+nyxEl.addEventListener('dblclick',()=>{NP.pin=0;NP.home=false});
 let DK=document.documentElement.classList.contains('dark');
-const thBtn=$('theme'),pkBtn=$('park');
+const thBtn=$('theme');
 const setTheme=d=>{DK=d;document.documentElement.classList.toggle('dark',d);thBtn.setAttribute('aria-pressed',d);thBtn.setAttribute('aria-label',d?'Turn night off':'Turn night on');thBtn.title=d?'Day':'Night';try{localStorage.setItem('theme',d?'dark':'light')}catch{};window.onTheme?.(d)};
 setTheme(DK);
-{const st=$('stars');let h='';for(let i=0;i<90;i++)h+=`<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;--d:${(2+Math.random()*4).toFixed(1)}s;--l:${(-Math.random()*6).toFixed(1)}s;transform:scale(${(.5+Math.random()*1.1).toFixed(2)})"></i>`;st.innerHTML=h}
 let vtBusy=false;
 thBtn.onclick=()=>{
  const to=!DK,root=document.documentElement;
@@ -236,124 +112,49 @@ thBtn.onclick=()=>{
  t.finished.finally(()=>{root.classList.remove('vt-night','vt-day');vtBusy=false});
  if(to)window.nyxMood?.('happy',1600);
 };
-window.nyxPinned=on=>pkBtn.setAttribute('aria-pressed',on);
-pkBtn.onclick=()=>window.nyxPark(!NP.pin);
-window.nyxPark=on=>{if(on){NP.pin=2;settle();nyxSay('I\'ll sit in the corner. Drag me back whenever you want.')}else{NP.pin=0;NP.hold=0;NP.last=0;settle();nyxSay('Yay, free again!')}window.nyxPinned?.(!!on)};
-// she says hello once she's there, not on the way
-let waits=12;setTimeout(function hello(){
- if(window.viewOpen)return;
- if(waits-->0&&(Math.hypot(NP.tx-NP.x,NP.ty-NP.y)>240||!window.nyxMood&&!document.documentElement.classList.contains('no-nyx')))return setTimeout(hello,300);
- nyxSay(`Hi, I'm Nyx! Pick anything from the pod ${innerWidth<=820?'below':'on the right'}, or click me and ask.`)},1800);
-setTimeout(()=>{if(!NP.pin&&!NP.tuck&&!chat.box())nyxSay('Psst, if I\'m ever in your way, just drag me somewhere else.')},9000);
 }
 // ---- section ----
 {
 const $=id=>document.getElementById(id);
 const view=$('view'),vb=$('vbody');
 const GH='https://github.com/NehaSama4833/';
+// the headline of each page, and one line that says what it is
 const STAGES={
- projects:{t:'Projects',e:'pipeline DAG',st:'stage 03 · pipeline',bg:'radial-gradient(45vmax 45vmax at 85% 10%,#ffb8a3,transparent 70%),radial-gradient(50vmax 50vmax at 5% 95%,#cbbcff,transparent 70%),radial-gradient(35vmax 35vmax at 60% 60%,#fff0a8,transparent 70%),#f7f2ff',fx:['git log --oneline','a3f9c1 fix: p99 regression','merge branch faultline','feat: prefix-aware router','test: retry budget holds','refactor: queue core','docs: honest limitations','chore: seed everything'],big:'DAG'},
- socials:{t:'Socials',e:'data ingestion',st:'stage 01 · ingest',bg:'radial-gradient(45vmax 45vmax at 90% 85%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffe78a,transparent 70%),radial-gradient(35vmax 35vmax at 55% 40%,#ffc9e4,transparent 70%),#f5f9ff',fx:['{"source":"github","ok":true}','INSERT INTO neha_public','schema: v1 ✓','rows/s: 0.7','{"type":"post","tag":"mlops"}','dedupe: 0 collisions','watermark: now()','null_rate: 0.00'],big:'INGEST'},
- research:{t:'Research',e:'experiment tracking',st:'stage 02 · experiment',bg:'radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 0%,#d8e78a,transparent 70%),radial-gradient(30vmax 30vmax at 70% 75%,#ffc0a8,transparent 70%),#f8f6ff',fx:['run_id=7f2c status=FINISHED','p = 0.031','n_seeds = 200','loss 0.412 → 0.408','hypothesis: rejected','ci95 [0.02, 0.07]','mlflow.log_metric("p99")','param batch_size=8'],big:'H₀'},
- writing:{t:'Writing',e:'observability',st:'stage 06 · monitor',bg:'radial-gradient(45vmax 45vmax at 100% 100%,#d8e78a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 0%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 50% 50%,#bfe4ff,transparent 70%),#fbfaf2',fx:['level=info msg="draft saved"','alert: writer_block firing','trace_id=9d1e span=intro','scrape_interval: 15s','up{job="blog"} 1','latency_ms=420','level=warn msg="too many em dashes"','rate(words[5m])'],big:'LOGS'},
- resume:{t:'Résumé',e:'model card',st:'stage 04 · register',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#ffe27a,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 45% 55%,#ffc0a8,transparent 70%),#fdfaf2',fx:['model_type: human','license: open to internships','weights: 0.73 -0.12 0.98','epochs: 2025 → 2026','optimizer: curiosity','lr: warmup → steady','eval: 7 studies','dtype: bf16 (brain float)'],big:'v2026'},
- community:{t:'Community',e:'cluster',st:'stage 07 · scale out',bg:'radial-gradient(45vmax 45vmax at 10% 10%,#ffb8a3,transparent 70%),radial-gradient(45vmax 45vmax at 95% 90%,#c2b0ff,transparent 70%),radial-gradient(30vmax 30vmax at 60% 40%,#dfe89b,transparent 70%),#fbf7ff',fx:['kubectl get nodes','node/sbg-nmiet Ready','members: friendly','talks: more, please','role=leader','replicas: growing','taint: none','join token: say hi'],big:'NODES'},
- security:{t:'Security',e:'threat model',st:'stage 08 · harden',bg:'radial-gradient(45vmax 45vmax at 100% 0%,#c9b8ff,transparent 70%),radial-gradient(45vmax 45vmax at 0% 100%,#9fd6ff,transparent 70%),radial-gradient(30vmax 30vmax at 55% 50%,#ffc0a8,transparent 70%),#f6f4ff',fx:['Content-Security-Policy ✓','script-src self ✓','rel="noopener" ✓','escape(input) ✓','cookies: 0','servers: 0','threat: prompt injection','report: mailto','<img onerror> → blocked','base-uri none'],big:'CSP'},
- contact:{t:'Contact',e:'inference endpoint',st:'stage 05 · serve',bg:'radial-gradient(45vmax 45vmax at 0% 0%,#9fd6ff,transparent 70%),radial-gradient(45vmax 45vmax at 100% 100%,#ffb8a3,transparent 70%),radial-gradient(30vmax 30vmax at 60% 30%,#d9ccff,transparent 70%),#f6f7ff',fx:['HTTP/1.1 200 OK','content-type: text/human','x-reply-p99: 24h','retry-after: never','POST /v1/neha','x-powered-by: curiosity','connection: keep-alive','x-nyx: online'],big:'PING'}
+ projects:['Projects','15 things I built, each to answer one question.'],
+ research:['Research','Small experiments with real numbers and honest limits.'],
+ writing:['Writing','Articles, and lab notes you can read in two minutes.'],
+ community:['Community','The people part.'],
+ resume:['Résumé','The serious stuff. Okay, mostly serious.'],
+ contact:['Contact','Tell me what you\'re building.'],
+ socials:['All my links','Everywhere else you can find me.'],
+ security:['Security','What protects this site, and what I haven\'t fixed yet.']
 };
 let timers=[];const later=(f,ms)=>timers.push(setInterval(f,ms));
 const clear=()=>{timers.forEach(clearInterval);timers=[]};
 
 function projects(){
  const fresh=(LIVE?.github.portfolio||[]).filter(r=>!window.hasNote?.(r.name)&&r.name.toLowerCase()!=='nehasama4833.github.io'&&r.url.startsWith('https://github.com/NehaSama4833/')).slice(0,4);
- vb.innerHTML='<div id="graph"><svg aria-hidden="true"></svg></div><p class="ghint">Pick any bubble to open my notes on it. Only got two minutes? Start with the ones marked <b>★</b></p>'+(fresh.length?`<aside class="fresh card" aria-label="New projects from GitHub"><p class="lbl">fresh from GitHub · added automatically</p>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?`<span>${escHTML(r.description)}</span>`:''}<small class="mono">${escHTML([r.language,'updated '+fmtDay(r.updated)].filter(Boolean).join(' · '))}</small></a>`).join('')}<p class="mono note">notebook coming when it's ready</p></aside>`:'');
- const g=$('graph'),svg=g.querySelector('svg');
- g.insertAdjacentHTML('beforeend','<button class="nd hub" tabindex="-1" style="left:50%;top:50%">neha</button>');
- function layout(){
-  g.querySelectorAll('.nd:not(.hub),.branch').forEach(n=>n.remove());
-  const list=SMALL.matches;g.classList.toggle('list',list);
-  if(list){ // no room to scatter 13 bubbles on a phone, so each group becomes a branch you can scroll
-   svg.innerHTML='';
-   g.insertAdjacentHTML('beforeend',PROJ.map(cl=>`<div class="branch" style="--cc:${cl.cc}"><span class="nd cl">${cl.c}</span>${cl.items.map(it=>`<button class="nd${START.includes(it[0])?' first':''}" data-r="${it[0]}">${it[0]}<small>${HOOK[it[0]]||''}</small>${play(it[0])}</button>`).join('')}</div>`).join('')+'<div class="branch"><button class="nd self" data-r="pod-neha">pod/neha<small>this website · you are here</small></button></div>');
-   return;
-  }
-  const W=g.clientWidth,H=g.clientHeight,cx=W*.47,cy=H*.5,R=Math.min(W*.27,H*.3),r=Math.min(W*.17,H*.27);
-  const ang=[Math.PI*1.03,-Math.PI*.3,Math.PI*.32],nodes=[];
-  const add=(x,y,html,line)=>{g.insertAdjacentHTML('beforeend',html);const n={x,y,line,el:g.lastElementChild};nodes.push(n);return n};
-  PROJ.forEach((cl,ci)=>{
-   const a=ang[ci],x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
-   const group=add(x,y,`<span class="nd cl" style="--cc:${cl.cc};animation-delay:${.15+ci*.1}s,${ci}s">${cl.c}</span>`,n=>`<path class="c" d="M${cx},${cy} Q${(cx+n.x)/2},${(cy+n.y)/2-30} ${n.x},${n.y}"/>`);
-   const n=cl.items.length,spread=Math.PI*(n>4?1.25:.95);
-   cl.items.forEach((it,i)=>{
-    const b=a-spread/2+spread*(n===1?.5:i/(n-1)),px=Math.max(70,Math.min(W-70,x+Math.cos(b)*r)),py=Math.max(30,Math.min(H-30,y+Math.sin(b)*r*.9));
-    add(px,py,`<button class="nd${START.includes(it[0])?' first':''}" data-r="${it[0]}" style="animation-delay:${.5+ci*.15+i*.06}s,${(i+ci)*.7}s">${it[0]}<small>${HOOK[it[0]]||cl.c.toLowerCase()}</small>${play(it[0])}</button>`,n=>`<path d="M${group.x},${group.y} L${n.x},${n.y}" style="animation-delay:${.4+i*.08}s"/>`);
-   });
-  });
-  add(Math.min(W-100,W*.88),H*.5,'<button class="nd self" data-r="pod-neha" style="animation-delay:.9s,1.4s">pod/neha<small>this website · you are here</small></button>',n=>`<path class="self" d="M${cx},${cy} Q${(cx+n.x)/2},${cy+40} ${n.x},${n.y}"/>`);
-  // on smaller windows some would overlap: nudge those apart, around the hub and the GitHub card
-  const o=g.getBoundingClientRect(),still=[g.querySelector('.hub'),vb.querySelector('.fresh')].filter(Boolean).map(el=>{const q=el.getBoundingClientRect();return {x:(q.left+q.right)/2-o.left,y:(q.top+q.bottom)/2-o.top,w:el.offsetWidth,h:el.offsetHeight,fixed:true}});
-  spread([...nodes.map(n=>({x:n.x,y:n.y,w:n.el.offsetWidth,h:n.el.offsetHeight})),...still],W,H).slice(0,nodes.length).forEach(({x,y},i)=>{const n=nodes[i];n.x=x;n.y=y;n.el.style.left=x+'px';n.el.style.top=y+'px'});
-  svg.innerHTML=nodes.map(n=>n.line(n)).join('');
- }
- layout();const ro=new ResizeObserver(layout);ro.observe(g);timers.push({ro});
- const FLAT=PROJ.flatMap((cl,ci)=>cl.items.map((it,i)=>({ci,i,cl,it})));
- function openProj(k){
-  const {cl,it}=FLAT[k],[name,desc,stat,arch]=it,[q,lim]=EXTRA[name]||['',''];
-  let pv=$('pv');if(!pv){vb.insertAdjacentHTML('beforeend','<section id="pv" aria-label="Project"></section>');pv=$('pv')}
-  pv.style.setProperty('--pc',cl.cc);
-  pv.innerHTML=`<div class="pvh"><div><p class="pvm"><button class="back" id="pvb">← all projects</button><span class="pill" style="background:${cl.cc}">${cl.c}</span><span class="mono">${String(k+1).padStart(2,'0')} / ${FLAT.length}</span></p>
-   <h3>${name}</h3><p class="pvd">${desc}</p>${REPO(name)}</div>
-   <div class="pvq"><p class="lbl">the question</p><blockquote>${q}</blockquote><p class="lbl">the finding</p><p class="find">${stat}</p></div></div>
-   <div class="pipe" id="pipe"><svg id="pipesvg" aria-hidden="true"></svg>${arch.map((st,i)=>{const [a,b]=st.split('|');return `<div class="stp" style="animation-delay:${.15+i*.12}s"><span class="sn">${String(i+1).padStart(2,'0')}</span><b>${a}</b><span>${b||''}</span></div>`}).join('')}</div>
-   <div class="pvf"><p class="lim"><b>Honest limits.</b> ${lim}</p><div class="pvn"><button class="btn ghost" id="pvp">← prev</button><button class="btn ghost" id="pvn">next →</button></div></div>`;
-  requestAnimationFrame(()=>pv.classList.add('on'));
-  const pipe=$('pipe'),sv=$('pipesvg');
-  const wire=()=>{const pr=pipe.getBoundingClientRect(),cs=[...pipe.querySelectorAll('.stp')].map(c=>c.getBoundingClientRect());let h='';
-   for(let i=0;i<cs.length-1;i++){const a=cs[i],b=cs[i+1];let d;
-    if(Math.abs(a.top-b.top)<20){const x1=a.right-pr.left,y=a.top+a.height/2-pr.top,x2=b.left-pr.left;d=`M${x1},${y} C${x1+30},${y} ${x2-30},${y} ${x2},${y}`}
-    else{const x1=a.left+a.width/2-pr.left,y1=a.bottom-pr.top,x2=b.left+b.width/2-pr.left,y2=b.top-pr.top;d=`M${x1},${y1} C${x1},${y1+20} ${x2},${y2-20} ${x2},${y2}`}
-    h+=`<path class="wire" d="${d}"/><path class="flow" d="${d}"/>`+[0,1,2].map(j=>`<circle r="4" class="pk"><animateMotion dur="1.8s" begin="${j*.6}s" repeatCount="indefinite" path="${d}"/></circle>`).join('')}
-   sv.innerHTML=h};
-  const ro=new ResizeObserver(wire);ro.observe(pipe);setTimeout(wire,700);
-  $('pvb').onclick=()=>{pv.classList.remove('on');ro.disconnect()};
-  $('pvp').onclick=()=>{ro.disconnect();openProj((k-1+FLAT.length)%FLAT.length)};
-  $('pvn').onclick=()=>{ro.disconnect();openProj((k+1)%FLAT.length)};
-  window.nyxSay?.({plumbline:'The flagship. Benchmarks lie; this proves it.',flowguard:'My bodyguard, basically.',fuuin:'Never unpickle strangers.',regress:'Seed noise is not a regression.'}[name]||name+'. One of my favourites.');
- }
- g.addEventListener('click',e=>{const n=e.target.closest('.nd[data-r]');if(!n)return;
-  window.hasNote(n.dataset.r)?window.go('projects',n.dataset.r):openProj(FLAT.findIndex(f=>f.it[0]===n.dataset.r))});
+ const row=(name,question,finding)=>`<li><a class="nd" data-r="${name}" href="/projects/${name}/"><b>${NOTES[name].title}${START.includes(name)?'<i class="pen">start here</i>':play(name)}</b><span class="q2">${question}</span><span class="r2">${finding}</span></a></li>`;
+ vb.innerHTML=`<div class="plist">${PROJ.map(cl=>`<section><h3>${cl.c}</h3><ul>${cl.items.map(([n,,found])=>row(n,NOTES[n].q,found)).join('')}</ul></section>`).join('')}<section><h3>This website</h3><ul>${row('pod-neha',NOTES['pod-neha'].q,'It rebuilds and checks itself every night.')}</ul></section></div>`
+ +(fresh.length?`<aside class="fresh" aria-label="New projects from GitHub"><h3>Fresh from GitHub</h3>${fresh.map(r=>`<a href="${escHTML(r.url)}" target="_blank" rel="noopener"><b>${escHTML(r.name)} ↗</b>${r.description?`<span>${escHTML(r.description)}</span>`:''}</a>`).join('')}</aside>`:'');
 }
 
 const DATES=['2025-11-01','2026-01-12','2026-01-12','2026-02-01','2026-02-08','2026-02-09','2026-02-19','2026-03-07','2026-03-17','2026-03-27','2026-03-27','2026-03-27','2026-04-20','2026-04-29','2026-05-15','2026-06-03','2026-07-23','2026-07-30','2026-08-01','2026-08-10','2026-08-13','2026-09-06','2026-10-14',...Array(11).fill('2026-10-31'),...Array(10).fill('2026-11-06'),'2026-11-13','2026-11-14','2026-12-18'];
-const kpis=a=>`<div class="kpis">${a.map(([n,l,c])=>`<div class="card"><b style="${c?'color:'+c:''}">${n}</b><span>${l}</span></div>`).join('')}</div>`;
-function heat(){
+function heat(){ // a dot is a day, and it's dark when I made a new repo that day
  const dates=LIVE?.github.createdDates||DATES,cnt={};dates.forEach(d=>cnt[d]=(cnt[d]||0)+1);
- const weeks=61,today=new Date(),start=new Date(today);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7)-(weeks-1)*7);let cells='';
- const inRange=dates.filter(d=>new Date(d+'T00:00:00')>=start);
- const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(([,c])=>c>1);
- for(let w=0;w<weeks;w++)for(let d=0;d<7;d++){const t=new Date(start);t.setDate(t.getDate()+w*7+d);const k=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,c=cnt[k]||0;
-  cells+=`<i style="grid-column:${w+1};grid-row:${d+1};background:${c?['','#c9b8ff','#9d86ff','#ff8a6e','#ff5a3c'][Math.min(4,c>5?4:c>2?3:c)]:'rgba(21,23,58,.06)'}"${c?` title="${k}: ${c} repo${c>1?'s':''}"`:''}></i>`}
- return `<div class="heat card"><div class="hh"><p class="lbl">ingest history · public repos created per day</p><span class="mono">${MON[start.getMonth()]} ${start.getFullYear()} → ${MON[today.getMonth()]} ${today.getFullYear()} · ${inRange.length} rows</span></div><div class="hg">${cells}</div><div class="hh">${top.map(([d,c])=>`<span class="mono">${fmtDay(d+'T00:00:00')}: ${c} repos in one day</span>`).join('')}</div></div>`;
+ const weeks=innerWidth<700?26:52,today=new Date(),start=new Date(today);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7)-(weeks-1)*7);let cells='',n=0;
+ for(let w=0;w<weeks;w++)for(let d=0;d<7;d++){const t=new Date(start);t.setDate(t.getDate()+w*7+d);if(t>today)break;const k=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,c=cnt[k]||0;n+=c;
+  cells+=`<circle cx="${w*14+7}" cy="${d*14+7}" r="${c?Math.min(6.6,4+c*.35):2.2}"${c?`><title>${fmtDay(k+'T00:00:00')}: ${c} new repo${c>1?'s':''}</title></circle>`:' class="off"/>'}`}
+ return `<section class="heat2"><h3>Every dot is a day</h3><p class="tell">The big ones are days I started something new. ${n} times in the last ${weeks===52?'year':'six months'}.</p><div class="wide"><svg class="dots" viewBox="0 0 ${weeks*14} 98" role="img" aria-label="${n} new repositories in the last ${weeks} weeks">${cells}</svg></div></section>`;
 }
 function socials(){
- const S=[['GH','GitHub','NehaSama4833','https://github.com/NehaSama4833','#c9b8ff',`${REPO_N} public repos${PUSH?` · ${PUSH}`:''}`],['in','LinkedIn','neha-sharma-b08737316','https://www.linkedin.com/in/neha-sharma-b08737316','#8fd0ff','what I\'m up to'],['X','X','@Nehaa_4833','https://x.com/Nehaa_4833','#ffc9b8','whatever broke today'],['S','Sessionize','NehaSharma','https://sessionize.com/NehaSharma/','#ffe27a','speaker profile'],['M','Medium','@neharakeshsharma2207','https://medium.com/@neharakeshsharma2207','#e3e3e3','longer posts'],['@','Email','nehasharma.byte@gmail.com','mailto:nehasharma.byte@gmail.com','#dfe89b','fastest way to reach me']];
- const R=[['github','repo','plumbline — ground-truth LLM latency'],['github','repo','flowguard — IFC vs prompt injection'],['linkedin','role','AWS Student Builder Group leader'],...OSS.map(o=>['github','oss',o.row]),['linkedin','role','GDGoC cloud lead'],['github','repo','regress — seed noise vs regression'],...TALKS_SRC.map(t=>['talks',t.status,`${t.title} · ${t.where.split(' · ')[0]}`]),...(LIVE?.github.portfolio||[]).slice(0,3).map(r=>['github','repo',`${r.name}${r.description?' — '+r.description:''}`]),...(LIVE?.medium.articles||[]).slice(0,2).map(a=>['medium','post',a.title]),['github','repo','batchsim — continuous batching'],['email','open','internships · ML infra · AI security']];
- vb.innerHTML=`<div class="full">${kpis([['6','sources'],[REPO_N,'public repos'],[String(GIVEN),'talks, plus our meetups'],[LIVE?'nightly':'live','freshness','#4d5a12']])}
- <div class="ing"><div class="srcs">${S.map(([ic,n,h,u,c,m],i)=>`<a class="src card" href="${u}" target="_blank" rel="noopener" style="--sc:${c};--d:${i*.4}s"><span class="ic">${ic}</span><span><b>${n}</b><span>${h}</span><span class="m">${m}</span></span><em>${ic==='@'?'● open':'● live'}</em></a>`).join('')}</div>
- <div class="rcol"><div class="ds card"><header><b>dataset: neha_public_v1</b><span class="mono" style="font-size:12px;color:var(--dim)">rows ingested <b id="rc" style="color:var(--ink)">0</b> · schema ok</span></header><div class="tw"><table><thead><tr><th>source</th><th>type</th><th>record</th></tr></thead><tbody id="rows"></tbody></table></div><p class="sample">These rows are a small preview of what's on each one. Click a card to visit the real thing.</p></div>${heat()}</div></div></div>`;
- let k=0,n=0;const tb=$('rows');
- const add=()=>{const r=R[k++%R.length];const tr=document.createElement('tr');tr.className='new';tr.innerHTML=`<td>${escHTML(r[0])}</td><td>${escHTML(r[1])}</td><td>${escHTML(r[2])}</td>`;tb.prepend(tr);while(tb.rows.length>9)tb.deleteRow(-1);$('rc').textContent=(++n).toLocaleString()};
- // only whole rows: one that is cut in half looks broken
- const whole=()=>{const end=tb.closest('.tw').getBoundingClientRect().bottom+1;for(const tr of tb.rows)tr.style.visibility=tr.getBoundingClientRect().bottom>end?'hidden':''};
- for(let i=0;i<7;i++)add();whole();later(()=>{add();whole()},1400);
+ const L=[['GitHub','NehaSama4833','https://github.com/NehaSama4833',`${REPO_N} public repos${PUSH?`, ${PUSH}`:''}`],['LinkedIn','neha-sharma-b08737316','https://www.linkedin.com/in/neha-sharma-b08737316','what I\'m up to'],['X','@Nehaa_4833','https://x.com/Nehaa_4833','whatever broke today'],['Medium','@neharakeshsharma2207','https://medium.com/@neharakeshsharma2207','longer posts'],['Sessionize','NehaSharma','https://sessionize.com/NehaSharma/','my talks'],['Email','nehasharma.byte@gmail.com','mailto:nehasharma.byte@gmail.com','fastest way to reach me']];
+ vb.innerHTML=`<ul class="rows links2">${L.map(([n,h,u,m])=>`<li><a class="src" href="${u}"${u.startsWith('mailto')?'':' target="_blank" rel="noopener"'}><b>${n}</b><span>${h}</span><i>${m}</i></a></li>`).join('')}</ul>${heat()}`;
 }
 
 function research(){
- // the small chart on each card: the same numbers as in its brief, the one that matters most in colour
- const mini=d=>{if(!d.bars)return '<div class="mini none"><span>no numbers until I trust them</span></div>';const top=Math.max(...d.bars.map(b=>b[1]))||1,[l,v]=d.bars.find(b=>b[2])||d.bars.at(-1);
-  return `<div class="mini"><div class="mb" role="img" aria-label="${escHTML(d.ct)}: ${d.bars.map(([l,v])=>`${escHTML(l)} ${v}${d.u}`).join(', ')}">${d.bars.map(([l,v,hi])=>`<i${hi?' class="hi"':''} style="height:${v/top*100}%" title="${escHTML(l)}: ${v}${d.u}"></i>`).join('')}</div><span>${escHTML(l)}: ${v}${d.u}</span></div>`};
- vb.innerHTML=`<div class="full">${kpis([['9','experiment runs'],['7','finished'],['2','running','#ff5a3c'],['7/7','with tests + honest limits']])}
- <div class="rgrid">${RUNS.map(([n,s,h,m],i)=>`<button type="button" class="run card" data-r="${n}" style="animation-delay:${i*.05}s"><div class="rt"><b class="mono">${n}</b><span class="pill ${s}">${s==='run'?'running':'finished'}</span></div><p>${h}</p><div class="rm">${m}</div>${mini(B[n])}<span class="rl mono"><span>${B[n].ct||''}</span><span>read the brief →</span></span></button>`).join('')}</div></div>
+ const row=([n,s,q,found])=>`<li><a class="nd run" data-r="${n}" href="/research/${n.replace(/-$/,'')}/"><b>${n.replace(/-$/,'')}</b><span class="q2">${q}</span><span class="r2">${s==='run'?'<i class="pen">still running</i>':found}</span></a></li>`;
+ vb.innerHTML=`<div class="plist"><section><h3>Running right now</h3><ul>${RUNS.filter(r=>r[1]==='run').map(row).join('')}</ul></section><section><h3>Finished</h3><ul>${RUNS.filter(r=>r[1]!=='run').map(row).join('')}</ul></section></div>
  <div class="rb" id="rb" role="dialog" aria-modal="true" aria-labelledby="rbq" hidden><div class="rbs" id="rbs"></div><article class="rbp card" id="rbp"></article></div>`;
  const rb=$('rb'),rbp=$('rbp'),behind=[vb.firstElementChild,view.querySelector('.vtop')];
  window.closeBrief=()=>{rb.classList.remove('on');behind.forEach(b=>b.inert=false);setTimeout(()=>{if(!rb.classList.contains('on'))rb.hidden=true},300)};
@@ -367,8 +168,7 @@ function research(){
   <p class="lbl">what I found</p><ol>${d.f.map(x=>`<li>${x}</li>`).join('')}</ol>
   <p class="lim"><b>Honest limits.</b> ${d.lim}</p>${proof(n)}`}`;
   rb.hidden=false;rbp.scrollTop=0; // scrolling to the top also lays it out, so the slide-in has a starting point
-  rb.classList.add('on');behind.forEach(b=>b.inert=true);$('rbx').onclick=()=>window.up();window.nyxSay?.(run?'Still in progress! She only shares numbers once she trusts them.':'Every number here comes straight from her repo.')};
- vb.querySelector('.rgrid').addEventListener('click',e=>{const c=e.target.closest('.run');if(c)window.go('research',c.dataset.r)});
+  rb.classList.add('on');behind.forEach(b=>b.inert=true);$('rbx').onclick=()=>window.up();0};
  $('rbs').onclick=()=>window.up();
 }
 
@@ -402,9 +202,9 @@ function writing(){
  const runs=LIVE?.pipeline?.runs||[],steps=LIVE?.log||[],ist=(iso,o)=>new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour12:false,...o});
  const day=iso=>ist(iso,{day:'numeric',month:'short'}),when=iso=>ist(iso,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST';
  vb.innerHTML=`<div class="wr">
- <section class="pan card arts"><p class="lbl">articles · on Medium</p>${ARTS.slice(0,3).map(a=>`<a class="art" href="${escHTML(a.url)}" target="_blank" rel="noopener"><b>${escHTML(a.title)}</b><span class="mono">${ist(a.date,{day:'numeric',month:'long',year:'numeric'})}</span><span class="btn">Read it ↗</span></a>`).join('')||'<p>Medium is having a nap. My articles are at <a href="https://medium.com/@neharakeshsharma2207" target="_blank" rel="noopener">medium.com/@neharakeshsharma2207 ↗</a></p>'}</section>
- <section class="pan card reads"><p class="lbl">lab notes · two-minute reads, one question each</p><ul>${READS.map(n=>`<li><a href="/projects/${n}/"><b>${NOTES[n].q}</b><span class="mono">${NOTES[n].title}</span></a></li>`).join('')}</ul></section>
- <section class="pan card behind"><h3>Behind the scenes</h3><p>This website looks after itself. Every night it picks up my newest repos and articles, checks the numbers on it against my code, and puts itself live again. This is the real thing, not a drawing.</p></section>
+ <section class="arts">${ARTS.slice(0,3).map(a=>`<a class="art" href="${escHTML(a.url)}" target="_blank" rel="noopener"><b>${escHTML(a.title)}</b><span class="mono">${ist(a.date,{day:'numeric',month:'long',year:'numeric'})}, on Medium</span><span class="btn">Read it ↗</span></a>`).join('')||'<p>Medium is having a nap. My articles are at <a href="https://medium.com/@neharakeshsharma2207" target="_blank" rel="noopener">medium.com/@neharakeshsharma2207 ↗</a></p>'}</section>
+ <section class="plist"><h3>Lab notes</h3><ul>${READS.map(n=>`<li><a class="nd two" href="/projects/${n}/"><b>${NOTES[n].title}</b><span class="q2">${NOTES[n].q}</span></a></li>`).join('')}</ul></section>
+ <section class="behind"><h3>This website looks after itself</h3><p>Every night it picks up my newest repos and articles, checks the numbers on it against my code, and puts itself live again. This is the real thing, not a drawing.</p></section>
  ${runChart(runs,day,when)}
  <div class="pan card logs"><p class="lbl">${steps.length?`what it did last time, step by step · ${when(steps[0].at)}`:'what it did last time'}</p>${steps.map(l=>`<div><span class="mono t">${ist(l.at,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="lv ${l.level==='warn'?'w':'i'}">${l.level==='warn'?'WARN':'INFO'}</span>${escHTML(l.text)}</div>`).join('')||'<div>No log yet. The nightly run writes one.</div>'}</div>
  </div>`;
@@ -412,48 +212,34 @@ function writing(){
 }
 
 function community(){
- const NODES=[['sbg-nmiet','AWS Student Builder Group','leader','monthly','events','#ffb8a3','Started in February 2026 with zero members, back when it was called AWS Cloud Club. I was one of the first 400 students worldwide to lead one.'],['gdgoc','Google Developer Groups on Campus','cloud lead','cloud','track','#c9b8ff','I run the cloud track for Google\'s developer community on campus.'],['amar-media','AMAR Media','social sector lead','social','sector','#ffe27a','A media team linked to the Salesian Sisters of Don Bosco. I lead the social sector work there.'],['acm','ACM chapter','mentor','ACM','mentor','#dfe89b','I mentor juniors in my college\'s ACM chapter.'],['hertechera','HerTechEra · AWS User Group Pune','volunteer','Pune','community','#9fd6ff','I volunteer with HerTechEra at the AWS User Group Pune.']];
- const TALKS=TALKS_SRC.map(t=>[t.status==='regular'?'regular':'done',[t.where,fmtWhen(t.when)].filter(Boolean).join(' · '),t.title,t.about||'']);
- vb.innerHTML=`<div class="full">${kpis([['5','nodes in the cluster'],['0 → 1,600+','members','#ff5a3c'],['1','event a month, at least'],[String(GIVEN),'talks, plus our meetups']])}
- <div class="cgrid"><div class="nodes">${NODES.map(([id,n,r,v,u,c,d],i)=>`<div class="node card" style="--nc:${c};animation-delay:${i*.08}s"><div class="rt"><span class="mono">node/${id}</span><span class="pill ok">Ready</span></div><h3>${n}</h3><p class="role">role: <b>${r}</b></p><p class="nd2">${d}</p><div class="nv"><b>${v}</b><span>${u}</span></div><div class="pulse"></div></div>`).join('')}
- <div class="node card kn"><span class="mono">$ kubectl get nodes</span><pre class="mono">NAME         STATUS  ROLE
-sbg-nmiet    Ready   leader
-gdgoc        Ready   cloud-lead
-amar-media   Ready   social-lead
-acm          Ready   mentor
-hertechera   Ready   volunteer</pre></div></div>
- <div class="evs"><p class="lbl" style="margin:0">talks · <a href="https://sessionize.com/NehaSharma/" target="_blank" rel="noopener" style="color:var(--ink)">speaker profile ↗</a></p>${TALKS.map(([st,w,t,about],i)=>`<div class="ev card" style="animation:pop2 .5s ${.2+i*.1}s backwards"><div class="rt" style="display:flex;justify-content:space-between;gap:8px"><span class="lbl" style="margin:0">${escHTML(w)}</span><span class="pill ok">${st}</span></div><h3>${escHTML(t)}</h3>${about?`<p>${escHTML(about)}</p>`:''}</div>`).join('')}<div class="ev card invite"><div><b>Want me at your event?</b><span>MLOps, LLM serving, AI security: pick one.</span></div><button class="btn" type="button" id="invite">Invite me →</button></div></div></div></div>`;
- $('invite').onclick=()=>window.go('contact');
+ const ROLES=[['Google Developer Groups on Campus','cloud lead','I run the cloud track for Google\'s developer community on campus.'],['ACM chapter','mentor','I mentor juniors in my college\'s ACM chapter.'],['HerTechEra, AWS User Group Pune','volunteer','I help out at a women-in-tech community in Pune.'],['AMAR Media','social sector lead','A media team linked to the Salesian Sisters of Don Bosco. I lead the social sector work.']];
+ vb.innerHTML=`<section class="crowd2"><h3>In February 2026 this was just me</h3><div class="all">${dots('.'.repeat(1600),innerWidth<700?40:80).replace('</svg>','<path class="me2" d="M8 -4C1 -5 -4 1 -4 7s5 12 12 11 11-5 10-12S13 -6 5 -3"/></svg>')}</div>
+  <p class="tell">I started an AWS Cloud Club at my college with zero members. I was one of the first 400 students worldwide to lead one. Today it's called AWS Student Builder Group, there are <b>1,600+</b> of us, and we do something every month.</p></section>
+ <section><h3>I get up and talk, too</h3><ul class="rows">${TALKS_SRC.map(t=>`<li><div class="ev"><b>${escHTML(t.title)}</b><span>${escHTML(t.about||'')}</span><i>${escHTML([t.where,fmtWhen(t.when)].filter(Boolean).join(' · '))}</i></div></li>`).join('')}</ul>
+  <p class="acts"><button class="btn big" type="button" id="invite">Invite me to your event</button><a class="btn big ghost" href="https://sessionize.com/NehaSharma/" target="_blank" rel="noopener">Speaker profile ↗</a></p></section>
+ <section><h3>And I help out here</h3><ul class="rows">${ROLES.map(([n,r,d])=>`<li><div><b>${n}</b><span>${d}</span><i>${r}</i></div></li>`).join('')}</ul></section>`;
+ vb.className='vbody stack2';$('invite').onclick=()=>window.go('contact');
 }
 
 function resume(){
  const today=new Date(),next=TIMELINE.filter(x=>ahead(x.when,today)),done=TIMELINE.filter(x=>!ahead(x.when,today)&&(x.kind!=='open source'||OSS.some(o=>o.to===x.to)));
  const step=x=>`<li class="k-${x.kind.replace(' ','-')}"><span class="mono">${x.kind==='next'?'May 2027':month(x.when)}</span><div><b>${x.to?`<a href="${x.to}"${x.to.startsWith('/')?'':' target="_blank" rel="noopener"'}>${x.what}${x.to.startsWith('/')?'':'&nbsp;↗'}</a>`:x.what}</b><i>${x.more}</i></div></li>`;
- vb.innerHTML=`<div class="mc"><div class="mcl">
- <div class="card"><div class="mctop"><div class="who"><img src="/me.jpg" width="88" height="88" alt="Neha, smiling" decoding="async"><div><p class="lbl">model card</p><h3>neha-sharma <span style="color:var(--poppy)">v2026</span></h3><span class="pill ok">status: deployed · open to internships</span></div></div>
- <div class="getcv"><a class="btn" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><button class="btn ghost" id="cvjob" type="button">Check your job ad with Nyx</button><p class="lbl">one page · no phone number, bots read this too</p></div></div>
- <dl><dt>architecture</dt><dd>Computer engineering student at NMIET, Pune</dd>
- <dt>trained on</dt><dd>${REPO_N} public repos and a lot of late nights</dd>
- <dt>intended use</dt><dd>ML infrastructure, LLM serving reliability and AI security</dd>
- <dt>deployed at</dt><dd>AWS Student Builder Group leader · GDGoC cloud lead · ACM mentor · HerTechEra volunteer, AWS User Group Pune</dd>
- <dt>known limitations</dt><dd>Might benchmark a question that really didn't need benchmarking.</dd></dl></div>
- <div class="card spec">
-  <div class="blk"><p class="lbl" title="training data · education">education</p><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU) · class of 2028</span><em>CGPA 9</em><span>as of 2nd year</span><b style="margin-top:8px">Diploma</b><span>before the degree</span><em>91%</em></div>
-  ${OSS.length?`<div class="blk"><p class="lbl">open source</p>${OSS.map(o=>`<a href="${o.to}" target="_blank" rel="noopener"><b>${o.name}&nbsp;↗</b></a><span>${o.what}</span>`).join('')}</div>`:''}
-  <div class="blk"><p class="lbl">talks</p><b>From Notebook to Production</b><span>AWKUM, Pakistan · 2026</span><b style="margin-top:8px">AI for school students</b><span>Auxilium Convent</span><b style="margin-top:8px">Our own meetups</b><span>AWS Student Builder Group</span></div>
-  <div class="blk wide"><p class="lbl">stack</p><div class="tags">${SKILLS.map(([t,p])=>p.length?`<button type="button" aria-expanded="false" data-skill="${t}">${t}</button>`:`<span>${t}</span>`).join('')}</div><p class="where" id="where" aria-live="polite">Click one, I'll show you where I used it.</p></div>
+ vb.innerHTML=`<div class="mc cv2"><div class="mcl">
+ <div class="who"><img src="/me.jpg" width="96" height="96" alt="Neha, smiling" decoding="async"><p>Computer engineering student in Pune, class of 2028. I like ML infrastructure, LLM serving and AI security, and I'm <b>looking for a 3 to 6 month internship from May or June 2027</b>.</p></div>
+ <div class="getcv"><a class="btn big" href="/Neha-Sharma-Resume.pdf" download>Download résumé (PDF)</a><button class="btn big ghost" id="cvjob" type="button">Check your job ad with Nyx</button></div>
+ <div class="spec">
+  <div class="blk"><h3>Education</h3><b>B.E. Computer Engineering</b><span>NMIET, Pune (SPPU), class of 2028. CGPA 9 as of 2nd year.</span><b>Diploma</b><span>Before the degree. 91%.</span></div>
+  ${OSS.length?`<div class="blk"><h3>Open source</h3>${OSS.map(o=>`<a href="${o.to}" target="_blank" rel="noopener"><b>${o.name}&nbsp;↗</b></a><span>${o.what}</span>`).join('')}</div>`:''}
+  <div class="blk"><h3>People</h3><b>AWS Student Builder Group</b><span>I lead it. From zero to 1,600+ members.</span><b>Also</b><span>GDGoC cloud lead, ACM mentor, HerTechEra volunteer, talks at our meetups and at two other places.</span></div>
+  <div class="blk wide"><h3>What I use</h3><div class="tags">${SKILLS.map(([t,p])=>p.length?`<button type="button" aria-expanded="false" data-skill="${t}">${t}</button>`:`<span>${t}</span>`).join('')}</div><p class="where" id="where" aria-live="polite">Click one, I'll show you where I used it.</p></div>
  </div></div>
- <div class="card th"><p class="lbl">training log · every date is real, the loss curve is a joke</p><svg id="loss" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lg"><stop offset="0" stop-color="#b9a3ff"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs><path d="${loss()}" fill="none" stroke="url(#lg)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
- <ol class="tl">${next.length?`<li class="mk mono">coming up</li>${next.map(step).join('')}<li class="mk mono">done</li>`:''}${done.map(step).join('')}</ol><p class="also">${ALSO}</p>
- <div class="evals">${[[REPO_N,'public repos'],['7','reproducible studies'],...(OSS.some(o=>o.pull)?[['1','open-source pull request']]:[]),[String(GIVEN),'talks, plus our meetups']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="th"><h3>How I got here</h3>
+ <ol class="tl">${next.map(step).join('')}${done.map(step).join('')}</ol><p class="also">${ALSO}</p>
   <div class="cta"><a class="btn ghost" href="mailto:nehasharma.byte@gmail.com?subject=About%20your%20r%C3%A9sum%C3%A9">Email me</a><a class="btn ghost" href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div></div></div>`;
  vb.querySelector('.tags').onclick=e=>{const b=e.target.closest('[data-skill]');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
   for(const o of vb.querySelectorAll('[data-skill]'))o.setAttribute('aria-expanded','false');if(open){$('where').textContent='Click one, I\'ll show you where I used it.';return}
   b.setAttribute('aria-expanded','true');$('where').innerHTML=`<b>${b.dataset.skill}</b>: ${SKILLS.find(([t])=>t===b.dataset.skill)[1].map(([n,to])=>`<a href="${to}"${to.startsWith('/')?'':' target="_blank" rel="noopener"'}>${n}${to.startsWith('/')?'':'&nbsp;↗'}</a>`).join(', ')}`};
 }
-// a loss curve that goes down, because of course it does
-function loss(){let p='';for(let i=0;i<=120;i++){const f=i/120;p+=`${i?'L':'M'}${(f*600).toFixed(0)},${(4+48*Math.pow(f,.5)+Math.sin(i*1.9)*5*(1-f)+Math.sin(i*.7)*2).toFixed(1)}`}return p}
-
 function security(){
  const OK=[['Strict Content Security Policy','Scripts can only come from this site itself, and inline scripts are blocked completely. Forms can\'t post anywhere.'],
   ['No CDN, no third-party scripts','three.js and rough.js are bundled into the site when it\'s built, pinned to exact versions. There\'s no outside server that could swap them.'],
@@ -466,8 +252,7 @@ function security(){
   ['My email is public','Bots can read it, but I\'d rather real people can reach me.'],
   ['No anti-framing header','GitHub Pages can\'t send one. Low risk, since nothing here changes anything when clicked.']];
  const TM=[['your browser','a tampered library or an injected script','no CDN, pinned versions, strict CSP'],['the contact chat','script injection through what you type','escaping, tested'],['Nyx (her own tiny LLM)','prompt injection, or saying wrong things about me','she can only state what\'s on her fact sheet, and a test blocks the deploy if that breaks'],['the nightly data','hidden HTML in a repo description or feed, or broken data','escaping, a link allow-list, and a data contract that blocks the deploy'],['my reputation','a number on this site that isn\'t true','every result links to its repo, and 97 of the numbers get checked against it every night']];
- vb.innerHTML=`<div class="full secwrap">${kpis([['0','servers to hack'],['0','cookies or trackers'],['0','third-party scripts'],['1','way to report a bug','#ff5a3c']])}
- <div class="secg">
+ vb.innerHTML=`<div class="full secwrap"><div class="secg">
   <div class="card sec"><p class="lbl">what I protect</p><ul class="ck">${OK.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div>
   <div class="secr">
    <div class="card sec"><p class="lbl">threat model</p><div class="tmw"><table class="tm"><thead><tr><th>what</th><th>could go wrong</th><th>what stops it</th></tr></thead><tbody>${TM.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
@@ -479,12 +264,10 @@ function security(){
 
 function contact(){
  vb.innerHTML=`<div class="cx"><div class="cl">
-  <p class="lbl">POST /v1/neha · model: nyx-online</p>
-  <h3>Say hi!<br><em>Let's talk tech.</em></h3>
-  <p class="lede">Open to internships, research collaborations, talks, or just a good conversation about tech. Bonus points if you have strong opinions about p99. I'll get back to you within a day.</p>
+  <p class="lede">Internships, research, talks, or just a good conversation about tech. Bonus points for strong opinions about slow computers. I reply within a day.</p>
   <button class="mail" id="mailcp">nehasharma.byte@gmail.com<span id="mailst">copy ↗</span></button>
   <div class="socs"><a href="https://github.com/NehaSama4833" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/neha-sharma-b08737316" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Nehaa_4833" target="_blank" rel="noopener">X</a><a href="https://app.cal.com/neha-mvyelq" target="_blank" rel="noopener">Book a call ↗</a></div>
-  <div class="slo"><div><b>~24h</b><span>reply target</span></div><div><b>IST</b><span>UTC+5:30</span></div><div><b>0</b><span>ghosting incidents</span></div></div>
+  <p class="note">no idea how to start?<br>Nyx writes it for you →</p>
  </div>
  <div class="chat card"><div class="ch"><span class="dotl"></span><b>nyx</b><span class="mono">· writes your letter to Neha</span></div>
   <div class="log" id="clog" aria-live="polite"></div>
@@ -554,20 +337,15 @@ function contact(){
 let curId=null;
 // Decorative text is data, never markup: escape it before it goes into innerHTML.
 const escHTML=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const vbg=b=>document.documentElement.classList.contains('dark')?b.replace(/(#[0-9a-f]{6}),transparent/gi,'$140,transparent').replace(/,#[0-9a-f]{6}$/i,',#06071a'):b;
-window.onTheme=()=>{if(curId&&view.classList.contains('on'))view.style.setProperty('--vbg',vbg(STAGES[curId].bg))};
 const R={projects,socials,research,writing,resume,contact,community,security};
 window.openView=id=>{
- const s=STAGES[id],r=(document.querySelector(`.ctr[data-id="${id}"]`)||$('pod')).getBoundingClientRect(); // Security has a page but no button
- view.style.setProperty('--ox',(r.left+r.width/2)+'px');view.style.setProperty('--oy',(r.top+r.height/2)+'px');
- curId=id;view.style.setProperty('--vbg',vbg(s.bg));
- $('vtitle').innerHTML=`${s.t} <em>/ ${s.e}</em>`;$('vstage').innerHTML=`<b>${s.st}</b> · pod/neha`;
- clear();R[id]();vb.scrollTop=0;
- const fx=$('vfx');fx.innerHTML=`<span class="big" data-t="${escHTML(s.big)}"></span>`+[['#ff5a3c','30vmax','10%','60%','8vw','-6vh'],['#8f7bff','24vmax','70%','10%','-10vw','8vh'],['#a9b44f','18vmax','40%','75%','6vw','-10vh']].map(([c,z,l,t,mx,my],i)=>`<b style="background:radial-gradient(circle,${c}33,transparent 65%);width:${z};height:${z};left:${l};top:${t};--mx:${mx};--my:${my};animation-delay:${-i*4}s"></b>`).join('')+Array.from({length:30},(_,i)=>`<span style="top:${14+i*2.8}%;font-size:${10+(i*7)%8}px;animation-duration:${50+(i*13)%60}s;animation-delay:${-(i*17)%90}s" data-t="${escHTML(s.fx[i%s.fx.length])}"></span>`).join('');
+ const [title,about]=STAGES[id];curId=id;
+ $('vtitle').textContent=title;$('vstage').textContent=about;
+ vb.className='vbody';clear();R[id]();vb.scrollTop=0;view.scrollTop=0;
+ for(const c of document.querySelectorAll('.ctr'))c.dataset.id===id?c.setAttribute('aria-current','page'):c.removeAttribute('aria-current');
  view.classList.add('on');window.viewOpen=true;
- window.nyxGreet(id);window.nyxSettle();setTimeout(window.nyxSettle,900);
 };
-window.closeView=()=>{view.classList.remove('on');window.viewOpen=false;setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},800)};
+window.closeView=()=>{view.classList.remove('on');window.viewOpen=false;document.querySelector('.ctr[aria-current]')?.removeAttribute('aria-current');setTimeout(()=>{if(!view.classList.contains('on')){clear();vb.innerHTML=''}},400)};
 $('vback').onclick=()=>window.up();
 }
 // ---- section ----
@@ -674,7 +452,6 @@ window.openNote=n=>{
  $('nb').classList.add('on');b.scrollTop=0;pagesEnd(b);
  setTimeout(()=>{if(d.lab){animate($('learn'),.1);animate($('vers'),1.2);return}animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
  window.nyxSettle();setTimeout(window.nyxSettle,1000);
- window.nyxSay?.(['Her notes on ','Reading over her shoulder: ','Messy handwriting, honest numbers: '][Math.random()*3|0]+d.title+'.');
 };
 // a page that is longer than the book says so, instead of just stopping in the middle of a line
 let ends=null;
@@ -734,6 +511,10 @@ document.addEventListener('click',e=>{
  e.preventDefault();window.go(to.view,to.item);
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&at.view)window.up()});
+{const checked=Object.values(LIVE?.claims?.checked||{}).reduce((x,y)=>x+y,0),at=LIVE&&new Date(LIVE.syncedAt).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).replace(',',' at').replace(' at at',' at');drawHome({synced:at&&at+' IST',checked,exam:VERSIONS.find(v=>v.status==='live').results})}
+$('showme').onclick=()=>$('queue').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+// the menu on a phone
+{const m=$('menu'),bar=$('bar'),set=on=>{bar.classList.toggle('open',on);m.setAttribute('aria-expanded',on);m.textContent=on?'Close':'Menu'};m.onclick=()=>set(!bar.classList.contains('open'));bar.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}
 mailbox(()=>window.go('contact'));
 finder({go:(path,item)=>window.go(path,item),job:()=>window.nyxJob(null),ask:q=>window.nyxAsk(q),night:()=>$('theme').click()});
 sync();

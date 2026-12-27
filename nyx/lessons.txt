@@ -969,7 +969,7 @@ ask: (why does this look like|why is this built like|what's with|why) (kubernete
 ask: how (do i use|does|do i navigate|do i get around) (this|this site|the site|this page|this website) (work|)
 ask: what (are|is) (the|these|those) (containers|buttons|sections|floating words|words flying around|words)
 say: {1}
-say: {1} Pick any container and look inside.
+say: {1} Pick any page from the menu and look inside.
 
 [sitetech] how it's built > projects/pod-neha
 fact: It's built with Vite and TypeScript
@@ -1131,8 +1131,8 @@ ask: (move|go away|get out of the way|move over|step aside|shoo|go to the corner
 ask: (you're|you are|the robot is|this robot is) (blocking|covering|hiding|in front of|on top of) (the text|the page|the button|everything|my view|the screen|something)
 ask: (drag|park button|park|corner|roam|hide the robot|double click)
 ask: (come back|come here|roam again|be free|walk around|follow me)
-say: Just drag me anywhere. Double-click me and I roam again, or use the park button to send me to the corner.
-say: Oops, sorry! Drag me wherever you like, or press the park button and I'll wait in the corner.
+say: Just drag me anywhere. Double-click me and I go back to my place.
+say: Oops, sorry! Drag me wherever you like.
 
 [nyxlife] about my life
 ask: (how old|what age) are you
