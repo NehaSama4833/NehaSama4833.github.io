@@ -42,7 +42,7 @@ export function open(file: Uint8Array): Nyx {
 }
 
 type Question = { q: string; want: string[]; earlier: string | null; words: string[] };
-export function paper(name: 'fresh' | 'practice' | 'final' | 'steps'): Question[] {
+export function paper(name: 'fresh' | 'practice' | 'final' | 'steps' | 'self'): Question[] {
   return text(`exam/${name}.txt`).split('\n').filter((l) => l && !l.startsWith('#')).flatMap((l) => {
     const cut = l.indexOf(' = '), [want = '', earlier] = l.slice(0, cut).split(' @');
     const [first = '', words] = l.slice(cut + 3).split(' => ');

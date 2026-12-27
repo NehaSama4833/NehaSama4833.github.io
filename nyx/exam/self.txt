@@ -1,0 +1,21 @@
+# Questions about Nyx herself. The first ones came from people on X on 27 December 2026, the others ask the same things in other words.
+# Written before any lesson about these topics existed. Never part of any lesson.
+nyx = what do you intend to achieve with her? is it specialised for any tasks | whats the use case | what is she actually good for | is it like a personal agent | why did neha make a robot | whats the point of you | what were you built to do
+nyxhardware = whats the hardware used for training | which gpu did she train you on | cpu or gpu? | how long did it take to train | how many hours of training | was it trained on a laptop | did training cost anything | what machine did you learn on
+nyxopen = opensource it bruhh | is the code open | can i see the source | whats the license | are the weights public | can i fork you | github link for nyx? | can i train my own nyx
+nyxdata = what dataset did you use | what data did u train it on | and how many tokens of it | is the data synthetic | where does the training data come from | did you use wikipedia | how many examples did you see
+nyxdata,nyxprivacy = will my questions also be in the next training data
+nyxtest = how are you checking if nyx is actually learning vs just memorising | how accurate are you | whats your score on the exam | how well do you do on questions you havent seen | are you overfitting | did you just memorise the answers
+nyxtest,rules = how do we know you dont hallucinate | how often are you wrong
+nyxtokenizer = what tokenizer are you using | vocab size? | i assume u built a custom tokenizer | how do you split words | is it bpe | how many words do you know | how do you handle numbers
+nyxsize = how many parameters | whats the architecture | how many layers do you have | how big is the model | are you a transformer | what is your context length | how many mb is the download | 1m params is that enough
+nyxbrowser = how does she run in the browser | is it transformers.js or onnx runtime web | do you need webgpu | how fast are you | tokens per second? | what do you run on
+nyxbrowser,siteprivacy = so theres no backend at all?
+nyxher = her? identity crisis kicked in | why do you call it she | are you a girl | why her and not it | what are your pronouns
+nyxlimits = are you better than chatgpt | what cant you do | why so small | can you generate text freely
+nyxlimits,offtopic = can you write an essay | can you write code for me
+nyxlimits,nyxbrain = so its not a real llm
+nyxprivacy = do you save what i type | can neha read this chat
+nyxbrain = how do you work | who made you
+nyxemail = write neha a mail for me
+nyx = who are you

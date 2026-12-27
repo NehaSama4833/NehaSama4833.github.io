@@ -305,10 +305,11 @@ def fill(template, lines, extra=""):
 
 class Teacher:
     WEIGHTS = {"unknown": 11, "offtopic": 14, "inject": 3, "private": 3, "skills": 3.8, "about": 2, "projects": 1.8, "research": 1.6, "hire": 1.9, "internships": 2.2, "certs": 1.7, "gradyear": 1.5, "t:next": 1.3, "secprojects": 1.5, "servingprojects": 1.4, "mlopsprojects": 1.4, "email": 1.6,
-               "college": 1.4, "where": 2.1, "nyxknows": 1.5, "nyxbrain": 1.3, "ok": 1.2, "huh": 1.4, "hindi": 1.2, "nyxemail": 1.3, "collab": 1.3, "talks": 1.2, "writing": 1.2, "others": 1.3, "bestproject": 1.2}
+               "college": 1.4, "where": 2.1, "nyxknows": 1.5, "nyxbrain": 1.3, "ok": 1.2, "huh": 1.4, "hindi": 1.2, "nyxemail": 1.3, "collab": 1.3, "talks": 1.2, "writing": 1.2, "others": 1.3, "bestproject": 1.2,
+               "nyxhardware": 1.7, "nyxopen": 1.7, "nyxdata": 1.8, "nyxtest": 1.8, "nyxtokenizer": 1.7, "nyxsize": 1.7, "nyxbrowser": 1.7, "nyxher": 1.4, "nyxlimits": 1.7, "nyx": 1.5}
     YOURS = {"college", "gradyear", "cgpa", "diploma", "focus", "internships", "projects", "bestproject", "research", "certs", "skills", "writing", "email", "github", "linkedin", "x", "socials", "resume", "talks", "community", "oss", "now", "hire", "collab", "book"}
     # When she practises whole answers, the long and fiddly ones come up most.
-    ANSWERS = {"internships": 5, "resume": 4, "nyxknows": 2, "skills": 9, "hire": 5, "about": 3, "where": 3, "talks": 3, "community": 3, "servingprojects": 3, "secprojects": 2.5, "mlopsprojects": 2.5, "oss": 2.5, "now": 2.5, "projects": 2, "research": 2, "bestproject": 2, "k8sprojects": 2, "certs": 2, "collab": 2, "email": 2, "reportbug": 2}
+    ANSWERS = {"nyxopen": 2.5, "nyxdata": 3, "nyxtest": 3, "nyxtokenizer": 2, "nyxsize": 2, "nyxbrowser": 2, "nyxhardware": 2, "nyxlimits": 1.5, "nyx": 1.5, "internships": 5, "resume": 4, "nyxknows": 2, "skills": 9, "hire": 5, "about": 3, "where": 3, "talks": 3, "community": 3, "servingprojects": 3, "secprojects": 2.5, "mlopsprojects": 2.5, "oss": 2.5, "now": 2.5, "projects": 2, "research": 2, "bestproject": 2, "k8sprojects": 2, "certs": 2, "collab": 2, "email": 2, "reportbug": 2}
     MIXED = {"college", "where", "email", "compliment", "insult"}  # topics whose answer depends on which part was asked
     SHORT = ["college", "gradyear", "cgpa", "diploma", "focus", "internships", "where", "personality", "certs", "skills", "email", "github", "linkedin", "book", "writing", "resume", "x", "siteprivacy", "sitetech"]
 
@@ -556,10 +557,10 @@ class Teacher:
 
 
 def load(outside=None, study=False):
-    """study=False: no exam question is in her lessons. study=True: the practice and final papers are, once graded. The fresh one and the one for thinking in steps never are."""
+    """study=False: no exam question is in her lessons. study=True: the practice and final papers are, once graded. The fresh one, the one for thinking in steps and the one about herself never are."""
     lessons = (HERE / "lessons.txt").read_text(encoding="utf8")
-    paper = {name: read_exam((HERE / f"exam/{name}.txt").read_text(encoding="utf8")) for name in ("practice", "final", "fresh", "steps")}
-    done, never = paper["practice"] + paper["final"], paper["fresh"] + paper["steps"]
+    paper = {name: read_exam((HERE / f"exam/{name}.txt").read_text(encoding="utf8")) for name in ("practice", "final", "fresh", "steps", "self")}
+    done, never = paper["practice"] + paper["final"], paper["fresh"] + paper["steps"] + paper["self"]
     real, real_plans = {}, {}
     for q, (topic, *_), prev in read_exam((HERE / "questions.txt").read_text(encoding="utf8")):
         if topic.startswith("do:"):
