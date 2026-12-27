@@ -650,11 +650,12 @@ main,#view,#nb{position:static!important;display:block!important;clip-path:none!
 main{position:relative;z-index:2;height:100%;overflow:hidden}
 #world{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;touch-action:manipulation}.w3d #world{opacity:1}
 #slot{position:absolute;left:46%;right:calc(clamp(16px,3vw,44px) + 142px);top:3vh;bottom:3vh;pointer-events:none;visibility:hidden}
-header{position:absolute;left:clamp(20px,5vw,84px);top:clamp(24px,11vh,104px);z-index:3;width:min(42vw,620px);pointer-events:none}header a{pointer-events:auto}
-#face{display:block;width:clamp(76px,7vw,104px);margin-bottom:clamp(12px,2.4vh,24px)}
-header h1{margin:4px 0 clamp(10px,2vh,18px);font:400 clamp(48px,min(8vw,15.5vh),124px)/.86 "Instrument Serif",serif;letter-spacing:-.025em}
-header p{max-width:25em;margin:0;color:var(--dim);font:400 16px/1.5 Geist,sans-serif;text-wrap:balance}header p.lead{max-width:20em;margin:0 0 6px;font-size:clamp(18px,1.5vw,22px);line-height:1.35;color:var(--ink);text-wrap:balance}
-#open{color:var(--ink);font-weight:500;text-underline-offset:4px;text-decoration-color:var(--poppy);text-decoration-thickness:2px}#open:hover{color:#c8351a}html.dark #open:hover{color:#ff9a84}
+header{position:absolute;left:clamp(20px,5vw,84px);top:clamp(28px,15vh,150px);z-index:3;width:min(42vw,600px);pointer-events:none}header a{pointer-events:auto}
+/* her face is part of her name: it fills the gap next to the shorter word */
+header h1 span{display:flex;align-items:center;gap:.16em}header h1 em{display:block}#face{width:.82em;height:.82em;margin-top:.06em;border-width:max(3px,.035em)}
+.hi{font-size:clamp(20px,2vw,30px)}header h1{margin:6px 0 clamp(14px,2.6vh,24px);font:400 clamp(50px,min(8.6vw,16vh),136px)/.86 "Instrument Serif",serif;letter-spacing:-.025em}
+header p.lead{max-width:23em;margin:0;font:400 clamp(17px,1.4vw,21px)/1.42 Geist,sans-serif;color:var(--ink);text-wrap:pretty}
+#open{display:inline-flex;align-items:center;gap:9px;min-height:46px;margin-top:clamp(16px,2.8vh,26px);padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;font:500 15.5px/1 Geist,sans-serif;text-decoration:none;white-space:nowrap;transition:background .2s}#open span{transition:translate .2s}#open:hover{background:#d3331b}#open:hover span{translate:4px}html.dark #open{color:#15173a}html.dark #open:hover{background:#ff8068}
 #ctrs{position:absolute;inset:0;pointer-events:none;visibility:hidden}.w3d #ctrs,.flat #ctrs{visibility:visible}
 .ctr{position:absolute;left:0;top:0;display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;white-space:nowrap;pointer-events:auto;will-change:transform}
 .ctr::before{content:"";--w:26;width:calc(var(--w)*1px);height:1.2px;margin-right:10px;background:currentColor;opacity:.45;transform-origin:right;transform:skewY(calc(atan2(var(--dy,0),var(--w))*-1));transition:opacity .25s,background .25s}
@@ -667,13 +668,15 @@ header p{max-width:25em;margin:0;color:var(--dim);font:400 16px/1.5 Geist,sans-s
 #smash[hidden],#broken[hidden]{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .flat :is(#world,#smash){display:none}.flat #ctrs{inset:auto clamp(20px,5vw,84px) auto auto;top:50%;translate:0 -50%;display:grid;gap:6px}.flat .ctr{position:static}
 @media (max-width:820px){
-header{left:16px;right:16px;top:16px;width:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}#face{width:78px;margin:0;grid-row:1}.hi{font-size:17px}header h1{margin:2px 0 0;font-size:clamp(38px,11.4vw,54px);line-height:.92}header h1 br{display:none}header p.lead{margin-top:10px;font-size:16px;max-width:none}header p{font-size:14.5px}
-header>div{display:contents}header>div>:is(.lead,p){grid-column:1/-1}header>div>.hi{grid-column:2;grid-row:1;align-self:start;margin-top:8px}header>div>h1{grid-column:2;grid-row:1;align-self:end}
+header{left:16px;right:16px;top:16px;width:auto}.hi{font-size:19px}header h1{margin:2px 0 8px;font-size:clamp(42px,13.4vw,60px);line-height:.96}header h1 span{display:inline-flex}header h1 em{display:inline}#face{margin-top:0}header p.lead{font-size:15.5px;max-width:none}#open{min-height:42px;margin-top:11px;padding:0 16px;font-size:14px}
 #slot{left:-18px;right:122px;top:206px;bottom:84px}.ctr b{font-size:21px}.ctr small{display:none}.ctr::before{--w:14;margin-right:7px}
 #btn3{left:16px;bottom:14px}#broken{margin-bottom:64px;padding:10px 14px 12px;border-radius:16px;background:var(--card);backdrop-filter:blur(14px)}
 }
-@media (min-width:821px) and (max-height:560px){header{top:14px}#face{width:52px;margin-bottom:6px}header h1 br{display:none}header p.lead{font-size:16px}header p{font-size:14px}#btn3{bottom:12px}.ctr b{font-size:20px}.ctr small{display:none}}
+@media (min-width:821px) and (max-height:560px){header{top:12px}.hi{font-size:17px}header h1{margin:2px 0 6px}header p.lead{font-size:15px}#open{min-height:40px;margin-top:10px;font-size:14px}#btn3{bottom:12px}.ctr b{font-size:20px}.ctr small{display:none}}
 @media (max-width:820px),(max-height:560px){body:not(:has(#view.on)) #park{display:none}body:not(:has(#view.on)) #askbtn{display:inline-grid!important}}
+/* a clearing behind the words, so the tracks never run through them */
+header::before{content:"";position:absolute;z-index:-1;inset:-70px -90px -60px -120px;background:radial-gradient(closest-side,rgba(241,234,255,.96) 45%,rgba(241,234,255,.72) 72%,transparent);pointer-events:none}html.dark header::before{background:radial-gradient(closest-side,rgba(8,8,28,.95) 45%,rgba(8,8,28,.7) 72%,transparent)}
+@media (max-width:820px){header::before{inset:-30px -40px -26px}}
 /* the Community page starts with the story */
 .crowd{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.55fr);gap:12px 36px;align-items:center;padding:22px 26px}.crowd h3{margin:4px 0 8px;font:400 clamp(28px,2.7vw,40px)/1.05 "Instrument Serif",serif}.crowd p:not(.lbl){margin:0;font-size:16px;line-height:1.5;text-wrap:pretty}
 .all{display:block;width:100%;height:auto;overflow:visible}.all circle{fill:#8f7bff}.all circle:first-child{fill:#e5341c}.all path{fill:none;stroke:#e5341c;stroke-width:2.6;stroke-linecap:round}html.dark .all circle{fill:#b9a3ff}html.dark .all circle:first-child{fill:#ff8068}html.dark .all path{stroke:#ff8068}

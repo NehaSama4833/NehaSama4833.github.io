@@ -8,6 +8,7 @@
 # after: only asked as a follow-up, right after this same topic.
 # --    starts another set of questions and answers for the same topic.
 # A sentence with a number in it must always come from a fact line, never from a "say:".
+# must: a fact she has to give when the question has one of these words in it, no matter what else she wanted to say. "2 = a|b" is the second fact line.
 # sum:  which two numbers on a project's line she can do maths with: "share 1 2" is the 1st out of the 2nd, "times 3 2" is how many times the 2nd fits in the 3rd.
 
 # ---------- word lists used below ----------
@@ -1618,7 +1619,8 @@ say: {1.1} {2}
 
 [nyxdata] what I learned from > projects/nyx
 fact: Nyx's training data is made
-fact: Nobody's chat with Nyx
+fact: No chat or question is
+must: 2 = chats?\b|conversations?\b|messages?\b|my (own )?(question|data|text)|our question|what i (type|ask|say|write)|what (people|visitors) (type|ask)
 ask: (what|which) (data|dataset|datasets|training data|corpus|text|texts|examples|sources) (did|does|was|were|do) {NYX} (use|trained on|train on|learn from|learned from|see|studied|get trained on)
 ask: (what|which) (data|dataset|datasets|training data|corpus|text) (did|does) (neha|she) (use|collect|need|pick|choose)( to train nyx| to train you| for training| for nyx|)
 ask: what (was|were|is) (nyx|you|the model|this model|she) (trained on|taught with|fed|learning from)
@@ -1642,6 +1644,7 @@ say: No, never. {2}
 [nyxtest] how I'm tested > projects/nyx
 fact: Every new version of Nyx
 fact: While Nyx trains
+must: 2 = memori|by heart|overfit|cheat
 ask: how (accurate|reliable|good|correct|smart|precise) (is|are) (nyx|you|the model|your answers|nyx's answers|this model|the robot)( really| in numbers| on new questions| though|)
 ask: (what|what's|whats) (is|was|) (your|nyx's|the model's|the) (accuracy|score|exam score|test score|exam result|error rate|success rate|hit rate|eval score|benchmark score|f1|f1 score)
 ask: how (do|does|did|is|was|were|are) (you|she|neha|nyx|the model|people) (test|tested|evaluated|evaluate|checked|check|graded|measure|benchmark|validated) (nyx|you|the model|her|this|it|)
@@ -1746,3 +1749,29 @@ ask: (is|isn't) (a tiny model|such a small model|a small model|one million param
 after: (is that enough|why so small|why not bigger|why not use a bigger one)
 say: Small means I fit in your browser. {1.2}
 say: A big one wouldn't fit in your browser, and one page of facts doesn't need it.
+
+[do:gpu] does a model fit on your GPU > research/kakunin-
+plain: Tell me the size of the model and how much memory you have, like "7B on 8 GB" or "13B in 4-bit on a 4090". Then I'll work it out.
+ask: (can|could|will|would|should) (i|we|my laptop|my pc|my server|my computer) (run|load|use|serve|host|fit|handle|try) {model} (on|with|in) ({mem}|{card}|{mem}|a gpu with {mem})( {bits}|)
+ask: (can|could|will|would|does|do) ({card}|{mem}|a gpu with {mem}) (run|handle|fit|hold|load|be enough for|work for|do) {model}( {bits}|)
+ask: (does|do|will|would|can) {model} (fit|run|work|load|go) (on|in|into|with) ({card}|{mem}|{mem} of vram)( {bits}|)
+ask: {model} (on|with|in|vs) ({card}|{mem})( {bits}|)( possible| ok| will it work| does it fit| or no| yes or no| doable|)
+ask: {model} {bits} (on|with|in) ({card}|{mem})
+ask: ({card}|{mem}) (and|for|with) {model}( {bits}|)(, possible|, ok|, enough|, will that work|, does it fit|)
+ask: how (much|many gb of) (vram|memory|gpu memory|ram|gpu ram|video memory) (do i need|is needed|do i want|does one need|should i have|will i need|do you need) (for|to run|to load|to serve) {model}( {bits}|)
+ask: how much (vram|memory|space|gpu memory) (does|will|would|do) {model} (need|take|use|eat|want|require|occupy)( {bits}|)
+ask: (vram|memory|gpu memory|gpu|vram needs|memory needs) (needed|required|requirement|requirements|usage|estimate) (for|of) {model}( {bits}|)
+ask: how (big|large|heavy|many gb|many gigs) (is|are|will be|would be) (the weights of |){model}( in memory| in gb| {bits}| {bits}|)
+ask: (what|which) (model|models|llm|llms|size|size of model) (can|could|should) (i|we) (run|use|load|fit|try|host) (on|with|in) ({mem}|{card}|{mem} of vram)( {bits}|)
+ask: (what's|what is|whats|) the (biggest|largest|best|max|maximum) (model|llm|size|model size) (for|i can run on|that fits on|that fits in|i can fit in|possible with|on|with) ({mem}|{card})( {bits}|)
+ask: i (have|got|own|bought|only have|am using) ({card}|{mem}), (can i run|is it enough for|will it handle|is that ok for|does it fit) {model}( {bits}|)
+ask: i (have|got|own|bought|only have|am using) ({card}|{mem}), (what can i run|which model fits|what model should i use|what size of llm can i run|how big can i go)
+ask: (is|are) ({mem}|{card}) (enough|ok|sufficient|too small|too little|good enough|fine) (for|to run) ({model}|an llm|a local llm|local models|{model} {bits})
+ask: (will|does|would|can) (it|my model|this model|the model|an llm|a big model) (fit|run) (on|in|into) (my|a|the) (gpu|graphics card|card|vram|laptop|memory|gaming pc)
+ask: (gpu|vram|memory|gpu memory|llm memory) (calculator|check|checker|calc|estimate|estimator|maths|math|test|size check)
+ask: (can|could|will) you (check|calculate|work out|tell me|estimate|figure out) (if a model fits|how much vram i need|how much memory a model needs|the gpu memory|if my gpu is enough|what fits on my gpu|vram for a model)
+ask: (can|could|would) (i|we) (fine tune|finetune|train|fine-tune|do lora on) {model} (on|with) ({mem}|{card})
+ask: (do|does) {model} {bits} (need|take|fit in) ({mem}|less than {mem}|more than {mem})
+after: (and|what about|how about|and what about) ({model} on {mem}|{model} on {card}|{mem}|{card}|{model}|{bits})
+after: (and|what) if i (use|take|have|buy|only have) ({card}|{mem}|{bits})
+say: {steps}

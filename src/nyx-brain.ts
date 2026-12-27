@@ -11,13 +11,14 @@
 // A question that needs thinking:  question -> pick a kind of step -> pick what it is about -> nyx-steps.ts works it out.
 // She only makes the plan. The sums are done by code, from the fact sheet, and every step is shown.
 import { TOTAL, type Check, type Places, type Sum, type Worked, count, find, fit, kind, sum, until, zone } from './nyx-steps.ts';
+import { type Cards, fits, read as readGpu } from './nyx-gpu.ts';
 
-type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; plain?: string; says?: string[]; her?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
+type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; must?: [number, string]; plain?: string; says?: string[]; her?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
 // says: everything she may answer on a topic without facts. her: the ones among them that are about Neha, for "i love her work" but not for "i love you nyx". own: sentences she was taught for this topic, next to its facts. plain: what she says if there's nothing to work out
 type Header = {
   shape: { vocab: number; dim: number; layers: number; heads: number; hidden: number; context: number };
   unsure: number; special: string[]; chars: string[]; merges: [string, string][]; topics: Topic[];
-  tech: Record<string, string[]>; places?: Places; said: string[]; tensors: { name: string; shape: number[]; at: number }[];
+  tech: Record<string, string[]>; places?: Places; gpus?: Cards; said: string[]; tensors: { name: string; shape: number[]; at: number }[];
 };
 type Matrix = { rows: number; cols: number; data: Float32Array };
 type Layer = { norm1: Float32Array; qkv: Matrix; out: Matrix; norm2: Float32Array; up: Matrix; down: Matrix };
@@ -282,6 +283,11 @@ export class Nyx {
       const fit = this.topics.findIndex((t) => t.id === 'do:fit');
       return done({ topic: 'do:fit', text: job.text, topics: [guess(fit, odds[fit]!)], source: 'steps', steps: job.steps, read: job.read, checks: job.checks!, ...(job.letter ? { letter: job.letter } : {}), rule: true });
     }
+    const gpu = this.topics.findIndex((t) => t.id === 'do:gpu'), asked = gpu >= 0 && question.length < 250 ? readGpu(question, this.header.gpus!) : null;
+    if (asked?.memory && (asked.billions ?? 0) >= 0.1 && !(sure && skill === 'do:gpu')) { // "7b on 8 gb" can only mean one thing
+      const worked = this.workOut('do:gpu', [], question, now)!;
+      return done({ topic: 'do:gpu', text: worked.text, topics: [guess(gpu, odds[gpu]!)], source: 'steps', steps: worked.steps, read: [], rule: true });
+    }
     if (text && sure && skill.startsWith('do:')) {
       const own = first, about: number[] = [];
       feed([lo + own]);
@@ -318,6 +324,9 @@ export class Nyx {
     const links = lines.flatMap((l) => [...l.matchAll(LOOKS_LIKE_LINK)].map(([url]) => ({ label: nameLink(url), url })));
     const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || pickOne(this.topics[first]!.says ?? [GONE], random);
     if (missing || read.includes(s['<unk>']!)) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
+    // some questions have one right answer, and she isn't allowed to miss it: "is my chat used to train you?"
+    const { must } = this.topics[first]!, needed = must && chosen.length === 1 && new RegExp(`\\b(?:${must[1]})`, 'i').test(text) ? this.facts[first]![must[0]] : null;
+    if (needed) return done({ topic, text: needed, topics: about, source: 'sheet' }, links);
     feed([s['<facts>']!, ...read, s['<say>']!]);
 
     // 3. write the answer, one piece at a time
@@ -361,6 +370,7 @@ export class Nyx {
       const used = new Map(this.sheet.flatMap(([, l]) => { const m = /^(.+?) shows up in (.+?)\.?$/.exec(l); return m ? [[m[1]!, m[2]!] as [string, string]] : []; }));
       return fit(question.slice(0, LONGEST), now, { stack: line(/^Her stack: /), window: line(/\d+ to \d+ month/), student: line(/\bstudent\b/), cgpa: line(/\bCGPA is /), classOf: /class of (\d{4})/.exec(mine.join(' '))?.[1] ?? null, used, tools: this.header.tech, places });
     }
+    if (skill === 'do:gpu') return fits(question.slice(0, LONGEST), this.header.gpus ?? {});
     if (skill === 'do:zone') return zone(question, places, now, line(/time zone/i));
     if (skill === 'do:until') return until(about.map((i) => ({ name: this.topics[own]!.args?.[this.topics[i]!.id] ?? this.topics[i]!.label, lines: read(i) })), question, now);
     if (skill === 'do:sum') return sum(about.flatMap((i) => { const { label, sum: numbers } = this.topics[i]!, fact = read(i)[0]; return numbers && fact ? [{ name: label, line: fact, sum: numbers }] : []; }));

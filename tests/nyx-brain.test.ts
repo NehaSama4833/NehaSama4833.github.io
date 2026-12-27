@@ -127,6 +127,15 @@ test('the buttons she offers lead where they say', () => {
   for (const q of STARTERS) assert.ok(nyx.ask(q, { random }).topic, q);
 });
 
+test('some questions have one right answer, and she never misses it', () => {
+  for (const q of ['is my chat used to train you?', 'will this conversation end up in your training data', 'did you train on my messages']) for (const r of [0, 0.5, 0.99]) {
+    const { topic, text } = nyx.ask(q, { random: () => r });
+    assert.ok(/^No chat or question is ever used/.test(text) || topic === 'nyxprivacy' || topic === null, `${q} -> ${text}`);
+  }
+  assert.match(nyx.ask('are you overfitting', { random }).text, /memorising them doesn't help/);
+  assert.doesNotMatch(nyx.ask('which dataset did you use', { random }).text, /^No chat/);
+});
+
 test('a reworded line on the sheet is still recognised, a different one is not', () => {
   const old: [string, string] = ['talks', 'She ran a session about AI for school students at Auxilium Convent.'];
   assert.equal(findFact(old, [['talks', 'She ran two sessions about AI for school students at Auxilium Convent in Pune.']]), 'She ran two sessions about AI for school students at Auxilium Convent in Pune.');

@@ -107,6 +107,9 @@ def read_lessons(text, sheet):
             elif key == "sum":
                 how, a, b = value.split()
                 current["sum"] = [how, int(a), int(b)]
+            elif key == "must":
+                which, _, words = value.partition(" = ")
+                current["must"] = [int(which) - 1, words]
             elif key == "plain":
                 current["plain"] = value
             elif key in ("arg", "when"):  # what a step can be about, as a name or as half a sentence
@@ -313,7 +316,7 @@ class Teacher:
     MIXED = {"college", "where", "email", "compliment", "insult", "nyx", "nyxdata", "nyxtest", "nyxlimits"}  # topics whose answer depends on which part was asked
     SHORT = ["college", "gradyear", "cgpa", "diploma", "focus", "internships", "where", "personality", "certs", "skills", "email", "github", "linkedin", "book", "writing", "resume", "x", "siteprivacy", "sitetech"]
 
-    STEPS = {"do:fit": 34, "do:until": 21, "do:zone": 18, "do:count": 10, "do:sum": 17}  # how often each kind of thinking comes up
+    STEPS = {"do:fit": 34, "do:until": 21, "do:zone": 18, "do:count": 10, "do:sum": 17, "do:gpu": 24}  # how often each kind of thinking comes up
 
     def __init__(self, sheet_text, lessons_text, tech_text, banned=(), outside=None, study=(), real=None, places=None):
         self.sheet = [(h, hide_links(l)) for h, l in read_sheet(sheet_text)]
@@ -385,7 +388,22 @@ class Teacher:
     def fill_in(self, key, rng):
         return {"tech": lambda: self.tools(rng, 1, 1), "techs": lambda: self.tools(rng), "many": lambda: self.tools(rng, 3), "city": lambda: rng.choice(list(self.places)[:-10] if rng.random() < 0.9 else list(self.places)).lower() if rng.random() < 0.85 else rng.choice(rng.choice(list(self.places.values()))["also"]),
                 "time": lambda: self.time(rng), "months": lambda: self.months(rng), "month": lambda: self.month(rng), "job": lambda: self.job(rng),
+                "model": lambda: self.model(rng), "mem": lambda: self.mem(rng), "card": lambda: self.card(rng), "bits": lambda: rng.choice(["in 4 bit", "4-bit", "in 8 bit", "int8", "in int4", "fp16", "in fp16", "bf16", "in 16 bit", "quantized", "with q4", "in half precision", "8bit", "4bit quant", "gguf q4", "awq", "in float32"]),
                 "hours": lambda: rng.choice(["9 to 5", "9-5", "9am to 5pm", "9 to 6", "10 to 6", "10am to 7pm", "8 to 4", "9:00 to 17:00", "8:30 to 17:30", "from 9 to 5", "11 to 8"])}[key]()
+
+    def model(self, rng):
+        n = rng.choice(["7", "7", "8", "8", "13", "70", "3", "1", "1.5", "14", "32", "34", "9", "27", "4", "12", "20", "30", "40", "65", "72", "120", "405", "2", "0.5", "6.7"])
+        b = n + rng.choice(["b", "b", "b", "B", " b", " billion", "bn"])
+        return rng.choice([b, b, f"a {b} model", f"a {b} model", f"the {b}", f"a {b} llm", f"{b} params", f"a model with {b} parameters", *(f"{rng.choice(['llama', 'llama 3', 'llama 2', 'mistral', 'qwen', 'qwen 3', 'gemma', 'gemma 3', 'deepseek', 'phi', 'falcon', 'yi', 'olmo'])} {b}" for _ in range(3)), "mixtral", "gpt2", "tinyllama"])
+
+    def mem(self, rng):
+        n = rng.choice(["4", "6", "8", "8", "8", "10", "12", "12", "16", "16", "24", "24", "32", "48", "64", "80", "96", "128"])
+        return n + rng.choice([" gb", "gb", "GB", " gigs", "gb vram", " gb of vram", " gb ram", "gb of ram", "g", " gb of memory", " gigabytes"])
+
+    def card(self, rng):
+        name = rng.choice(list(self.gpus)).lower()
+        short = re.sub(r"^(rtx|gtx|rx) ", "", name)
+        return rng.choice(["", "a ", "my ", "one ", "an nvidia ", "two "]) + rng.choice([name, short, short, short.replace(" ", ""), f"{short} gpu"])
 
     def tools(self, rng, least=1, most=6):
         n = max(least, min(most, rng.choice([1, 2, 2, 3, 3, 3, 4, 4, 5, 6])))
@@ -570,6 +588,7 @@ def load(outside=None, study=False):
     teacher = Teacher((HERE / "fact-sheet.md").read_text(encoding="utf8"), lessons, (HERE / "tech.txt").read_text(encoding="utf8"),
                       [q for q, _, _ in never + ([] if study else done)], outside, done if study else (), real, read_places((HERE / "places.txt").read_text(encoding="utf8")))
     teacher.real_plans = real_plans
+    teacher.gpus = dict(line.split(" = ") for line in (HERE / "gpus.txt").read_text(encoding="utf8").splitlines() if line and not line.startswith("#"))
     teacher._names = {m[1]: f"({m[2]})" for m in re.finditer(r"^\[([\w:]+)\].*\nnames: (.*)$", lessons, re.M)}
     return teacher
 

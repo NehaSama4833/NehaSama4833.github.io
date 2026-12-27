@@ -115,8 +115,8 @@ export function invented(nyx: Nyx): { answers: number; found: number } {
     if (!reply.topic) continue;
     answers++;
     if (reply.source === 'steps') { if (!grounded(q, reply, nyx)) found++; continue; }
-    const said = reply.text.split(/(?<=[.?!]) /).filter((s) => !workedOut.test(s));
     const known = `${sheet} ${reply.topics.map((t) => own.get(t.id) ?? '').join(' ')} ${own.get('any')} ${GONE}`.replace(/\s+/g, ' '); // lines for another topic don't count
+    const said = reply.text.split(/(?<=[.?!]) /).filter((s) => !workedOut.test(s)).flatMap((s) => (known.includes(s) ? [s] : s.split(/(?<=:) /))); // "That's the short version: <fact>": both halves have to be known
     if (said.some((s) => !known.includes(s) || (s.match(/\d+(?:\.\d+)?/g) ?? []).some((n) => !number(n, known)))) found++;
   }
   return { answers, found };

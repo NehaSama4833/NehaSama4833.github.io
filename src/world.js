@@ -40,8 +40,30 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
   });
   function paint() { // day: dark ink on milky glass. night: light on dark glass
     const dark = night(); for (const l of layers) { const g = l.cv.getContext('2d'); g.clearRect(0, 0, PX, PX); g.lineWidth = 4; g.lineCap = g.lineJoin = 'round'; l.draw(g, dark ? 'rgba(222,216,255,.8)' : 'rgba(27,30,70,.78)', RED, dice(l.n + 7)); l.tex.needsUpdate = true; l.glass.color.set(dark ? 0x2a2b57 : 0xfaf7ff); l.base = l.glass.color.clone(); l.shine = dark ? .1 : .34; l.glass.opacity = dark ? .66 : .6; l.edge.color.set(dark ? 0xb9a3ff : 0x1b1e46); l.edge.opacity = dark ? .75 : .55; }
+    copper.color.set(dark ? 0x8f7bff : 0x5b45d8); copper.opacity = dark ? .5 : .42;
   }
-  paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  // ---- the board the stack sits on: tracks fan out from it to every side of the page, and small signals run in ----
+  const board = new THREE.Group(), tracks = [], EDGE = SIZE / 2 + .1, FAR = 15, roll = dice(21), quads = { v: [], a: [] }; all.add(board);
+  const fade = (x, z) => Math.max(0, 1 - Math.max(0, Math.hypot(x, z) - 2.6) / 11.5) ** 1.25;
+  const strip = (x, z, X, Z, w) => { const l = Math.hypot(X - x, Z - z) || 1, nx = -(Z - z) / l * w, nz = (X - x) / l * w, a = fade(x, z), b = fade(X, Z), p = [[x + nx, z + nz, a], [x - nx, z - nz, a], [X + nx, Z + nz, b], [X - nx, Z - nz, b]]; for (const k of [0, 1, 2, 2, 1, 3]) { quads.v.push(p[k][0], 0, p[k][1]); quads.a.push(1, 1, 1, p[k][2]); } };
+  const pad = (x, z, r) => { for (let k = 0; k < 14; k++) for (const [i, o] of [[k, r], [k + 1, r], [-1, 0]]) { quads.v.push(x + Math.cos(i / 7 * Math.PI) * o, 0, z + Math.sin(i / 7 * Math.PI) * o); quads.a.push(1, 1, 1, fade(x, z)); } };
+  for (let s = 0; s < 4; s++) for (let i = -6; i <= 6; i++) { // 13 tracks a side: straight out, then 45 degrees, then straight again, so they never cross
+    const o = i * .29, out = EDGE + .35 + Math.abs(i) * .17, slide = i * .62, end = roll() < .36 ? out + Math.abs(slide) + 1 + roll() * 4 : FAR, turn = ([a, b]) => (s === 0 ? [a, b] : s === 1 ? [-b, a] : s === 2 ? [-a, -b] : [b, -a]);
+    const path = [[EDGE, o], [out, o], [out + Math.abs(slide), o + slide], [end, o + slide]].map(turn); path.slice(1).forEach((q, k) => strip(...path[k], ...q, .017)); if (end < FAR) pad(...path[3], .085); pad(...path[0], .05); tracks.push(path);
+  }
+  const wires = new THREE.BufferGeometry(); wires.setAttribute('position', new THREE.Float32BufferAttribute(quads.v, 3)); wires.setAttribute('color', new THREE.Float32BufferAttribute(quads.a, 4));
+  const copper = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }), sheet2 = new THREE.Mesh(wires, copper); sheet2.renderOrder = 1; board.add(sheet2);
+  const RUN = 34, spark = new THREE.InstancedMesh(new THREE.BoxGeometry(.34, .012, .05), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false }), RUN), runs = Array.from({ length: RUN }, () => ({ t: tracks[Math.floor(roll() * tracks.length)], k: roll(), v: .9 + roll() * 1.1 })); spark.frustumCulled = false; spark.renderOrder = 2; board.add(spark);
+  const flat = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), grow = new THREE.Vector3();
+  function signals(dt) { // along its track, from the far end to the stack
+    runs.forEach((s, i) => {
+      const legs = s.t.slice(1).map((q, k) => Math.hypot(q[0] - s.t[k][0], q[1] - s.t[k][1])), len = legs.reduce((a, b) => a + b, 0); s.k += s.v * dt * (broken ? .35 : 1) / len; if (s.k > 1) { s.k = 0; s.t = tracks[Math.floor(Math.random() * tracks.length)]; }
+      let left = (1 - s.k) * len, k = 0; while (k < 2 && left > legs[k]) left -= legs[k++]; const [x, z] = s.t[k], [X, Z] = s.t[k + 1], f = Math.min(1, left / (legs[k] || 1)), px = x + (X - x) * f, pz = z + (Z - z) * f, see = Math.min(1, fade(px, pz) * 1.5);
+      board.updateMatrix(); m4.compose(pos.set(px, .01, pz), flat.setFromAxisAngle(Y, -Math.atan2(Z - z, X - x)), grow.set(see, 1, see)); spark.setMatrixAt(i, m4); spark.setColorAt(i, broken || i % 5 === 0 ? hot : ink);
+    });
+    spark.instanceMatrix.needsUpdate = true; spark.instanceColor.needsUpdate = true;
+  }
 
   // ---- the requests: short strokes of light that fall through the stack ----
   const N = 70, dice1 = dice(3), rain = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.014, .26, 3, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), N), m4 = new THREE.Matrix4(), up = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), big = new THREE.Vector3(2.4, 1.25, 2.4), at = new THREE.Vector3(), ink = new THREE.Color(), hot = new THREE.Color(RED);
@@ -58,6 +80,8 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
     rain.instanceMatrix.needsUpdate = true; rain.instanceColor.needsUpdate = true;
   }
 
+  paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
   // ---- where everything goes ----
   let sharp = 2, pace = 0, seen = 0, W = 0, H = 0, hover = -1, rest = 2, told = -1, awake = true, then = 0, first = true, enter = null; const aim = { x: 0, y: 0 }, soft = { x: 0, y: 0 }, p = new THREE.Vector3(), slot = document.getElementById('slot');
   let GAP = .66, WIDE = 1.35;
@@ -66,7 +90,7 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; slot.style.top = innerWidth <= 820 ? `${Math.round(document.querySelector('header').getBoundingClientRect().bottom + 10)}px` : ''; const b = slot.getBoundingClientRect(); r.setPixelRatio(Math.min(devicePixelRatio, sharp)); r.setSize(W, H, false);
     const wide = SIZE * Math.SQRT2 * 1.02, flat = SIZE * Math.SQRT2 * Math.sin(.52) + .5; let u = wide / b.width; // u: world units in one pixel
     GAP = Math.max(.6, Math.min(1.15, ((b.height * u - flat) / Math.cos(.52)) / 7)); WIDE = GAP * 2; u = Math.max(u, (flat + GAP * 7 * Math.cos(.52)) / b.height); // a tall, narrow phone gets more air between the layers
-    cam.left = -(b.left + b.width / 2) * u; cam.right = cam.left + W * u; cam.top = (b.top + b.height / 2) * u; cam.bottom = cam.top - H * u; cam.near = -40; cam.far = 60; cam.updateProjectionMatrix();
+    cam.left = -(b.left + b.width / 2) * u; cam.right = cam.left + W * u; cam.top = (b.top + b.height / 2) * u; cam.bottom = cam.top - H * u; cam.near = -40; cam.far = 60; cam.updateProjectionMatrix(); board.position.y = -(GAP * 5 + WIDE) / 2 - .42;
   }
   const ro = new ResizeObserver(size); ro.observe(canvas); ro.observe(slot); ro.observe(document.querySelector('header')); size();
   function place() { // every name stands next to its layer, but never closer to the next one than a thumb needs
@@ -88,7 +112,7 @@ export function world({ canvas, links, reduce, onReady, onWait, onPoint }) {
     const focus = hover >= 0 ? hover : rest;
     layers.forEach((l, n) => { l.y += (target(n) - l.y) * ease; l.open += ((n === focus ? 1 : 0) - l.open) * ease; l.g.position.set(-l.open * .22, l.y, l.open * .22); l.ink.opacity = .5 + l.open * .5; l.link.classList.toggle('on', n === hover); l.glass.emissive.set(night() ? 0x6f62c9 : 0xffffff); l.glass.emissiveIntensity = l.shine; if (n === SERVE) { l.glass.color.copy(l.base).lerp(hot, red * .55); l.glass.emissive.lerp(hot, red); l.glass.emissiveIntensity = l.shine + red * (.12 + Math.sin(now / 200) * .1); } });
     if (hover !== told) { told = hover; onPoint?.(hover < 0 ? null : layers[hover].id); }
-    if (!still) fall(first ? 0 : dt); if (!reduce) { soft.x += (aim.x - soft.x) * .05; soft.y += (aim.y - soft.y) * .05; }
+    if (!still) { fall(first ? 0 : dt); signals(first ? 0 : dt); } if (!reduce) { soft.x += (aim.x - soft.x) * .05; soft.y += (aim.y - soft.y) * .05; }
     all.rotation.y = Math.PI / 4 + soft.x * .16; const e = enter ? Math.min(1, (now - enter) / 600) : 0; cam.zoom = 1 + e * e * .5; cam.updateProjectionMatrix(); const tilt = .52 - soft.y * .1; cam.position.set(0, Math.sin(tilt) * 10, Math.cos(tilt) * 10); cam.lookAt(0, 0, 0);
     scene.updateMatrixWorld(); r.render(scene, cam); place(); if (first) { first = false; onReady?.(); }
   }

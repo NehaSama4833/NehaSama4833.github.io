@@ -106,3 +106,29 @@ p:plumbline = explain plumbline
 r:sukima = what is sukima
 research = how many studies are finished
 offtopic = how many days until christmas | convert 5 miles to km | how many planets are there | what's 17 times 23
+
+# ---------- does the model fit on the GPU (written on 27 December 2026, before the lessons for it) ----------
+do:gpu = can i run a 7b model on 8 gb => No | 14 GB | 3.5 GB
+do:gpu = does llama 3 8b fit on a 4090 => Yes | 16 GB | 24 GB
+do:gpu = 70b in 4 bit on a 24gb card? => No | 35 GB
+do:gpu = how much vram do i need for a 13b model => 26 GB | 6.5 GB
+do:gpu = what's the biggest model i can run on 12 gigs => 5B | 20B
+do:gpu = will qwen 14b int8 run on my rtx 3070 => No | 14 GB | 8 GB
+do:gpu = i have a 4060, can it handle mistral 7b => No | 8 GB | 3.5 GB
+do:gpu = memory needed for 3b fp16 => 6 GB
+do:gpu = is 16gb enough for a 7b model in half precision => tight | 14 GB
+do:gpu = can my macbook with 16 gb run an 8b model quantized to 4 bits => Yes | 4 GB
+do:gpu = will it fit on my gpu? => 7B on 8 GB
+do:gpu = how many gb is a 405b model at 8 bit => 405 GB
+do:gpu = two 3090s and a 70b model in int4, will that work => Yes | 48 GB | 35 GB
+do:gpu = can a t4 run 7b => tight | 16 GB
+do:gpu = 1.5b params on a raspberry pi with 8gb ram => Yes | 3 GB
+do:gpu = how big is a 500 million parameter model in float32 => 2 GB
+do:gpu = fit a 34b on 24 gb? => No | 68 GB | 17 GB
+do:gpu = what can i run with 6gb vram => 2.5B | 10B
+do:gpu = whats the vram requirement of a 30 billion parameter model => 60 GB | 15 GB
+do:gpu = would a 120b model work on an h100 => No | 240 GB | 60 GB
+do:gpu = can i fine tune a 7b on 24 gb => training | 14 GB
+do:gpu = is my laptop 4090 good enough for gemma 2 9b => No | 16 GB | 18 GB | 9 GB
+do:gpu = gpu memory calculator => 7B on 8 GB
+do:gpu = which models fit in 48 gigabytes => 20B | 80B
