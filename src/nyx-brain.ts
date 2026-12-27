@@ -13,7 +13,7 @@
 import { TOTAL, type Check, type Places, type Sum, type Worked, count, find, fit, kind, sum, until, zone } from './nyx-steps.ts';
 import { type Cards, fits, read as readGpu } from './nyx-gpu.ts';
 
-type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; must?: [number, string]; plain?: string; says?: string[]; her?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
+type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; must?: [number, string]; not?: string; plain?: string; says?: string[]; her?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
 // says: everything she may answer on a topic without facts. her: the ones among them that are about Neha, for "i love her work" but not for "i love you nyx". own: sentences she was taught for this topic, next to its facts. plain: what she says if there's nothing to work out
 type Header = {
   shape: { vocab: number; dim: number; layers: number; heads: number; hidden: number; context: number };
@@ -289,7 +289,8 @@ export class Nyx {
       return done({ topic: 'do:gpu', text: worked.text, topics: [guess(gpu, odds[gpu]!)], source: 'steps', steps: worked.steps, read: [], rule: true });
     }
     if (text && sure && skill.startsWith('do:')) {
-      const own = first, about: number[] = [];
+      const own = first, about: number[] = [], wrong = this.topics[own]!.not;
+      if (wrong && new RegExp(`\\b(?:${wrong})`, 'i').test(text)) { const i = this.topics.findIndex((t) => t.id === 'unknown'); return done({ topic: 'unknown', text: GONE, topics: [guess(i, odds[own]!)], source: 'nyx', rule: true }); }
       feed([lo + own]);
       while (ABOUT.has(skill) && about.length < 2) { // what the step is about: one thing, or two to put side by side
         const next = mind.scores(0, lo + count);
@@ -311,7 +312,7 @@ export class Nyx {
     }
     const chosen = [first];
     feed([lo + first]);
-    const more = this.second(mind.scores(0, lo + count), first);
+    const more = this.second(mind.scores(0, lo + count), first) ?? (TWO_THINGS.test(text) ? this.otherHalf(text, first) : null);
     if (more !== null) { chosen.push(more); feed([lo + more]); }
 
     // 2. read the fact sheet
@@ -396,6 +397,20 @@ export class Nyx {
     let more = this.special['<facts>']!;
     for (let i = lo; i < lo + this.topics.length; i++) if (next[i]! > next[more]! && !this.topics[i - lo]!.id.startsWith('do:')) more = i;
     return more >= lo && more !== lo + first ? more - lo : null;
+  }
+
+  // "when does she graduate and which college": if she only saw one half, she reads each half on its own
+  private otherHalf(text: string, first: number): number | null {
+    const halves = text.split(/\s*(?:[,;?&+]|\band\b|\bplus\b|\balso\b)\s*/).filter(Boolean), lo = this.header.special.length, count = this.topics.length;
+    if (halves.length !== 2) return null;
+    const picks = halves.map((half) => {
+      const mind = this.thought();
+      [this.special['<q>']!, ...this.encode(half).slice(0, 40), this.special['<look>']!].forEach((id) => mind.push(id));
+      const odds = softmax(mind.scores(lo, lo + count)), best = odds.indexOf(Math.max(...odds));
+      return odds[best]! >= 0.9 && this.topics[best]!.facts.length && !this.topics[best]!.id.startsWith('do:') ? best : -1;
+    });
+    const other = picks.find((i) => i !== first) ?? -1;
+    return picks.includes(first) && other >= 0 ? other : null;
   }
 
   private asksTwoThings(words: number[]): boolean {

@@ -8,6 +8,7 @@
 # after: only asked as a follow-up, right after this same topic.
 # --    starts another set of questions and answers for the same topic.
 # A sentence with a number in it must always come from a fact line, never from a "say:".
+# not:  words that make this kind of step the wrong one. Then she says it isn't on her sheet.
 # must: a fact she has to give when the question has one of these words in it, no matter what else she wanted to say. "2 = a|b" is the second fact line.
 # sum:  which two numbers on a project's line she can do maths with: "share 1 2" is the 1st out of the 2nd, "times 3 2" is how many times the 2nd fits in the 3rd.
 
@@ -1471,7 +1472,8 @@ after: (and|what about) (if we're|if i'm|from|in) {city}
 say: {steps}
 
 [do:until] how long until
-arg: gradyear = her graduation|graduation|the end of college|the end of her degree|her final exams|her convocation
+not: exam|certif|talk|conference|speak|birthday|wedding|marriage
+arg: gradyear = her graduation|graduation|the end of college|the end of her degree|her convocation
 when: gradyear = she graduates|she finishes college|she is done with college|her degree is over|she gets her degree|she passes out|neha graduates|she's an engineer|college ends for her
 arg: internships = her internship|her start date|an internship with her|her internship window
 when: internships = she can start|she can join|she is available|she is free for an internship|we can have her|she can begin|she could work for us|she's looking to start

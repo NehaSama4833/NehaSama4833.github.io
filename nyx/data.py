@@ -107,6 +107,8 @@ def read_lessons(text, sheet):
             elif key == "sum":
                 how, a, b = value.split()
                 current["sum"] = [how, int(a), int(b)]
+            elif key == "not":
+                current["not"] = value
             elif key == "must":
                 which, _, words = value.partition(" = ")
                 current["must"] = [int(which) - 1, words]

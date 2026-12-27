@@ -25,7 +25,7 @@ export const NOTES: Record<string, Note> = {
 
  nyx:{date:'25 Dec 2026',title:'nyx',kanji:'',q:'Can a language model be tiny enough for your browser and honest enough to talk about me?',
   why:'Chatbots make things up. One that talks about <span class="u">me</span> really can\'t. So Nyx may only say what\'s on <span class="hl">my fact sheet</span>, and she has to pass an exam before every release.',
-  sticky:['one topic: me. English only','thinks in five kinds of steps, no more','my own exam: real visitors are harder'],
+  sticky:['one topic: me. English only','thinks in six kinds of steps, no more','my own exam: real visitors are harder'],
   lab:true,repo:'NehaSama4833.github.io/tree/main/nyx'},
 
  fuuin:{date:'06 Nov 2026',title:'fuuin',kanji:'封印 = "seal"',q:'Can I tell if a model file is evil… without opening it?',

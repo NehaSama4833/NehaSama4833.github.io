@@ -32,7 +32,7 @@
  {
   "version": "v3",
   "date": "2026-12-25",
-  "status": "live",
+  "status": "retired",
   "note": "Learned to think in steps: checks job ads, works out dates and time zones, and does the sums.",
   "brain": "9353a9c02681",
   "results": "rrwwrrrrrwrrrrrrrwrrwrwrrrrrrrrrrrrrarrrarrrrrrrrrrrrrrrrrrarrrrrrrrrrrrarrrrrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrarrrrrrrarrrrrrrrrrrrrrrrrrrrrrrrarrarrrrrrrrrrwrrrrarrrrrrwrrrrrwrrrrrrrrrrrrrrrrrrrrrrwrrwwrrrrrrrrrrrrrrwrwrrrrrrrw",
@@ -46,6 +46,26 @@
    "better": 8,
    "worse": 5,
    "luck": 0.867
+  }
+ },
+ {
+  "version": "v4",
+  "date": "2026-12-27",
+  "status": "live",
+  "note": "knows how she was made, says a clear no when someone asks if their chat is used for training, and works out if a model fits on a GPU",
+  "brain": "83034c104b2e",
+  "results": "rrwwrrrrrwrrrrrrrwrrarwrrrrrrrrrrrararrrwrrrrrrrrrrrrrrrrrrarrrrrrrrrrrrwrrrrrrrrrrrrrrrrrrrrrrrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrararrrrrrrrrarrrrwwrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrarrrrrrarrrrrarrraarrrrrrrrrrarrwrwarrrrrra",
+  "thinking": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrarrrrrrrrrrrrrrrrrrrrrwwrrrrrrrrrrrwrrrrwrrrrrrwrrrrrrrrrrrrrrrrrrrrrrwrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "herself": "aaarrarrrrrrrrrrrwrrwrrrrrrrrrrrrrarrrrrrrrrrrrrrrrarrrrrrrraarrrrrarrrrrrrrrrr",
+  "invented": {
+   "answers": 1145,
+   "found": 0
+  },
+  "gate": {
+   "against": "v3",
+   "better": 6,
+   "worse": 11,
+   "luck": 0.166
   }
  }
 ]

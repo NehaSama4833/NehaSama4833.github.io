@@ -684,3 +684,5 @@ header::before{content:"";position:absolute;z-index:-1;inset:-70px -90px -60px -
 @media (max-width:820px){.crowd{grid-template-columns:minmax(0,1fr);padding:18px}}
 .full:has(.crowd){height:auto;grid-template-rows:auto}.full:has(.crowd) .nodes{grid-template-rows:none;grid-auto-rows:minmax(168px,auto)}.node:not(.kn){box-shadow:inset 0 3px 0 var(--nc)}
 body:has(#view.on) #ctl .findb,body:has(#nb.on) #ctl .findb{display:none}
+/* nothing shines through the chat */
+#ask.card{background:#fbf9ff;backdrop-filter:none}html.dark #ask.card{background:#14152e}
