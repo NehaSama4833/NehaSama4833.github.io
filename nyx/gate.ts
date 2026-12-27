@@ -17,6 +17,7 @@ export type Version = {
   brain: string;                                              // fingerprint of what she learned and the papers it was graded on
   results: string;                                            // one letter per question on the fresh paper: r right, a asked back, w wrong topic
   thinking?: string;                                          // the same for the questions that need thinking (she learned that in v3)
+  herself?: string;                                           // the same for the questions about how she was made (she learned that in v4)
   invented: { answers: number; found: number };               // sentences or numbers that are not on the sheet or in her lessons
   gate?: { against: string; better: number; worse: number; luck: number }; // compared with the version that was live before
 };
@@ -109,7 +110,7 @@ export function invented(nyx: Nyx): { answers: number; found: number } {
   const own = taught(), sheet = text('fact-sheet.md'), workedOut = /^(It's \d{1,2}:\d\d for her right now\.|.+ (is|isn't) on her list\.)$/;
   const number = (n: string, known: string) => new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?!\\d)`).test(known);
   let answers = 0, found = 0;
-  for (const name of ['practice', 'final', 'fresh', 'steps'] as const) for (const { q, earlier } of paper(name)) {
+  for (const name of ['practice', 'final', 'fresh', 'steps', 'self'] as const) for (const { q, earlier } of paper(name)) {
     const reply = answer(nyx, { q, earlier });
     if (!reply.topic) continue;
     answers++;
@@ -121,11 +122,12 @@ export function invented(nyx: Nyx): { answers: number; found: number } {
   return { answers, found };
 }
 
-export function verdict(live: Version, results: string, made: { found: number }, thinking = ''): { passed: boolean; why: string[]; gate: ReturnType<typeof compare> } {
+export function verdict(live: Version, results: string, made: { found: number }, thinking = '', herself = ''): { passed: boolean; why: string[]; gate: ReturnType<typeof compare> } {
   const gate = compare(live.results, results), why: string[] = [];
   if (made.found) why.push(`she made something up in ${made.found} answers`);
   if (share(results, 'r') < LEAST) why.push(`only ${(100 * share(results, 'r')).toFixed(1)}% right, the least is ${100 * LEAST}%`);
   if (thinking && share(thinking, 'r') < LEAST) why.push(`only ${(100 * share(thinking, 'r')).toFixed(1)}% right when she has to think, the least is ${100 * LEAST}%`);
+  if (herself && share(herself, 'r') < LEAST) why.push(`only ${(100 * share(herself, 'r')).toFixed(1)}% right about herself, the least is ${100 * LEAST}%`);
   if (gate.luck < LUCK) why.push(`worse than ${live.version} on ${gate.worse} questions and better on ${gate.better}: too much to be luck (${(100 * gate.luck).toFixed(1)}%)`);
   return { passed: !why.length, why, gate };
 }
@@ -140,12 +142,14 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   const [name = '', note = ''] = process.argv.slice(at + 1);
   if (!name || !note || all.some((v) => v.version === name)) throw new Error(`give it a new name and say what changed: --release v${all.length + 1} "what changed"`);
   const nyx = open(file), results = paper('fresh').map((q) => mark(nyx, q)).join(''), thinks = nyx.topics.some((t) => t.id.startsWith('do:'));
-  const thinking = thinks ? paper('steps').map((q) => mark(nyx, q)).join('') : '', made = invented(nyx), { passed, why, gate } = verdict(live, results, made, thinking);
+  const thinking = thinks ? paper('steps').map((q) => mark(nyx, q)).join('') : '', herself = nyx.topics.some((t) => t.id === 'nyxsize') ? paper('self').map((q) => mark(nyx, q)).join('') : '';
+  const made = invented(nyx), { passed, why, gate } = verdict(live, results, made, thinking, herself);
   console.log(`${name}: ${['r', 'a', 'w'].map((c, i) => `${(100 * share(results, c)).toFixed(1)}% ${['right', 'asked back', 'wrong topic'][i]}`).join(', ')}, made up ${made.found} of ${made.answers} answers`);
   if (thinking) console.log(`thinking in steps: ${(100 * share(thinking, 'r')).toFixed(1)}% right on ${thinking.length} questions she never saw`);
+  if (herself) console.log(`about herself: ${(100 * share(herself, 'r')).toFixed(1)}% right on ${herself.length} questions she never saw`);
   console.log(`against ${live.version}: better on ${gate.better}, worse on ${gate.worse} (chance that this is luck: ${(100 * gate.luck).toFixed(0)}%)`);
   if (!passed) { console.error(`BLOCKED\n  ${why.join('\n  ')}`); process.exit(1); }
-  const next: Version = { version: name, date: new Date().toISOString().slice(0, 10), status: 'live', note, brain: fingerprint(file), results, ...(thinking ? { thinking } : {}), invented: made, gate: { against: live.version, ...gate, luck: Number(gate.luck.toFixed(3)) } };
+  const next: Version = { version: name, date: new Date().toISOString().slice(0, 10), status: 'live', note, brain: fingerprint(file), results, ...(thinking ? { thinking } : {}), ...(herself ? { herself } : {}), invented: made, gate: { against: live.version, ...gate, luck: Number(gate.luck.toFixed(3)) } };
   writeFileSync(here('versions.json'), `${JSON.stringify([...all.map((v) => (v === live ? { ...v, status: 'retired' as const } : v)), next], null, 1)}\n`);
   console.log(`PASSED: ${name} is the live version now. Commit nyx/versions.json together with nyx/brain.bin.`);
 }

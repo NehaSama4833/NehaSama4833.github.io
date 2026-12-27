@@ -10,21 +10,24 @@ test('the brain in this repo is the version that passed the release gate', () =>
   assert.equal(live[0]!.brain, fingerprint(file), 'this brain was never graded. Run: node nyx/gate.ts --release v4 "what changed"');
   assert.equal(live[0]!.invented.found, 0);
   const before = all.find((v) => v.version === live[0]!.gate?.against);
-  if (before) assert.equal(verdict(before, live[0]!.results, live[0]!.invented, live[0]!.thinking).passed, true);
+  if (before) assert.equal(verdict(before, live[0]!.results, live[0]!.invented, live[0]!.thinking, live[0]!.herself).passed, true);
 });
 
 test('the grades on file are real: some of them get marked again', () => {
   const nyx = open(file), questions = paper('fresh');
   assert.equal(live[0]!.results.length, questions.length);
   questions.forEach((q, i) => { if (i % 12 === 0) assert.equal(mark(nyx, q), live[0]!.results[i], q.q); });
+  paper('self').forEach((q, i) => { if (i % 6 === 0) assert.equal(mark(nyx, q), live[0]!.herself?.[i], q.q); });
   paper('steps').forEach((q, i) => { if (i % 6 === 0) assert.equal(mark(nyx, q), live[0]!.thinking?.[i], q.q); });
 });
 
 test('what the site and the model card say about her is what the registry says', () => {
-  const { results, thinking = '', invented } = live[0]!, one = (r: string, c = 'r') => (100 * share(r, c)).toFixed(1), app = readFileSync(new URL('../src/catalog.ts', import.meta.url), 'utf8'), card = readFileSync(new URL('../nyx/README.md', import.meta.url), 'utf8');
+  const { results, thinking = '', herself = '', invented } = live[0]!, one = (r: string, c = 'r') => (100 * share(r, c)).toFixed(1), app = readFileSync(new URL('../src/catalog.ts', import.meta.url), 'utf8'), card = readFileSync(new URL('../nyx/README.md', import.meta.url), 'utf8');
   assert.ok(app.includes(`${Math.round(100 * share(results, 'r'))}% right on questions she had never seen, and ${invented.found} of ${invented.answers} answers made up.`));
   assert.ok(card.includes(`| ${one(results)}% | ${one(results, 'a')}% | ${one(results, 'w')}% |`), 'fresh paper');
   assert.ok(card.includes(`| ${one(thinking)}% | ${one(thinking, 'a')}% | ${one(thinking, 'w')}% |`), 'thinking paper');
+  assert.ok(card.includes(`| ${one(herself)}% | ${one(herself, 'a')}% | ${one(herself, 'w')}% |`), 'the paper about herself');
+  assert.ok(readFileSync(new URL('../nyx/fact-sheet.md', import.meta.url), 'utf8').includes(`got ${one(results)}% right and asked back on ${one(results, 'a')}%`), 'what she says about her own score');
   assert.ok(card.includes(`a separate check of ${invented.answers} answers`));
 });
 
