@@ -14,13 +14,15 @@ A question that needs thinking gets a plan instead: the kind of step, then what 
 """
 import csv
 import json
+import os
 import random
 import re
 import unicodedata
 import urllib.request
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+OWN = "NYX_HOME" in os.environ  # somebody else's Nyx, who lives in her own folder (own.py)
+HERE = Path(os.environ["NYX_HOME"]) if OWN else Path(__file__).resolve().parent
 SPECIAL = ["<pad>", "<unk>", "<prev>", "<q>", "<look>", "<facts>", "<f>", "<say>", "<end>", "<link>"]
 SMALL_TALK = ["hi", "howareyou", "thanks", "bye", "joke", "compliment", "insult", "ok", "human", "huh", "hindi", "nyxlife", "care"]
 
@@ -577,10 +579,12 @@ class Teacher:
 
 
 def load(outside=None, study=False):
-    """study=False: no exam question is in her lessons. study=True: the practice and final papers are, once graded. The fresh one, the one for thinking in steps and the one about herself never are."""
+    if OWN:
+        return Own(HERE, outside)
+    """study=False: no exam question is in her lessons. study=True: the practice and final papers are, once graded. The fresh one, the one for thinking in steps, the one about herself and the one from X never are."""
     lessons = (HERE / "lessons.txt").read_text(encoding="utf8")
-    paper = {name: read_exam((HERE / f"exam/{name}.txt").read_text(encoding="utf8")) for name in ("practice", "final", "fresh", "steps", "self")}
-    done, never = paper["practice"] + paper["final"], paper["fresh"] + paper["steps"] + paper["self"]
+    paper = {name: read_exam((HERE / f"exam/{name}.txt").read_text(encoding="utf8")) for name in ("practice", "final", "fresh", "steps", "self", "talk")}
+    done, never = paper["practice"] + paper["final"], paper["fresh"] + paper["steps"] + paper["self"] + paper["talk"]
     real, real_plans = {}, {}
     for q, (topic, *_), prev in read_exam((HERE / "questions.txt").read_text(encoding="utf8")):
         if topic.startswith("do:"):
@@ -593,6 +597,36 @@ def load(outside=None, study=False):
     teacher.gpus = dict(line.split(" = ") for line in (HERE / "gpus.txt").read_text(encoding="utf8").splitlines() if line and not line.startswith("#"))
     teacher._names = {m[1]: f"({m[2]})" for m in re.finditer(r"^\[([\w:]+)\].*\nnames: (.*)$", lessons, re.M)}
     return teacher
+
+
+class Own(Teacher):
+    """The lessons own.py wrote about somebody else: only topics and small talk, no thinking in steps."""
+
+    def __init__(self, folder, outside):
+        self.who = dict(zip(("name", "pronouns", "robot"), (folder / "who.txt").read_text(encoding="utf8").splitlines()))
+        lessons, paper = (folder / "lessons.txt").read_text(encoding="utf8"), read_exam((folder / "exam/practice.txt").read_text(encoding="utf8"))
+        super().__init__((folder / "fact-sheet.md").read_text(encoding="utf8"), lessons, "", [q for q, _, _ in paper], outside)
+        self.gpus, self.mine = {}, [n for n in self.names if self.topics[n]["facts"]]
+        self.weights = [3 if n in self.mine or n in ("unknown", "offtopic") else 1 for n in self.names]
+        self.about = {w for n in self.mine for i in self.topics[n]["facts"] for w in re.findall(r"[a-z]{4,}", self.sheet[i][1].lower())} - FILLER  # "does he like bread" is not an unknown question for a baker
+
+    def example(self, rng, whole=False):
+        import own
+        while True:
+            topics = rng.sample(self.mine, 2) if rng.random() < 0.06 else [rng.choice(self.mine) if whole and rng.random() < 0.8 else rng.choices(self.names, self.weights)[0]]
+            parts = [self.single(n, rng, follow=rng.random() < 0.08 and any(s["after"] for s in self.topics[n]["scenes"])) for n in topics]
+            q = rng.choice([" and ", ", ", " & ", "? and "]).join(p[0] for p in parts)
+            if topics[0] == "offtopic" and rng.random() < 0.7:
+                q = rng.choice(self.outside["offtopic"])
+            elif rng.random() < 0.2 and len(q.split()) > 2:
+                q = self.with_odd_word(q, rng)
+            elif topics[0] in self.mine and rng.random() < 0.15:
+                q = as_you(q)
+            if topics[0] in ("unknown", "offtopic") and set(re.findall(r"[a-z]{4,}", q)) & self.about:
+                continue
+            q = own.rename(messy(q, rng), self.who)
+            if q and re.sub(r"[^a-z0-9]+", " ", q).strip() not in self.banned:
+                return {"prev": rng.choice(self.names) if rng.random() < 0.55 else None, "q": q, "topics": topics, "facts": [l for p in parts for l in p[1]], "say": " ".join(p[2] for p in parts)}
 
 
 SOURCES = {

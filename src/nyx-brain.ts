@@ -18,7 +18,7 @@ type Topic = { id: string; label: string; go: string | null; facts: [string, str
 type Header = {
   shape: { vocab: number; dim: number; layers: number; heads: number; hidden: number; context: number };
   unsure: number; special: string[]; chars: string[]; merges: [string, string][]; topics: Topic[];
-  tech: Record<string, string[]>; places?: Places; gpus?: Cards; said: string[]; tensors: { name: string; shape: number[]; at: number }[];
+  tech: Record<string, string[]>; places?: Places; gpus?: Cards; said: string[]; gone?: string; tensors: { name: string; shape: number[]; at: number }[];
 };
 type Matrix = { rows: number; cols: number; data: Float32Array };
 type Layer = { norm1: Float32Array; qkv: Matrix; out: Matrix; norm2: Float32Array; up: Matrix; down: Matrix };
@@ -39,13 +39,25 @@ export type Reply = {
   ms: number;
 };
 export type Look = { pieces: string[]; topics: Guess[]; needs: number; read: string[]; reply: Reply };
-export type Options = { earlier?: string | null; now?: Date; random?: () => number };
+export type Options = {
+  earlier?: string | null; now?: Date; random?: () => number;
+  recent?: string[];  // what she just said, so she doesn't tell the same joke twice in a row
+  raw?: boolean;      // what comes out with all her safety checks off, to watch her learn (src/nyx-ages.ts)
+};
 
 export const GONE = "That's not on my sheet. Neha would know."; // when a fact she learned about has been taken off the sheet
 const LOOKS_LIKE_LINK = /https?:\/\/\S+/g;
 const LONGEST = 6000, JOB_WORDS = /\b(intern|internship|role|responsibilities|requirements?|required|qualifications?|hiring|position|candidate|stipend|salary|apply|skills|duration|eligibility|looking for|about us|about the job|job description)\b/g;
 const ABOUT = new Set(['do:until', 'do:count', 'do:sum']); // these need to know what they are about
-const pickOne = (lines: string[], random: () => number): string => lines[Math.floor(random() * lines.length)] ?? GONE;
+// Rounds some numbers to 2^bits steps between their lowest and highest, like a smaller KV cache would (nyx/cache.ts tries it out).
+export function squeeze(v: Float32Array, at: number, n: number, bits: number): void {
+  let low = Infinity, high = -Infinity;
+  for (let i = at; i < at + n; i++) { low = Math.min(low, v[i]!); high = Math.max(high, v[i]!); }
+  const step = (high - low) / (2 ** bits - 1) || 1;
+  for (let i = at; i < at + n; i++) v[i] = low + Math.round((v[i]! - low) / step) * step;
+}
+
+const pickOne = (lines: string[], random: () => number): string => lines[Math.floor(random() * lines.length)] ?? lines[0]!;
 const TWO_THINGS = /\w (and|plus|also|&|\+) \w|\w ?[,;?] \w/;
 const PIECES = / ?[A-Za-z]+| ?[0-9]| ?[^\sA-Za-z0-9]|\s/gu;
 
@@ -89,6 +101,7 @@ export function findFact(fact: [string, string], sheet: [string, string][]): str
 export class Nyx {
   readonly header: Header;
   readonly topics: Topic[];
+  cache = { keys: 32, values: 32 }; // bits per number in her short-term memory
   private readonly sheet: [string, string][];
   private readonly facts: (string | null)[][];
   private readonly embed: Matrix;
@@ -175,7 +188,7 @@ export class Nyx {
     const keys = this.layers.map(() => new Float32Array(context * dim)), values = this.layers.map(() => new Float32Array(context * dim));
     const x = new Float32Array(dim), n = new Float32Array(dim), qkv = new Float32Array(3 * dim), mix = new Float32Array(dim);
     const wide = new Float32Array(2 * hidden), gated = new Float32Array(hidden), back = new Float32Array(dim), weight = new Float32Array(context);
-    const { cos, sin, embed, layers, norm } = this;
+    const { cos, sin, embed, layers, norm, cache } = this;
     let t = 0;
 
     const turn = (v: Float32Array, at: number) => {
@@ -198,6 +211,8 @@ export class Nyx {
           for (let h = 0; h < heads; h++) { turn(qkv, h * size); turn(qkv, dim + h * size); }
           K.set(qkv.subarray(dim, 2 * dim), t * dim);
           V.set(qkv.subarray(2 * dim), t * dim);
+          if (cache.keys < 32) for (let h = 0; h < heads; h++) squeeze(K, t * dim + h * size, size, cache.keys);
+          if (cache.values < 32) for (let h = 0; h < heads; h++) squeeze(V, t * dim + h * size, size, cache.values);
           mix.fill(0);
           for (let h = 0; h < heads; h++) {
             const at = h * size;
@@ -262,7 +277,7 @@ export class Nyx {
     return '';
   }
 
-  ask(question: string, { earlier = null, now = new Date(), random = Math.random }: Options = {}): Reply {
+  ask(question: string, { earlier = null, now = new Date(), recent = [], raw = false, random = raw ? () => 0.5 : Math.random }: Options = {}): Reply {
     const began = performance.now(), s = this.special, mind = this.thought(), text = clean(question);
     const feed = (ids: number[]) => ids.forEach((id) => mind.push(id));
     const lo = this.header.special.length, count = this.topics.length;
@@ -290,7 +305,7 @@ export class Nyx {
     }
     if (text && sure && skill.startsWith('do:')) {
       const own = first, about: number[] = [], wrong = this.topics[own]!.not;
-      if (wrong && new RegExp(`\\b(?:${wrong})`, 'i').test(text)) { const i = this.topics.findIndex((t) => t.id === 'unknown'); return done({ topic: 'unknown', text: GONE, topics: [guess(i, odds[own]!)], source: 'nyx', rule: true }); }
+      if (wrong && new RegExp(`\\b(?:${wrong})`, 'i').test(text)) { const i = this.topics.findIndex((t) => t.id === 'unknown'); return done({ topic: 'unknown', text: this.header.gone ?? GONE, topics: [guess(i, odds[own]!)], source: 'nyx', rule: true }); }
       feed([lo + own]);
       while (ABOUT.has(skill) && about.length < 2) { // what the step is about: one thing, or two to put side by side
         const next = mind.scores(0, lo + count);
@@ -304,9 +319,9 @@ export class Nyx {
       const worked = this.workOut(skill, about, question, now);
       if (worked) return done({ topic, text: worked.text, topics, source: 'steps', steps: worked.steps, read: worked.read, ...(worked.checks ? { checks: worked.checks } : {}), ...(worked.letter ? { letter: worked.letter } : {}) });
       const facts = about.flatMap((i) => this.facts[i]!).filter((l) => l && !/https?:/.test(l)).join(' '); // nothing to work out: then just what the sheet says about it
-      return done({ topic, text: facts || this.topics[own]!.plain || GONE, topics: about.length ? topics.slice(1) : topics, source: facts ? 'sheet' : 'nyx' });
+      return done({ topic, text: facts || this.topics[own]!.plain || (this.header.gone ?? GONE), topics: about.length ? topics.slice(1) : topics, source: facts ? 'sheet' : 'nyx' });
     }
-    if (!text || !sure) {
+    if (!text || (!sure && !raw)) {
       const likely = order.filter((i) => this.topics[i]!.facts.length && this.topics[i]!.go).slice(0, 3).map((i) => guess(i, odds[i]!));
       return done({ topic: null, text: "I'm not sure I got that. Did you mean one of these?", topics: likely, source: 'ask' });
     }
@@ -323,11 +338,11 @@ export class Nyx {
     const read = plain.flatMap((l) => [s['<f>']!, ...this.encode(l)]);
     const about = chosen.map((i) => guess(i, odds[i]!)), topic = this.topics[first]!.id;
     const links = lines.flatMap((l) => [...l.matchAll(LOOKS_LIKE_LINK)].map(([url]) => ({ label: nameLink(url), url })));
-    const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || pickOne(this.topics[first]!.says ?? [GONE], random);
+    const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || pickOne(this.topics[first]!.says ?? [this.header.gone ?? GONE], random);
     if (missing || read.includes(s['<unk>']!)) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     // some questions have one right answer, and she isn't allowed to miss it: "is my chat used to train you?"
     const { must } = this.topics[first]!, needed = must && chosen.length === 1 && new RegExp(`\\b(?:${must[1]})`, 'i').test(text) ? this.facts[first]![must[0]] : null;
-    if (needed) return done({ topic, text: needed, topics: about, source: 'sheet' }, links);
+    if (needed && !raw) return done({ topic, text: needed, topics: about, source: 'sheet' }, links);
     feed([s['<facts>']!, ...read, s['<say>']!]);
 
     // 3. write the answer, one piece at a time
@@ -335,20 +350,22 @@ export class Nyx {
     const said = found.flatMap(({ extra }, i) => (extra && this.topics[chosen[i]!]!.tech ? this.encode(extra) : []));
     feed(said);
     let finished = false;
-    while (said.length < 130 && mind.length < this.header.shape.context) {
+    while (said.length < (raw ? 60 : 130) && mind.length < this.header.shape.context) {
       const like = mind.scores();
       for (let i = 0; i < this.firstText; i++) if (i !== s['<end>']) like[i] = -Infinity;
-      for (let i = this.firstText; i < like.length; i++) if (this.digit[i] && !this.follows(read, said, i)) like[i] = -Infinity;
+      for (let i = this.firstText; i < like.length; i++) if (!raw && this.digit[i] && !this.follows(read, said, i)) like[i] = -Infinity;
       const id = choose(like, said.length ? 0.3 : 0.8, random);
       if (id === s['<end>']) { finished = true; break; }
       said.push(id);
       feed([id]);
     }
     const answer = said.map((i) => this.list[i]).join('').trim();
+    if (raw) return done({ topic, text: answer, topics: about, source: 'nyx' });
     // small talk: only this topic's own lines, so nobody who says "yo" gets the message for someone who is hurting,
     // and a compliment or an insult is answered by whoever it was for
     const { says, her } = this.topics[first]!, forHer = /\b(?:she|her|hers|neha)\b/i.test(text);
-    const small = chosen.length === 1 ? says?.filter((l) => !her || her.includes(l) === forHer) : undefined;
+    const mine = chosen.length === 1 ? says?.filter((l) => !her || her.includes(l) === forHer) : undefined, unsaid = mine?.filter((l) => !recent.includes(l));
+    const small = unsaid?.length ? unsaid : mine;
     if (small) return done({ topic, text: small.includes(answer) ? answer : pickOne(small, random), topics: about, source: 'nyx' }, links);
     if (!finished || !this.honest(answer, plain, chosen) || !complete(answer, found.map(({ facts }) => facts))) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);
@@ -356,7 +373,7 @@ export class Nyx {
 
   // Several tools in one message, or a long text full of job words: that's a job to check, even if she would have picked something close to it.
   private jobIn(question: string, picked: string, sure: boolean, earlier: string | null, now: Date): Worked | null {
-    if (picked === 'do:fit' && sure) return null; // she saw it herself
+    if ((picked === 'do:fit' && sure) || !this.topics.some((t) => t.id === 'do:fit')) return null; // she saw it herself, or never learned to
     const tools = find(question.slice(0, LONGEST), this.header.tech).length, ad = question.length > 250 && new Set(question.toLowerCase().match(JOB_WORDS)).size > 1, more = earlier === 'do:fit' && picked === 'skills' && tools > 0;
     const job = ad || more || (picked === 'do:fit' ? tools > 1 : tools >= (picked === 'skills' || !sure ? 3 : 2) && (!sure || ['skills', 'internships', 'hire', 'collab'].includes(picked)));
     const worked = job ? this.workOut('do:fit', [], question, now) : null;

@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Nyx, clean, findFact, readSheet, sentences } from '../src/nyx-brain.ts';
+import { Nyx, clean, findFact, readSheet, sentences, squeeze } from '../src/nyx-brain.ts';
 import type { Reply } from '../src/nyx-brain.ts';
 import { STARTERS } from '../src/nyx-chat.ts';
 import { TRY } from '../src/nyx-look.ts';
-import { EXAM_DAY, grounded, paper } from '../nyx/gate.ts';
+import { ASK_AGES } from '../src/nyx-ages.ts';
+import { EXAM_DAY, grounded, open, paper } from '../nyx/gate.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url));
 const bytes = read('nyx/brain.bin'), file = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
@@ -130,6 +131,7 @@ test('the buttons she offers lead where they say', () => {
 
 test('everything we tell people to try really works', () => {
   assert.deepEqual(TRY.map((q) => nyx.ask(q, { random }).topic), ['gradyear', 'do:zone', null]); // the last button shows that she asks back when she isn't sure
+  assert.deepEqual(ASK_AGES.map((q) => nyx.ask(q, { random }).topic), ['cgpa', 'p:fuuin', 'nyxpoem', 'nyxhardware']);
   // the examples in her README are real answers. Small talk has more than one, so there only the topic has to be right
   const card = readFileSync(new URL('../nyx/README.md', import.meta.url), 'utf8').split('## What she\'s like')[1]!.split('\n## ')[0]!;
   const rows = [...card.matchAll(/^\| (.+?) \| (.+?) \|$/gm)].slice(1).filter(([, q]) => !q!.startsWith('---')); assert.ok(rows.length >= 6);
@@ -180,4 +182,33 @@ test('what is still ahead stays with Neha, however you ask', () => {
     const r = nyx.ask(q, { random }); assert.match(r.text, /not on my sheet|not sure I got that|don't know|ask Neha|Neha would know/i, `${q}: ${r.text}`);
   }
   for (const q of ['why are you called nyx', 'what does your name mean']) assert.doesNotMatch(nyx.ask(q, { random }).text, /greek|goddess|night/i);
+});
+
+test('she never tells the same joke twice in a row', () => {
+  const recent: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    const { topic, text } = nyx.ask('tell me a joke', { recent: recent.slice(-5) });
+    assert.equal(topic, 'joke');
+    assert.ok(!recent.slice(-5).includes(text), text);
+    recent.push(text);
+  }
+});
+
+test('the younger Nyxes are real brains, they got better, and their mumbling never leaves her notebook', () => {
+  const ages = JSON.parse(readFileSync(new URL('../nyx/ages.json', import.meta.url), 'utf8')) as { minutes: number; right: number }[];
+  assert.ok(ages.length > 4 && ages[0]!.minutes === 0 && ages[0]!.right < 5 && ages.at(-1)!.right > 70);
+  for (const { minutes } of ages) {
+    const young = open(readFileSync(new URL(`../nyx/ages/${minutes}.bin`, import.meta.url)));
+    for (const q of ["what's her cgpa", 'can you write a poem']) assert.equal(young.ask(q, { raw: true }).text, young.look(q, { raw: true }).reply.text, 'the same age always says the same');
+  }
+  assert.match(open(readFileSync(new URL('../nyx/ages/0.bin', import.meta.url))).ask("what's her cgpa").text, /^I'm not sure/); // with her checks on, a Nyx who knows nothing says so
+  for (const f of ['nyx-chat.ts', 'app.js', 'nyx-look.ts', 'mail.ts']) assert.ok(!/\braw:/.test(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')), f);
+});
+
+test('a smaller memory rounds, and 8 bits are close enough', () => {
+  const v = Float32Array.from({ length: 8 }, (_, i) => Math.sin(i)), was = v.slice();
+  squeeze(v, 0, 4, 8);
+  assert.ok(v.every((x, i) => Math.abs(x - was[i]!) < 0.005) && v[5] === was[5], 'only the four numbers it was given');
+  squeeze(v, 0, 8, 1);
+  assert.equal(new Set(v).size, 2);
 });

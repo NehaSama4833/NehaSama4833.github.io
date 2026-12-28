@@ -36,6 +36,7 @@ a.btn.stamp:hover{background:#1f2a6b;color:#fff}
 .steps{min-height:290px;line-height:31px}@keyframes stepin{from{opacity:0;transform:translateY(8px)}}.step{animation:stepin .5s backwards}.step b{margin-right:8px}.step .dia{margin:2px 0}.step small{margin-left:8px;font:400 15px Kalam,cursive;color:#7a7896}
 .pcs i{display:inline-block;margin-left:2px;padding:0 5px;border:1.5px solid #1f2a6b;border-radius:6px;background:#fffdf6;font-style:normal;line-height:22px}.pcs i.gap{margin-left:9px}
 .step .line{background:linear-gradient(transparent 60%,#c9b8ff 60%)}.said::before{content:"\201C"}.said::after{content:"\201D"}.wait{color:#7a7896}
+@media (min-width:861px){.past::before{content:"";float:right;width:180px;height:36px}}#grow .toy{max-width:none;margin:0 0 10px}.grown{min-height:155px}.grown .said{overflow-wrap:anywhere}.grown small{font:400 15px Kalam,cursive;color:#7a7896}
 .pg .gate li{line-height:30px}.gate~.side{line-height:24px}.gate~.sticky{margin-top:12px}
 .pg .gate li::before{content:"\2713\00a0";color:#5f7a1c;font-weight:700}
 .side{font:400 18px/26px Kalam,cursive;color:#5b5a7a}

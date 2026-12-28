@@ -1,0 +1,22 @@
+# What people on X asked on 28 December 2026, and the same things in other words. Plus the small talk she used to answer with the same few lines.
+# Written before any lesson about these topics existed. Never part of any lesson.
+nyxunsure = is it a score cutoff or did you train it in | getting it to say idk is the hardest part, how | when do you decide to ask back | what happens if you have no clue what i mean | how sure do you have to be | do you ever just guess
+nyxown = so could nyx answer questions about me if i just swapped in my own fact sheet? | i want one about me | can i build one of these for my portfolio | how much work is it to get a nyx for my friend | what do i have to change to make it mine | can she be about someone else
+nyxown,nyxopen = steps to train my own one
+nyxrecipe = what optimizer | lr schedule? | did you clip the gradients | whats the training recipe | how long is one session | is there a warmup | do you shuffle the data | adam or sgd
+nyxhard = what was the most challenging part of this? | which part was a pain | what went wrong while making you | biggest struggle building her | did anything break on the way
+nyxgrow = can i see how you learned | what were you like as a baby | how smart were you after one minute | show me the early checkpoints | were you always this good | can i talk to a younger you
+nyxvoice = what does your voice sound like | whats the qr code thing about | is there a tts | can i hear you | how did the voice fit in a qr code
+nyxpoem = does she write chinese poetry like the openai agents daughter | write me a poem then | do you know any poems | haiku pls | are you creative at all
+nyxlove = will you marry me | are you single | wanna go out sometime | do you love me nyx | got a boyfriend, robot?
+private = is she single | does neha have a boyfriend | will neha marry me | can i take her out
+nyxsize = whats the download size in the browser | are you quantized | int8 or float32 | how much of my data plan do you eat
+nyxhardware = isnt it better to use a gpu for this | why no gpu tho | how long did the cpu training take | would a gpu make it faster
+nyxtest,nyxrecipe = can you share the perplexity of the model => perplexity
+nyx = whats the use case? or just for fun | what can this model do | are you that tiny language model from twitter | is she useful for anything
+joke = roast me | say something funny | another one, that was bad | be sarcastic
+compliment = more aura than half the wrappers | welcome to the world nyx | youre my favourite robot | this is so cool omg
+nyxlife = do you get bored in there | whats your favourite food | what do you do all day | do robots dream | how old are you
+howareyou = hows it hanging | you good?
+nyxlimits = who is smarter, you or chatgpt | can you do my homework
+nyxcache = how big is your kv cache | what if you quantize the kv cache | how many bits does your memory need | can you solve the kv cache problem | did the smaller cache make you dumber

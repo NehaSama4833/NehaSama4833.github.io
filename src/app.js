@@ -24,9 +24,11 @@ import { mailbox } from './mail.ts';
 import { openSource } from './open-source.ts';
 import { RUNS, BRIEFS as B } from './catalog.ts';
 import { nyxChat } from './nyx-chat.ts';
+import AGES from '../nyx/ages.json';
+import CACHE from '../nyx/cache.json';
+import { growUp } from './nyx-ages.ts';
 import { lookInside } from './nyx-look.ts';
 import VERSIONS from '../nyx/versions.json';
-import TRAINING from '../nyx/training.json';
 import { IDEAS, REASONS, addTo, asksWhy, letter, letterBody, readName, readReason, saysNothing, isQuestion, wantsIdeas, wantsNoName } from './letter.ts';
 
 // Filled in every night by scripts/ingest.ts (GitHub + Medium), after the data contract passes.
@@ -473,13 +475,19 @@ function odds(svg,topics,needs){ // step 2: how sure she is of each topic, and t
   T(svg,X-10,y+17,name,{a:'end'});T(svg,X+w+10,y+17,t.sure>0&&t.sure<.01?'under 1%':`${Math.round(100*t.sure)}%`,{a:'start',w:700,c:hit?red:pen})});
  const x=X+needs*W;svg.appendChild(rc.line(x,16,x,H-2,{stroke:red,strokeWidth:1.6,roughness:.4}));T(svg,x,12,`sure enough from ${Math.round(100*needs)}%`,{s:17,c:red});
  animate(svg,.35)}
-function learning(svg){ // her exam score during the first 40 minutes, from random numbers
- const P=TRAINING.practice,rc=rough.svg(svg),R=small(svg)?380:582,x=m=>58+m/40*(R-62),y=p=>150-p/100*132;svg.setAttribute('viewBox',`0 0 ${R+18} 184`);
- [[58,150,R,150],[58,150,58,12]].forEach(a=>svg.appendChild(rc.line(...a,{stroke:pen,strokeWidth:1.6,roughness:.8})));
- [0,50,100].forEach(p=>T(svg,50,y(p)+6,`${p}%`,{a:'end',s:18,w:400}));[0,10,20,30,40].forEach(m=>T(svg,x(m),173,m===40?'40 min':m,{s:18,w:400,a:m===40?'end':'middle'}));
- svg.appendChild(rc.linearPath(P.map(([m,p])=>[x(m),y(p)]),{stroke:'#7a63f5',strokeWidth:2.6,roughness:.5,bowing:.4}));
- [P[0],P[1],P.at(-1)].forEach(([m,p])=>svg.appendChild(rc.circle(x(m),y(p),11,{fill:'#ff5a3c',fillStyle:'solid',stroke:pen,strokeWidth:1.3,roughness:.6})));
- T(svg,x(P[0][0])+16,y(P[0][1])+1,`${Math.round(P[0][1])}% after 10 seconds`,{a:'start',c:red});T(svg,x(P[1][0])+16,y(P[1][1])+16,`${Math.round(P[1][1])}% after 2 minutes`,{a:'start',c:red});T(svg,x(40),y(97)+34,`${Math.round(P.at(-1)[1])}% after 40`,{a:'end',c:red})}
+function growing(svg,ages,at){ // how much of the exam she got right at every age. The slider under it is the time axis
+ const rc=rough.svg(svg),few=small(svg),W=few?390:600,L=52,R=W-22,x=i=>L+i/(ages.length-1)*(R-L),y=p=>140-p/100*118;svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} 170`);
+ [0,50,100].forEach(p=>{svg.appendChild(rc.line(L-8,y(p),R+8,y(p),{stroke:p?'#cfd3e6':pen,strokeWidth:p?1:1.6,roughness:.6,seed:4}));T(svg,L-14,y(p)+6,`${p}%`,{a:'end',s:18,w:400})});
+ svg.appendChild(rc.linearPath(ages.map((a,i)=>[x(i),y(a.right)]),{stroke:'#7a63f5',strokeWidth:2.6,roughness:.5,bowing:.4,seed:4}));
+ ages.forEach((a,i)=>{const on=i===at;svg.appendChild(rc.circle(x(i),y(a.right),on?17:9,{fill:on?'#ff5a3c':'#fffdf6',fillStyle:'solid',stroke:pen,strokeWidth:1.3,roughness:.6,seed:4}));T(svg,x(i),164,a.short,{s:few?17:19,w:on?700:400,c:on?red:'#5b5a7a'})});
+ const a=ages[at],low=a.right>60;T(svg,x(at)+(at?-14:14),y(a.right)+(low?28:-12),`${Math.round(a.right)}% right`,{a:at?'end':'start',s:24,w:700,c:red});
+ return [L/W,R/W]}
+function shrinking(svg){ // her KV cache with fewer and fewer bits: the exam score, and how many answers stayed word for word the same
+ const rc=rough.svg(svg),few=small(svg),W=few?390:600,L=52,R=W-(few?18:120),x=i=>L+8+i/(CACHE.length-1)*(R-L-16),y=p=>140-p/100*118;svg.setAttribute('viewBox',`0 0 ${W} ${few?196:172}`);
+ [0,50,100].forEach(p=>{svg.appendChild(rc.line(L-8,y(p),R,y(p),{stroke:p?'#cfd3e6':pen,strokeWidth:p?1:1.6,roughness:.6}));T(svg,L-14,y(p)+6,`${p}%`,{a:'end',s:18,w:400})});
+ [[c=>c.right,'#7a63f5','exam score'],[c=>100-c.otherWords,'#ff5a3c','same words']].forEach(([v,stroke,name],k)=>{svg.appendChild(rc.linearPath(CACHE.map((c,i)=>[x(i),y(v(c))]),{stroke,strokeWidth:2.6,roughness:.5,bowing:.4}));
+  if(few){svg.appendChild(rc.line(52+k*130,187,76+k*130,187,{stroke,strokeWidth:3,roughness:.4}));T(svg,82+k*130,193,name,{a:'start',s:18,w:400,c:'#5b5a7a'})}else T(svg,R+4,y(v(CACHE.at(-1)))+(k?18:4),name,{a:'start',s:21,w:700,c:k?red:'#5a45c9'})});
+ CACHE.forEach((c,i)=>T(svg,x(i),163,i?String(c.bits):few?'32':'32 bits',{s:few?17:19,w:400,c:'#5b5a7a'}))}
 function versionBars(svg){ // one row per version: how much of the exam she got right, and what happened with the rest
  const rc=rough.svg(svg),few=small(svg),W=few?228:380,row=38,end=VERSIONS.length*row+4;svg.setAttribute('viewBox',`0 0 ${few?390:600} ${end+20}`);
  VERSIONS.forEach((v,i)=>{const y=i*row+3;let x=46;T(svg,0,y+22,v.version,{a:'start',s:27,w:700});
@@ -487,15 +495,16 @@ function versionBars(svg){ // one row per version: how much of the exam she got 
   svg.appendChild(rc.rectangle(54,y+4,62,20,{fill:'#fffdf6',fillStyle:'solid',stroke:'none'}));T(svg,85,y+20,pct(part(v,'r')),{s:20,w:700});
   T(svg,60+W,y+21,v.status==='live'?'live now':v.status,{a:'start',s:23,w:700,c:v.status==='live'?red:'#7a7896'})});
  MARKS.forEach(([,name,fill],j)=>{const k=(few?[46,116,212]:[46,126,236])[j];svg.appendChild(rc.rectangle(k,end+3,11,11,{fill,fillStyle:'solid',stroke:pen,strokeWidth:1,roughness:.5}));T(svg,k+17,end+15,name,{a:'start',s:18,w:400,c:'#5b5a7a'})})}
+const bitsAt=n=>CACHE.find(c=>c.bits===n),CACHED=`Her KV cache is what she remembers while she answers. I rounded it from 32 bits per number down to 1 and gave her the same ${CACHE[0].questions} questions every time. At 2 bits it's ${Math.round(CACHE[0].bytes/bitsAt(2).bytes)} times smaller and she still gets ${Math.round(bitsAt(2).right)}% right instead of ${Math.round(CACHE[0].right)}%. But ${Math.round(bitsAt(2).otherWords)}% of her answers came out in other words, and the score alone would have hidden that. At 1 bit she falls apart.`;
 function labPages(d){const g=NOW.gate,before=g?.against;
  return `<div class="pg"><span class="dt">${d.date}</span><h1>${d.title}</h1>
   <p style="margin-top:8px"><span class="q">${d.q}</span></p>${d.repo?REPO(d.repo,'early'):''}<p class="h">why I care</p><p>${d.why}</p>
   <p class="h">look inside her head</p><div id="look"></div></div>
   <div class="rings" aria-hidden="true"></div>
-  <div class="pg"><p class="h" style="margin-top:0">how she learned</p><svg class="dia" id="learn" role="img" aria-label="Her score on a practice exam during the first training session: ${TRAINING.practice.map(([m,p])=>`${p}% after ${m} minutes`).filter((_,i)=>i%4===1||!i).join(', ')}, 97% after 40 minutes"></svg>
-  <p class="side">Practice exam score, starting from random numbers. No GPU.</p>
+  <div class="pg"><p class="h" style="margin-top:0">watch her learn</p><p class="side past">Every dot is a real Nyx from one 40-minute training, no GPU. Pull the slider and ask her something. Her safety checks are off in here, so don't believe a word the young ones say.</p><div id="grow"></div>
   <p class="h">her versions</p><svg class="dia" id="vers" role="img" aria-label="${VERSIONS.map(v=>`${v.version}, ${v.status}: ${MARKS.map(([c,name])=>`${pct(part(v,c))} ${name}`).join(', ')}`).join('. ')}"></svg>
-  <p class="h">the release gate</p><ul class="gate"><li>made nothing up: <b>${NOW.invented.found} of ${NOW.invented.answers}</b> answers</li><li>at least 80% right on questions she never studied: <b>${pct(part(NOW,'r'))}</b></li>${NOW.thinking?`<li>at least 80% right when she has to think in steps: <b>${pct([...NOW.thinking].filter(x=>x==='r').length/NOW.thinking.length)}</b></li>`:''}${NOW.herself?`<li>at least 80% right about how she was made: <b>${pct([...NOW.herself].filter(x=>x==='r').length/NOW.herself.length)}</b></li>`:''}${g?`<li>not worse than ${before}${g.worse>g.better?`, or the gap could be luck: better on ${g.better} questions, worse on ${g.worse}. <b>Luck does that 1 time in ${Math.round(1/g.luck)}.</b>`:`: better on <b>${g.better}</b> questions, worse on ${g.worse}`}</li>`:''}</ul>
+  <p class="h">how small can her memory get?</p><p class="side">${CACHED}</p><svg class="dia" id="cache" role="img" aria-label="${CACHE.map(c=>`${c.bits} bits: ${c.right}% right, ${Math.round(100-c.otherWords)}% of the answers word for word the same`).join('; ')}"></svg>
+  <p class="h">the release gate</p><ul class="gate"><li>made nothing up: <b>${NOW.invented.found} of ${NOW.invented.answers}</b> answers</li><li>at least 80% right on questions she never studied: <b>${pct(part(NOW,'r'))}</b></li>${[['thinking','when she has to think in steps'],['herself','about how she was made'],['people','on what people asked on X']].filter(([k])=>NOW[k]).map(([k,about])=>`<li>at least 80% right ${about}: <b>${pct([...NOW[k]].filter(x=>x==='r').length/NOW[k].length)}</b></li>`).join('')}${g?`<li>not worse than ${before}${g.worse>g.better?`, or the gap could be luck: better on ${g.better} questions, worse on ${g.worse}. <b>Luck does that 1 time in ${Math.round(1/g.luck)}.</b>`:`: better on <b>${g.better}</b> questions, worse on ${g.worse}`}</li>`:''}</ul>
   <p class="side" style="margin-top:6px">Why not just "higher score wins"? <a href="/projects/regress/">regress</a> taught me that two scores always differ a little. Only a gap too big to be luck stops a release.</p>
   <div class="sticky"><span class="tape"></span><b>honest limits</b>${[...d.sticky,`off topic about 1 time in ${Math.round(1/part(NOW,'w'))}`].map(x=>`– ${x}<br>`).join('')}</div>
   ${REPO(d.repo,'stamp')}</div>`}
@@ -514,9 +523,9 @@ window.openNote=n=>{
   <p class="side" style="margin-top:4px">${d.x1}</p>
   <p class="side" style="margin-top:6px">${d.x2}</p>${proof(n)}
   ${d.repo?REPO(d.repo,'stamp'):''}</div>`;
- if(d.lab){learning($('learn'));versionBars($('vers'));stopLooking=lookInside($('look'),odds)}else{diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d);if(d.toy)toy(n,d)}
+ if(d.lab){versionBars($('vers'));shrinking($('cache'));const stop=[lookInside($('look'),odds),growUp($('grow'),AGES,100*part(NOW,'r'),growing)];stopLooking=()=>stop.forEach(f=>f())}else{diagram($('dia'),d.dia);if(d.bars)bars($('bars'),d);if(d.toy)toy(n,d)}
  $('nb').classList.add('on');b.scrollTop=0;pagesEnd(b);
- setTimeout(()=>{if(d.lab){animate($('learn'),.1);animate($('vers'),1.2);return}animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
+ setTimeout(()=>{if(d.lab){animate($('vers'),.4);return}animate($('dia'),.1);if(d.bars)animate($('bars'),1.6)},350);
  window.nyxSettle();setTimeout(window.nyxSettle,1000);
 };
 // a page that is longer than the book says so, instead of just stopping in the middle of a line

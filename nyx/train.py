@@ -176,6 +176,7 @@ def main():
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--drop", type=float, default=0.1)
     ap.add_argument("--minutes", type=float, default=40)
+    ap.add_argument("--keep", type=lambda s: [float(m) for m in s.split(",")], default=[], help="also keep her as she was after these minutes, like 1,5,15 (0 is before she learned anything)")
     ap.add_argument("--study", type=float, default=0, help="extra minutes going over the exam, after it has been graded")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--resume", help="nyx/brain.bin or a build folder: keep teaching that Nyx instead of starting from random numbers")
@@ -237,7 +238,10 @@ def learn(model, tok, opt, short, whole, minutes, top, a, context, file):
     start, step, seen, losses, looked = time.time(), 0, 0, [], time.time()
     rng = np.random.default_rng(a.seed)
     turns = short.batches(a.tokens, rng, context, 0.06, tok.id["<unk>"]), whole.batches(a.tokens, rng, context)  # two short, one whole, two short...
+    keep = sorted(a.keep) if file.name == "nyx.pt" else []
     while (part := (time.time() - start) / (minutes * 60)) < 1:
+        while keep and time.time() - start >= keep[0] * 60:
+            torch.save({"shape": model.shape, "weights": slow}, file.with_name(f"after-{keep.pop(0):g}.pt"))
         ids, worth = next(turns[step % 3 == 2])
         for g in opt.param_groups:
             g["lr"] = top * min(1, (step + 1) / 200) * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * part)))
@@ -255,9 +259,9 @@ def learn(model, tok, opt, short, whole, minutes, top, a, context, file):
         seen += ids.numel()
         losses.append(loss.item())
         with torch.no_grad():
-            keep = min(0.999, step / (step + 50))
+            hold = min(0.999, step / (step + 50))
             for k, v in model.state_dict().items():
-                slow[k].lerp_(v, 1 - keep)
+                slow[k].lerp_(v, 1 - hold)
         if step % 50 == 0 and (time.time() - looked > 120 or step == 50):
             looked = time.time()
             now = {k: v.detach().clone() for k, v in model.state_dict().items()}

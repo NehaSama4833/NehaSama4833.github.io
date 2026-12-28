@@ -1,0 +1,10 @@
+[
+ {"bits":32,"bytes":4096,"questions":432,"right":88.7,"otherTopic":0,"otherWords":0},
+ {"bits":8,"bytes":1280,"questions":432,"right":88.7,"otherTopic":0,"otherWords":0.5},
+ {"bits":6,"bytes":1024,"questions":432,"right":88.4,"otherTopic":0.7,"otherWords":1.6},
+ {"bits":5,"bytes":896,"questions":432,"right":88.2,"otherTopic":0.9,"otherWords":2.3},
+ {"bits":4,"bytes":768,"questions":432,"right":88.7,"otherTopic":1.2,"otherWords":3.5},
+ {"bits":3,"bytes":640,"questions":432,"right":87.5,"otherTopic":2.5,"otherWords":10.2},
+ {"bits":2,"bytes":512,"questions":432,"right":88.4,"otherTopic":5.6,"otherWords":23.8},
+ {"bits":1,"bytes":384,"questions":432,"right":66,"otherTopic":31.7,"otherWords":57.2}
+]

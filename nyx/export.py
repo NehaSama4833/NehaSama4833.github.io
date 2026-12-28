@@ -2,10 +2,13 @@
 
     python nyx/export.py nyx/build [how sure she must be, 0 to 1] [a .pt file, or else the latest one] [more .pt files, to average with the first]
 
+    python nyx/export.py nyx/build 0.65 after-5.pt      a younger Nyx, kept by train.py --keep: goes to nyx/ages/5.bin
+
 Layout: 4 bytes (length of the header), the header as JSON, then the weights. Every weight is squeezed
 from 32 bits to 8, with one scale per row, which makes the file four times smaller.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -44,8 +47,14 @@ def main(folder, unsure=0.65, *files):
         "shape": saved["shape"], "unsure": unsure, "special": tok.special, "chars": tok.chars, "merges": [list(m) for m in tok.merges],
         **facts.packed(teacher), "tensors": tensors,
     }
-    facts.write(header, blob)
-    print(f"nyx/brain.bin: {(here / "brain.bin").stat().st_size / 1e6:.2f} MB, {sum(p.size for p in (w.numpy() for w in saved['weights'].values())):,} weights")
+    young = re.fullmatch(r"after-([\d.]+)\.pt", files[0] if files else "")
+    file = f"ages/{young[1]}.bin" if young else "brain.bin"  # a younger Nyx, for the slider in her notebook
+    (here / file).parent.mkdir(exist_ok=True)
+    facts.write(header, blob, file)
+    print(f"{here.name}/{file}: {(here / file).stat().st_size / 1e6:.2f} MB, {sum(p.size for p in (w.numpy() for w in saved['weights'].values())):,} weights")
+
+    if data.OWN or young:
+        return
 
     # A few exact answers from the Python side, so the tests can prove the browser does the same maths.
     model = Nyx(**saved["shape"], drop=0)

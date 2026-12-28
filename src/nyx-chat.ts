@@ -12,14 +12,14 @@ type Site = {
   moved: () => void; // the panel opened or closed, so the robot may need to step aside
 };
 
-export const STARTERS = ['Does she fit my job?', 'What has she built?', 'Can I run a 7B on 8 GB?', 'What were you trained on?', 'What is she working on now?', 'Open to internships?', 'How long until she graduates?', '9am in New York, what time is that for her?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Are you ChatGPT?', 'How do I reach her?'];
+export const STARTERS = ['Does she fit my job?', 'What has she built?', 'Can I run a 7B on 8 GB?', 'What were you trained on?', 'Can I make my own Nyx?', 'What is she working on now?', 'Open to internships?', 'How long until she graduates?', '9am in New York, what time is that for her?', 'Does she know Kubernetes?', 'What did osen find?', 'Any talks?', 'How was this site made?', 'Tell me a joke', 'Are you ChatGPT?', 'How do I reach her?'];
 const SECTIONS: Record<string, string> = { projects: 'See her projects', research: 'See her research', resume: 'Open the résumé', contact: 'Write to Neha', community: 'See her community work', socials: 'See all her links', security: 'Open the Security page', writing: 'See her writing' };
 
 export function nyxChat(site: Site) {
   const $ = (id: string) => document.getElementById(id)!;
   const panel = $('ask'), log = $('asklog'), chips = $('askchips'), form = $('askform'), box = $('askin') as HTMLInputElement, speed = $('askspeed'), aloud = $('askaloud');
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)');
-  const asked = new Set<string>();
+  const asked = new Set<string>(), recent: string[] = []; // her last few lines, so she doesn't repeat a joke
   let brain: Worker | null = null, earlier: string | null = null, busy = false, opener: Element | null = null;
 
   const wake = () => (brain ??= new Worker(new URL('./nyx-worker.ts', import.meta.url), { type: 'module' }));
@@ -27,7 +27,7 @@ export function nyxChat(site: Site) {
     const mind = wake(), fail = () => { mind.terminate(); brain = null; reject(new Error('no brain')); };
     mind.onmessage = ({ data }: MessageEvent<{ reply: Reply | null }>) => (data.reply ? resolve(data.reply) : fail());
     mind.onerror = fail;
-    mind.postMessage({ question, earlier });
+    mind.postMessage({ question, earlier, recent });
   });
 
   const add = (parent: Element, tag: string, className = '', text = '') => {
@@ -107,7 +107,7 @@ export function nyxChat(site: Site) {
   };
   const short = (q: string) => (q.length > 600 ? `${q.slice(0, 600).trimEnd()}…` : q);
   function report(b: Element, question: string, reply: Reply) {
-    if (/^(private|inject|impersonate|insult|compliment|offtopic|others|rules|hi|howareyou|thanks|bye|ok|joke|human|huh|hindi|care)$/.test(reply.topic ?? '')) return;
+    if (/^(private|inject|impersonate|insult|compliment|offtopic|others|rules|hi|howareyou|thanks|bye|ok|joke|human|huh|hindi|care|nyxpoem|nyxlove|nyxlife)$/.test(reply.topic ?? '')) return;
     if (!reply.topic || reply.topic === 'unknown' || /not on my sheet|Neha would know|You could ask her/.test(reply.text)) {
       b.querySelector('.askgo')?.remove();
       toNeha(add(b, 'div', 'askgo'), 'btn', 'Send this question to Neha', 'A question Nyx could not answer', `Hi Neha,\n\nI asked Nyx: "${short(question)}"\n\nShe didn't know. Can you tell me?`);
@@ -141,6 +141,7 @@ export function nyxChat(site: Site) {
       const reply = await think(question);
       speed.textContent = `${Math.round((reply.tokens / reply.ms) * 1000)} tok/s, no server`;
       earlier = reply.topic ?? earlier;
+      recent.splice(0, recent.length, ...recent.slice(-5), reply.text);
       await write(b, (reply.checks?.length ?? 0) > 3 ? reply.text.split(/(?<=\.) (?=[A-Z])/)[0]! : reply.text, reply.text); // a long job ad: the headline, the list below has the rest
       if (reply.topic === 'care') { offer([]); return; } // someone having a hard time doesn't need statistics and suggestions
       const paste = reply.topic === 'do:fit' && reply.source !== 'steps'; // she just asked for a job ad

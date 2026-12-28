@@ -28,13 +28,13 @@ def packed(teacher):
                **({"plain": v["plain"]} if "plain" in v else {} if v["facts"] or n.startswith("do:") else {"says": [line for scene in v["scenes"] for line in scene["say"]],
                     **({"her": [line for scene in v["scenes"][1:] for line in scene["say"]]} if n in ("compliment", "insult") else {})}),  # the second half of these lessons is about Neha, the first about Nyx
                **({"own": sorted(taught[n] - everywhere)} if v["facts"] and taught[n] - everywhere else {})} for n, v in teacher.topics.items()]
-    return {"topics": topics, "tech": teacher.tech, "places": teacher.places, "gpus": teacher.gpus, "said": sorted(everywhere)}
+    return {"topics": topics, "tech": teacher.tech, "places": teacher.places, "gpus": teacher.gpus, "said": sorted(everywhere), **({"gone": "That's not on my sheet."} if data.OWN else {})}
 
 
-def write(header, weights):
+def write(header, weights, file="brain.bin"):
     head = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode()
     head += b" " * (-(len(head) + 4) % 4)
-    (data.HERE / "brain.bin").write_bytes(len(head).to_bytes(4, "little") + head + bytes(weights))
+    (data.HERE / file).write_bytes(len(head).to_bytes(4, "little") + head + bytes(weights))
 
 
 if __name__ == "__main__":

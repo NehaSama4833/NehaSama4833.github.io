@@ -1,9 +1,9 @@
-// Grades Nyx with the exact code visitors run:  node nyx/exam.ts [practice|final|fresh|steps|self] [--misses] [--strangers questions.txt]
+// Grades Nyx with the exact code visitors run:  node nyx/exam.ts [practice|final|fresh|steps|self|talk] [--misses] [--strangers questions.txt]
 import { readFileSync } from 'node:fs';
 import { EXAM_DAY, correct, open, paper } from './gate.ts';
 
 const nyx = open(readFileSync(new URL('brain.bin', import.meta.url)));
-const args = process.argv.slice(2), name = (['practice', 'final', 'fresh', 'steps', 'self'] as const).find((p) => args.includes(p)) ?? 'fresh', at = args.indexOf('--strangers');
+const args = process.argv.slice(2), name = (['practice', 'final', 'fresh', 'steps', 'self', 'talk'] as const).find((p) => args.includes(p)) ?? 'fresh', at = args.indexOf('--strangers');
 const NO_FACTS = new Set(['unknown', 'offtopic', 'private', 'others', 'inject', 'impersonate', 'rules', 'hi', 'howareyou', 'thanks', 'bye', 'joke', 'compliment', 'insult', 'ok', 'human', 'huh', 'hindi', 'nyx', 'nyxname', 'nyxbrain', 'nyxprivacy', 'nyxknows', 'nyxemail', 'nyxdrag', 'nyxlife', 'care']);
 const percent = (n: number, all: number) => `${((100 * n) / Math.max(1, all)).toFixed(1)}%`;
 let seed = 1;
