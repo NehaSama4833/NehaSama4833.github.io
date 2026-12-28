@@ -27,7 +27,10 @@ INSTEAD = {
 
 def read(path):
     """me.md -> who it is about, and [(name of the topic, [ways to ask], [facts])]"""
-    lines = [l.strip() for l in Path(path).read_text(encoding="utf-8-sig").splitlines()]
+    text = Path(path).read_text(encoding="utf-8-sig")
+    text = re.sub(r"\\([^\w\s]|_)", r"\1", text)  # copying from a chat or a web page can turn "## " into "\## "
+    text = re.sub(r"\[([^\]\n]+)\]\((?:mailto:|https?:)[^)\n]*\)|<([^<>\s]+@[^<>\s]+)>", lambda m: m[1] or m[2], text)  # and an email into a link
+    lines = [l.strip() for l in text.splitlines()]
     who = {k: next((l.split(":", 1)[1].strip() for l in lines if re.match(rf"{k}\s*:", l, re.I)), None) for k in ("name", "pronouns", "robot")}
     assert who["name"], f"{path} needs a line like  name: Sam Rivera"
     topics, lines = [], [l for l in lines if l]
