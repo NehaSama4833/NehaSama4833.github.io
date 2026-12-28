@@ -24,7 +24,7 @@ export function growUp(root: HTMLElement, young: { minutes: number; right: numbe
     const age = ages[+slide.value]!, question = box.value.trim(), n = ++asked;
     if (!question) { box.focus(); return; }
     const mind = (brain ??= new Worker(new URL('./nyx-worker.ts', import.meta.url), { type: 'module', name: 'ages' }));
-    const fail = () => { if (n !== asked) return; mind.terminate(); brain = null; says.className = 'wait'; says.textContent = "This one didn't load. Check your connection and try again."; };
+    const fail = () => { if (n !== asked) return; mind.terminate(); brain = null; says.className = 'wait'; says.textContent = "This one didn't load. Check your connection, reload the page and try again."; };
     mind.onerror = fail;
     mind.onmessage = ({ data }: MessageEvent<{ look?: Look; n?: number }>) => {
       if (!data.look) { fail(); return; }

@@ -22,10 +22,16 @@ export function nyxChat(site: Site) {
   const asked = new Set<string>(), recent: string[] = []; // her last few lines, so she doesn't repeat a joke
   let brain: Worker | null = null, earlier: string | null = null, busy = false, opener: Element | null = null;
 
-  const wake = () => (brain ??= new Worker(new URL('./nyx-worker.ts', import.meta.url), { type: 'module' }));
+  const wake = () => {
+    if (brain) return brain;
+    const mind = (brain = new Worker(new URL('./nyx-worker.ts', import.meta.url), { type: 'module' }));
+    mind.onerror = () => { if (brain === mind) brain = null; }; // it can break before anyone has asked something. Then the next question starts a new one
+    return mind;
+  };
   const think = (question: string) => new Promise<Reply>((resolve, reject) => {
-    const mind = wake(), fail = () => { mind.terminate(); brain = null; reject(new Error('no brain')); };
-    mind.onmessage = ({ data }: MessageEvent<{ reply: Reply | null }>) => (data.reply ? resolve(data.reply) : fail());
+    const mind = wake(), fail = () => { clearTimeout(late); mind.terminate(); if (brain === mind) brain = null; reject(new Error('no brain')); };
+    const late = setTimeout(fail, 60_000); // never dots forever
+    mind.onmessage = ({ data }: MessageEvent<{ reply: Reply | null }>) => { clearTimeout(late); if (data.reply) resolve(data.reply); else fail(); };
     mind.onerror = fail;
     mind.postMessage({ question, earlier, recent });
   });
@@ -151,7 +157,8 @@ export function nyxChat(site: Site) {
       box.placeholder = paste ? 'Paste the job ad here…' : 'Ask, or paste a job ad…';
       if (paste && !touch.matches) box.focus();
     } catch {
-      await write(b, "My brain didn't load. Check your connection and ask me again?");
+      await write(b, "My brain didn't load. Maybe you're offline, or the site changed while this page was open. Reload it and ask me again?");
+      button(add(b, 'div', 'askgo'), 'btn', 'Reload the page', () => location.reload());
       offer([question]);
     } finally {
       busy = false;

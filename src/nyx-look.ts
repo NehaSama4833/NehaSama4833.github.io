@@ -48,7 +48,7 @@ export function lookInside(root: HTMLElement, draw: Draw): () => void {
     box.value = q;
     if (!brain) steps.replaceChildren(add(steps, 'p', 'wait', 'waking her up…'));
     const mind = (brain ??= new Worker(new URL('./nyx-worker.ts', import.meta.url), { type: 'module' }));
-    const fail = () => { mind.terminate(); if (brain === mind) brain = null; steps.replaceChildren(add(steps, 'p', 'wait', "Her brain didn't load. Check your connection and press think again.")); };
+    const fail = () => { mind.terminate(); if (brain === mind) brain = null; steps.replaceChildren(add(steps, 'p', 'wait', "Her brain didn't load. Check your connection, reload the page and try again.")); };
     mind.onerror = fail;
     mind.onmessage = ({ data }: MessageEvent<{ look?: Look }>) => { if (!data.look) fail(); else if (n === asked) show(data.look); };
     mind.postMessage({ question: q, look: true });
