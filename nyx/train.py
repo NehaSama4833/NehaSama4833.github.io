@@ -245,11 +245,10 @@ def learn(model, tok, opt, short, whole, minutes, top, a, context, file):
         ids, worth = next(turns[step % 3 == 2])
         for g in opt.param_groups:
             g["lr"] = top * min(1, (step + 1) / 200) * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * part)))
-        with torch.autocast("cpu", torch.bfloat16):
-            hidden = model(ids[:, :-1])  # the processor has special circuits for this number format
+        hidden = model(ids[:, :-1])  # plain 32-bit numbers: bfloat16 is 10 times slower on processors without special circuits for it, and that's most laptops
         target, w = ids[:, 1:], worth[:, 1:]
         care = w > 0  # only score the places that count: far less work than the whole page
-        loss = F.cross_entropy(model.logits(hidden[care].float()), target[care], reduction="none")
+        loss = F.cross_entropy(model.logits(hidden[care]), target[care], reduction="none")
         loss = (loss * w[care]).sum() / w[care].sum()
         opt.zero_grad(set_to_none=True)
         loss.backward()

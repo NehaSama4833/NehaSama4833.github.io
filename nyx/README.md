@@ -26,7 +26,7 @@ She isn't trying to be ChatGPT. If it's not about me (or your GPU), she can't he
 
 ## Try her on your computer
 
-You need Node 22 or newer.
+You need Node 22.18 or newer.
 
 ```bash
 git clone https://github.com/NehaSama4833/NehaSama4833.github.io.git
