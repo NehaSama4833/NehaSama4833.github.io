@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Nyx, clean, findFact, readSheet, sentences } from '../src/nyx-brain.ts';
 import type { Reply } from '../src/nyx-brain.ts';
 import { STARTERS } from '../src/nyx-chat.ts';
+import { TRY } from '../src/nyx-look.ts';
 import { EXAM_DAY, grounded, paper } from '../nyx/gate.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url));
@@ -125,6 +126,14 @@ test('the buttons she offers lead where they say', () => {
   const lost = nyx.topics.filter((t) => t.go && t.facts.length).filter((t) => nyx.ask(t.label, { random }).topics[0]?.id !== t.id).map((t) => t.label);
   assert.deepEqual(lost, []);
   for (const q of STARTERS) assert.ok(nyx.ask(q, { random }).topic, q);
+});
+
+test('everything we tell people to try really works', () => {
+  assert.deepEqual(TRY.map((q) => nyx.ask(q, { random }).topic), ['gradyear', 'do:zone', null]); // the last button shows that she asks back when she isn't sure
+  // the examples in her README are real answers. Small talk has more than one, so there only the topic has to be right
+  const card = readFileSync(new URL('../nyx/README.md', import.meta.url), 'utf8').split('## What she\'s like')[1]!.split('\n## ')[0]!;
+  const rows = [...card.matchAll(/^\| (.+?) \| (.+?) \|$/gm)].slice(1).filter(([, q]) => !q!.startsWith('---')); assert.ok(rows.length >= 6);
+  for (const [, q, said] of rows) { const topic = nyx.ask(q!).topic; let same = false; for (let i = 0; i < 40 && !same; i++) same = nyx.ask(q!, { now: new Date('2026-12-28T06:00:00Z') }).text === said; assert.ok(same, `"${q}" (${topic}) never gets: ${said}`); }
 });
 
 test('some questions have one right answer, and she never misses it', () => {

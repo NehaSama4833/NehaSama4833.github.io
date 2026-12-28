@@ -1,6 +1,6 @@
 """Packs a trained Nyx into one small file for the browser: nyx/brain.bin.
 
-    python nyx/export.py nyx/build [how sure she must be, 0 to 1] [nyx.pt or nyx-studied.pt] [more .pt files, to average with the first]
+    python nyx/export.py nyx/build [how sure she must be, 0 to 1] [a .pt file, or else the latest one] [more .pt files, to average with the first]
 
 Layout: 4 bytes (length of the header), the header as JSON, then the weights. Every weight is squeezed
 from 32 bits to 8, with one scale per row, which makes the file four times smaller.
@@ -20,7 +20,8 @@ from tokens import Tokens
 
 def main(folder, unsure=0.65, *files):
     folder, here = Path(folder), data.HERE
-    parts = [torch.load(folder / f) for f in files or ("nyx-studied.pt",)]
+    latest = max(folder.glob("nyx*.pt"), key=lambda f: f.stat().st_mtime, default=folder / "nyx.pt")  # with or without the extra minutes of study
+    parts = [torch.load(folder / f) for f in files or (latest.name,)]
     saved, t = parts[0], json.loads((folder / "tokens.json").read_text())
     saved["weights"] = {k: sum(p["weights"][k] for p in parts) / len(parts) for k in saved["weights"]}  # versions of the same brain can be averaged
     tok = Tokens(t["special"], t["topics"], t["chars"], [tuple(m) for m in t["merges"]])

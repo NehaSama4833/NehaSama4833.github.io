@@ -70,7 +70,7 @@ export function walk(reduce: boolean) {
 export function line(svg: SVGSVGElement, links: HTMLElement[], reduce: boolean, onPoint: (id: string | null) => void, said: Parameters<typeof playable>[3]) {
   const main = svg.closest('main')!, play = playable(svg, main, reduce, said), hello = document.querySelector('.hello')!, road = walk(reduce); let hot: string | null = null;
   function place(): void {
-    const w = innerWidth, h = innerHeight, low = hello.getBoundingClientRect().bottom, l = layout(w, h, low); if (!w || !h) return; main.style.setProperty('--low', `${Math.round(low)}px`);
+    const w = innerWidth, h = innerHeight, low = hello.getBoundingClientRect().bottom, l = layout(w, h, low); if (!w || !h) return; main.style.setProperty('--low', `${Math.round(low)}px`); main.style.setProperty('--ground', `${Math.round(l.spots[0]!.y)}px`);
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = draw(l);
     for (const s of l.spots) { const a = links.find((x) => x.dataset['id'] === s.id)!, kite = s.id === 'socials' && wide(w, h); a.style.cssText = `left:${s.x.toFixed(1)}px;top:${(kite ? s.y - 104 * l.size : s.y + (s.id === 'socials' ? 16 : 0) + 8).toFixed(1)}px;--up:${(118 * l.size).toFixed(0)}px;--wide:${(112 * l.size).toFixed(0)}px`; a.classList.toggle('left', kite); }
     road.lay(svg.querySelector<SVGPathElement>('[data-way]')!, { ...l, spots: l.spots.filter((s) => s.id !== 'socials') }, wide(w, h) ? .2 : 0, wide(w, h) ? .3 : 0); play.lay(l.spots); // nobody walks up to a kite
