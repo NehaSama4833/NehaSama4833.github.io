@@ -27,19 +27,26 @@ INSTEAD = {
 
 def read(path):
     """me.md -> who it is about, and [(name of the topic, [ways to ask], [facts])]"""
-    text = Path(path).read_text(encoding="utf8")
-    who = {k: m[1].strip() if (m := re.search(rf"(?m)^{k}: *(.+)$", text)) else None for k in ("name", "pronouns", "robot")}
+    lines = [l.strip() for l in Path(path).read_text(encoding="utf-8-sig").splitlines()]
+    who = {k: next((l.split(":", 1)[1].strip() for l in lines if re.match(rf"{k}\s*:", l, re.I)), None) for k in ("name", "pronouns", "robot")}
     assert who["name"], f"{path} needs a line like  name: Sam Rivera"
-    topics = []
-    for part in re.split(r"(?m)^## ", text)[1:]:
-        head, *lines = part.splitlines()
-        label, _, first = head.partition(":")
-        asks = [a.strip(" ?").lower() for a in [first, *(l[1:] for l in lines if l.startswith("?"))] for a in a.split(",") if a.strip()]
-        facts = [l[2:].strip() for l in lines if l.startswith("- ")]
-        assert facts, f"'{label.strip()}' in {path} has no fact. A fact is a line that starts with '- '"
-        assert len(asks) > 2, f"'{label.strip()}' in {path} needs at least three ways to ask it, better five or more. They start with '? '"
-        topics.append((label.strip(), asks, facts))
-    assert len(topics) > 1, f"{path} needs at least two topics, each one starts with '## '"
+    topics, lines = [], [l for l in lines if l]
+    for i, l in enumerate(lines):
+        # a topic is a line with # in front, or simply the line above the first "? " (copying loses the # easily)
+        if l[0] == "#" or (l[0] not in "?-*\u2022\u2013" and i + 1 < len(lines) and lines[i + 1][0] == "?"):
+            label, _, first = l.lstrip("# ").partition(":")
+            topics.append((label.strip(), [first], []))
+        elif topics and l[0] == "?":
+            topics[-1][1].append(l[1:])
+        elif topics and l[0] in "-*\u2022\u2013":
+            topics[-1][2].append(l[1:].strip())
+    found = f"\n\nThis is what I found in {path}:\n" + "".join(f"  topic: {label} ({len(facts)} facts)\n" for label, _, facts in topics) if topics else f"\n\nI found no topic in {path} at all."
+    help = "\n\nA topic looks like this:\n\n## her job\n? what does she do, where does she work, what's her job\n- She bakes bread in Lisbon.\n"
+    assert len(topics) > 1, f"{path} needs at least two topics." + found + help
+    topics = [(label, [a.strip(" ?").lower() for q in asks for a in q.split(",") if a.strip(" ?")], facts) for label, asks, facts in topics]
+    for label, asks, facts in topics:
+        assert facts, f"'{label}' in {path} has no fact. A fact is a line that starts with '- '" + help
+        assert len(asks) > 2, f"'{label}' in {path} needs at least three ways to ask it, better five or more. They start with '? ' and have commas between them." + help
     return {**who, "robot": who["robot"] or "Nyx", "pronouns": (who["pronouns"] or "they").split("/")[0].lower()}, topics
 
 
