@@ -152,19 +152,19 @@ pip install torch numpy
 cp nyx/me.example.md me.md
 ```
 
-Open `me.md` and replace Sam with yourself: a few topics, some ways people could ask about them, and the facts. Then:
+Open `me.md` and replace Sam with yourself: a few topics, three or more ways people could ask about each, and the facts. Questions people ask about anybody, like "what's her job" or "how do I contact him", are built in. Then:
 
 ```bash
 python nyx/own.py me.md
 ```
 
-It takes about 17 minutes. Then talk to her:
+It takes about 16 minutes. Then talk to her:
 
 ```bash
 node nyx/talk.ts my-nyx
 ```
 
-She starts from random numbers and learns only your page. She keeps Nyx's small talk, her jokes and her manners: she says no when something isn't on your sheet, and she doesn't share private things. I tried it with Sam: after 12 minutes his robot got 18 of 20 everyday questions right in a chat, but only 11 of 16 when the wording was completely new to it. So the more ways to ask you write down, the better she gets.
+She starts from random numbers and learns only your page. She keeps Nyx's small talk, her jokes and her manners: she says no when something isn't on your sheet, and she doesn't share private things. I tried it with made-up people, with my processor set to work like an ordinary laptop. Jo's page only had the bare minimum, and their robot got 29 of 30 questions right. The one it missed: "what does Jo do for fun" got Jo's job. I haven't tried it on a real Mac or Windows computer yet, so tell me if something breaks.
 
 Anyone who talks to her can read everything on that sheet, so leave out your phone number and your address.
 
@@ -249,7 +249,7 @@ No pretrained weights and no other model's answers went into her.
 | [`lessons.txt`](lessons.txt), [`questions.txt`](questions.txt) | The topics, ways to ask, and what she may say |
 | `tech.txt`, `places.txt`, `gpus.txt` | Tool names, cities with their time zones, and how much memory a GPU has |
 | `exam/` | Practice papers, the sealed final, and four papers she never studies: `fresh.txt`, `steps.txt`, `self.txt` and `talk.txt` |
-| [`own.py`](own.py), [`me.example.md`](me.example.md), `talk.ts` | A Nyx about you, and a way to talk to her in the terminal |
+| [`own.py`](own.py), [`me.example.md`](me.example.md), [`common.txt`](common.txt), `talk.ts` | A Nyx about you, and a way to talk to her in the terminal |
 | `ages/`, `ages.ts` | Younger Nyxes from one training run, for the slider |
 | `cache.ts`, `cache.json` | The KV cache study |
 | [`model.py`](model.py) | The transformer: 4 layers, 4 heads, 128 dimensions |
