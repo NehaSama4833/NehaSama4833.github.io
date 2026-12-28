@@ -7,3 +7,4 @@ nyx/build/
 __pycache__/
 my-nyx/
 me.md
+env/

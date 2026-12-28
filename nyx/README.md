@@ -152,6 +152,8 @@ pip install torch numpy
 cp nyx/me.example.md me.md
 ```
 
+If your computer says "externally managed environment", run `python3 -m venv env` and `source env/bin/activate` first, then try again.
+
 Open `me.md` and replace Sam with yourself: a few topics, three or more ways people could ask about each, and the facts. Questions people ask about anybody, like "what's her job" or "how do I contact him", are built in. Then:
 
 ```bash
