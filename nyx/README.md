@@ -117,12 +117,12 @@ You need Python 3.12 or newer, and no GPU.
 
 ```bash
 pip install torch numpy
-python nyx/train.py --minutes 40     # from random numbers. Downloads the public question sets the first time
+python nyx/train.py --minutes 40     # starts from random numbers
 python nyx/export.py nyx/build       # packs her into nyx/brain.bin
 npm run dev                          # and click the robot
 ```
 
-Give her the 40 minutes. I tried a very short run of one minute, and that Nyx got 1.3% right and said "I'm not sure" to 98% of the questions. Honest from birth, at least.
+The first run also downloads the public question sets listed below. Give her the 40 minutes. I tried a very short run of one minute, and that Nyx got 1.3% right and said "I'm not sure" to 98% of the questions. Honest from birth, at least.
 
 `npm test` will complain about your version. It checks that the brain is mine and passed my exams, so write your own papers in `exam/` when you get serious.
 
