@@ -604,12 +604,12 @@ class Own(Teacher):
     """The lessons own.py wrote about somebody else: only topics and small talk, no thinking in steps."""
 
     def __init__(self, folder, outside):
-        self.who = dict(zip(("name", "pronouns", "robot"), (folder / "who.txt").read_text(encoding="utf8").splitlines()))
+        self.who = dict(zip(("name", "pronouns", "robot", "words"), (folder / "who.txt").read_text(encoding="utf8").splitlines()))
         lessons, paper = (folder / "lessons.txt").read_text(encoding="utf8"), read_exam((folder / "exam/practice.txt").read_text(encoding="utf8"))
         super().__init__((folder / "fact-sheet.md").read_text(encoding="utf8"), lessons, "", [q for q, _, _ in paper], outside)
         self.gpus, self.mine = {}, [n for n in self.names if self.topics[n]["facts"]]
-        self.weights = [3 if n in self.mine or n in ("unknown", "offtopic", "nyx") else 1 for n in self.names]
-        self.about = {w for n in self.mine for i in self.topics[n]["facts"] for w in re.findall(r"[a-z]{4,}", self.sheet[i][1].lower())} - FILLER  # "does he like bread" is not an unknown question for a baker
+        self.weights = [4 if n in self.mine else {"unknown": 9, "offtopic": 6, "nyx": 3}.get(n, 1) for n in self.names]
+        self.about = {w for n in self.mine for i in self.topics[n]["facts"] for w in re.findall(r"[a-z]{4,}", self.sheet[i][1].lower())} - FILLER | set(self.who["words"].split()) - FILLER  # "does he like bread" is not an unknown question for a baker
 
     def example(self, rng, whole=False):
         import own

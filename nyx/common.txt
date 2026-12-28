@@ -1,0 +1,66 @@
+# Questions people ask about anybody. own.py gives each block to the topic on your sheet it fits best, so you don't have to think of them.
+# [name] words that tell which topic it belongs to. {S} = she, {P} = her job, {O} = about her, {WI} = what is
+
+[work] job|jobs|work|works|working|company|employer|profession|career|living
+ask: {WI} {P} (job|work|role|profession|occupation|day job|job title|current job|career)
+ask: what (does|is) {S} (do|doing) (for work|for a living|at work|all day|these days|)
+ask: (where|which company|what company) (does|is) {S} (work|working|employed)( at| for| now| these days|)
+ask: (which|what) (company|firm|employer|place) (is {S} (at|with|in)|does {S} work (for|at))
+ask: who (does {S} work for|is {P} (employer|boss's company)|employs {O})
+ask: what (does|did) {S} (build|make|work on|do)( at work| there| all day| in {P} job|)
+ask: (job|work|profession|occupation|employer|career)( of {O}| please|)
+ask: (is|does) {S} (have a job|have a real job|employed|working somewhere|working right now)
+
+[studies] study|studies|studied|university|uni|college|degree|school|education|graduate
+ask: (where|what) did {S} (study|graduate in|major in|go to school|go to university)
+ask: (which|what) (university|uni|college|school) (did {S} (go to|attend|study at)|is {S} (at|from|in))
+ask: (is|was) {S} (still |)(studying|a student|in college|at university|done with (college|university|school|her studies)|a graduate|finished with college)
+ask: {P} (degree|studies|education|university|college|major|qualification|academic background)
+ask: (when|what year) (did|does|will) {S} (graduate|finish college|finish university|finish school|finish studying)
+ask: (does|did) {S} (have a degree|go to college|go to university|finish college|study something)
+ask: (education|degree|university|college|studies)( of {O}| please|)
+
+[projects] project|projects|built|made|app|apps|open source|github|library|code|side project
+ask: what (has|did) {S} (built|made|created|build|make|create|published)( so far| herself| lately|)
+ask: {P} (projects|project|side project|side projects|apps|app|portfolio|best project|open source work)
+ask: (show me|tell me about|what about|list) {P} (projects|side projects|best project|apps|open source work)
+ask: (does|has) {S} (have|got|made|built) (any |a |)(projects|side project|side projects|app|apps|open source projects|cool projects)
+ask: (projects|side projects|portfolio|open source)( of {O}| by {O}| please|)
+
+[skills] skill|skills|stack|languages|tools|good at|programming|know
+ask: what (can {S} do|is {S} good at|are {P} skills|does {S} know|is {P} stack)
+ask: (which|what) (programming languages|languages|tools|technologies|tech) (does|can) {S} (know|use|work with|write)
+ask: (does|can) {S} (code|program|write code|write software|do tech)
+ask: {P} (skills|stack|tech stack|strengths|tools|abilities)
+ask: (skills|tech stack|stack|strengths)( of {O}| please|)
+
+[hiring] hire|hiring|available|freelance|looking for|offers|job offer|book
+ask: (can|could|may|how do|how can) (i|we) (hire|book|work with|employ|recruit|get) {O}( for a project| for a few weeks| for our team| for an event|)
+ask: is {S} (available|free|open to offers|looking for (work|a job)|open to work|taking projects|for hire|free right now|free next month)( at the moment| now| soon|)
+ask: (would|will|could) {S} (join us|work with us|help us|take on a project|consult for us|work for me|help me)( for a few weeks| next month| part time| with something|)
+ask: (hire|hiring|availability|freelance|job offers|open to work)( {O}| please|)
+ask: (we are hiring|we're looking for someone|i need help with a project|i have a job for {O}), (is {S} available|would {S} be interested|could {S} help|is {S} free)
+
+[hobbies] hobby|hobbies|fun|free time|weekend|weekends|sports|interests|likes|enjoy
+ask: what (are|is) {P} (hobbies|hobby|interests|passion|passions)
+ask: what does {S} (do|like|enjoy|like to do) (for fun|in {P} free time|on weekends|outside of work|after work|when {S} is not working)
+ask: (does|has) {S} (have|got) (any |)(hobbies|interests|hobby|life outside work)
+ask: (hobbies|interests|free time|fun facts)( of {O}| about {O}| please|)
+ask: what (is {S} into|makes {O} happy|keeps {O} busy)( besides work| outside of work|)
+
+[contact] contact|contacting|reach|reaching|email|mail|touch|message|write
+ask: how (can|do|could|should) i (contact|reach|email|write to|message|get in touch with|talk to) {O}
+ask: {WI} {P} (email|email address|contact|contact details|mail|mail address)
+ask: (where|how) (can|do|should) i (send|write) (a message|an email|a mail|something)( to {O}|)
+ask: (can|could|may) i (email|contact|message|write to|talk to|write) {O}( directly| somewhere|)
+ask: (contact|email|get in touch|contact info|reach out)( please| with {O}| of {O}|)
+
+[about] who is|introduce|bio
+ask: (who is|who's|whos|who) (neha|neha sharma|she|this neha|this person)
+ask: (tell me|give me|say) (something|a little|a bit|more|anything|everything|) about (neha|neha sharma|her|this person)
+ask: (about|introduce|describe) (neha|neha sharma|her)( please| in one sentence| to me|)
+ask: (what|who) (should|do) i (know|need to know) about (neha|her|neha sharma)
+ask: (give me|i want|i need|) (a|the|) (quick|short|brief|one line|) (summary|overview|bio|intro|introduction|profile) (of|about|on) (neha|her)
+ask: (whose|who's) (site|website|page|robot) is this
+ask: (what|who) (do you know|can you tell me) about (neha|her|neha sharma)
+ask: (neha|neha sharma)( bio| intro| profile| summary|)
