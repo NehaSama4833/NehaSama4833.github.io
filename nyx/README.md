@@ -173,7 +173,7 @@ It has to pass four checks:
 - [`lessons.txt`](lessons.txt) and [`questions.txt`](questions.txt), with 1,911 questions in natural wording. `data.py` turns them into about 760,000 examples per session, with typos, chat spelling and two questions at once.
 - Questions written by other people, so she knows what is *not* about me: [CLINC150](https://github.com/clinc/oos-eval) (CC BY 3.0), [HWU64](https://github.com/xliuhw/NLU-Evaluation-Data) (CC BY 4.0) and [Banking77](https://github.com/PolyAI-LDN/task-specific-datasets) (CC BY 4.0). They are downloaded for training and not stored here.
 
-No pretrained weights and no other model's answers went into her. I did have an AI assistant helping me build her, with the code, the lessons and the exams.
+No pretrained weights and no other model's answers went into her.
 
 ## Honest limits
 
