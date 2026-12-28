@@ -9,7 +9,7 @@
 # --    starts another set of questions and answers for the same topic.
 # A sentence with a number in it must always come from a fact line, never from a "say:".
 # not:  words that make this kind of step the wrong one. Then she says it isn't on her sheet.
-# must: a fact she has to give when the question has one of these words in it, no matter what else she wanted to say. "2 = a|b" is the second fact line.
+# must: a fact she has to give when the question has one of these words in it, no matter what else she wanted to say. "2 = a|b" is the second fact line. A topic can have more than one of these.
 # sum:  which two numbers on a project's line she can do maths with: "share 1 2" is the 1st out of the 2nd, "times 3 2" is how many times the 2nd fits in the 3rd.
 
 # ---------- word lists used below ----------
@@ -1843,7 +1843,8 @@ say: {steps}
 [nyxrecipe] how my training works > projects/nyx
 fact: Nyx trains with the AdamW
 fact: Nobody has measured Nyx's perplexity
-must: 2 = perplexity
+must: 2 = perplexity|ppl
+must: 1 = optimi[sz]er|adam|sgd|learning rate|lr\b|clip|warm|cosine|schedul|shuffl|recipe|session|batch|hyperparam|decay|config|setup
 ask: (what|which) (optimizer|optimiser|learning rate|lr|batch size|scheduler|schedule|loss function|hyperparameters|hyperparams|training settings) (did|do|does|was|is) ({NYX}|neha) (use|using|trained with|used|have|set)( for training|)
 ask: (did|do|does) (you|she|neha|nyx) (use|do|have|need) (adam|adamw|sgd|gradient clipping|grad clipping|a warmup|warm up|learning rate warmup|a cosine schedule|cosine decay|weight decay|dropout|warm restarts|lr decay|muon)( too| for training| or not|)
 ask: (did|do|does|are|were) (you|she|neha|nyx|the examples|the data) (clip|clipping|shuffle|shuffled|shuffling|warm up|decay|tune|change) (the gradients|the gradient|gradients|the data|the examples|the learning rate|it|them|)( during training| every time|)

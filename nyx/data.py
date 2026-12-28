@@ -113,7 +113,7 @@ def read_lessons(text, sheet):
                 current["not"] = value
             elif key == "must":
                 which, _, words = value.partition(" = ")
-                current["must"] = [int(which) - 1, words]
+                current.setdefault("must", []).append([int(which) - 1, words])
             elif key == "plain":
                 current["plain"] = value
             elif key in ("arg", "when"):  # what a step can be about, as a name or as half a sentence

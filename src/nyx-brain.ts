@@ -13,7 +13,7 @@
 import { TOTAL, type Check, type Places, type Sum, type Worked, count, find, fit, kind, sum, until, zone } from './nyx-steps.ts';
 import { type Cards, fits, read as readGpu } from './nyx-gpu.ts';
 
-type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; must?: [number, string]; not?: string; plain?: string; says?: string[]; her?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
+type Topic = { id: string; label: string; go: string | null; facts: [string, string][]; clock?: boolean; tech?: boolean; must?: (number | string | (number | string)[])[]; not?: string; plain?: string; says?: string[]; her?: string[]; own?: string[]; sum?: Sum; args?: Record<string, string> };
 // says: everything she may answer on a topic without facts. her: the ones among them that are about Neha, for "i love her work" but not for "i love you nyx". own: sentences she was taught for this topic, next to its facts. plain: what she says if there's nothing to work out
 type Header = {
   shape: { vocab: number; dim: number; layers: number; heads: number; hidden: number; context: number };
@@ -57,6 +57,7 @@ export function squeeze(v: Float32Array, at: number, n: number, bits: number): v
   for (let i = at; i < at + n; i++) v[i] = low + Math.round((v[i]! - low) / step) * step;
 }
 
+const COMMON = new Set('the you your and for are can could what who how why when where have has that this not but with about one know tell say get will would nyx neha her she like just'.split(' '));
 const pickOne = (lines: string[], random: () => number): string => lines[Math.floor(random() * lines.length)] ?? lines[0]!;
 const TWO_THINGS = /\w (and|plus|also|&|\+) \w|\w ?[,;?] \w/;
 const PIECES = / ?[A-Za-z]+| ?[0-9]| ?[^\sA-Za-z0-9]|\s/gu;
@@ -341,8 +342,9 @@ export class Nyx {
     const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || pickOne(this.topics[first]!.says ?? [this.header.gone ?? GONE], random);
     if (missing || read.includes(s['<unk>']!)) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     // some questions have one right answer, and she isn't allowed to miss it: "is my chat used to train you?"
-    const { must } = this.topics[first]!, needed = must && chosen.length === 1 && new RegExp(`\\b(?:${must[1]})`, 'i').test(text) ? this.facts[first]![must[0]] : null;
-    if (needed && !raw) return done({ topic, text: needed, topics: about, source: 'sheet' }, links);
+    const rules = (this.topics[first]!.must ?? []).flat(), rule = raw || chosen.length > 1 ? -1 : rules.findIndex((words, i) => i % 2 && new RegExp(`\\b(?:${words})`, 'i').test(text)); // which fact, its words, which fact, its words...
+    const needed = rule > 0 ? this.facts[first]![rules[rule - 1] as number] : null;
+    if (needed) return done({ topic, text: needed, topics: about, source: 'sheet' }, links);
     feed([s['<facts>']!, ...read, s['<say>']!]);
 
     // 3. write the answer, one piece at a time
@@ -366,7 +368,9 @@ export class Nyx {
     const { says, her } = this.topics[first]!, forHer = /\b(?:she|her|hers|neha)\b/i.test(text);
     const mine = chosen.length === 1 ? says?.filter((l) => !her || her.includes(l) === forHer) : undefined, unsaid = mine?.filter((l) => !recent.includes(l));
     const small = unsaid?.length ? unsaid : mine;
-    if (small) return done({ topic, text: small.includes(answer) ? answer : pickOne(small, random), topics: about, source: 'nyx' }, links);
+    // "what's your favourite food" gets the line about food: one that shares a word with the question that few of the others have
+    const hints = (text.match(/[a-z]{3,}/g) ?? []).filter((w) => !COMMON.has(w)).map((w) => new RegExp(`\\b${w}`, 'i')).filter((w) => (mine?.filter((l) => w.test(l)).length ?? 9) < 3), close = small?.filter((l) => hints.some((w) => w.test(l)));
+    if (small) return done({ topic, text: close?.length ? pickOne(close, random) : small.includes(answer) ? answer : pickOne(small, random), topics: about, source: 'nyx' }, links);
     if (!finished || !this.honest(answer, plain, chosen) || !complete(answer, found.map(({ facts }) => facts))) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);
   }

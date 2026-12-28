@@ -184,6 +184,16 @@ test('what is still ahead stays with Neha, however you ask', () => {
   for (const q of ['why are you called nyx', 'what does your name mean']) assert.doesNotMatch(nyx.ask(q, { random }).text, /greek|goddess|night/i);
 });
 
+test('the right line, not just the right topic', () => {
+  for (const [q, said] of [['what optimizer did you use', 'AdamW'], ['do you use gradient clipping', 'clipped at 1.0'], ['whats your perplexity', 'perplexity'], ["what's your favourite food", 'Tokens'], ['do you sleep', "don't sleep"], ['how old are you', 'oldest memory']])
+    for (const r of [0, 0.5, 0.99]) assert.ok(nyx.ask(q!, { random: () => r }).text.includes(said!), `${q}: ${nyx.ask(q!, { random: () => r }).text}`);
+});
+
+test('she jokes about her own love life, never about Neha\'s', () => {
+  for (const q of ['is neha single', 'is she single', 'does neha have a boyfriend', 'can i date her', 'will she marry me', 'is she dating anyone']) assert.equal(nyx.ask(q, { random }).topic, 'private', q);
+  for (const q of ['are you single', 'will you marry me', 'do you have a crush']) assert.equal(nyx.ask(q, { random }).topic, 'nyxlove', q);
+});
+
 test('she never tells the same joke twice in a row', () => {
   const recent: string[] = [];
   for (let i = 0; i < 8; i++) {
