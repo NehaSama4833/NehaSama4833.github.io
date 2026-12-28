@@ -480,7 +480,7 @@ function growing(svg,ages,at){ // how much of the exam she got right at every ag
  [0,50,100].forEach(p=>{svg.appendChild(rc.line(L-8,y(p),R+8,y(p),{stroke:p?'#cfd3e6':pen,strokeWidth:p?1:1.6,roughness:.6,seed:4}));T(svg,L-14,y(p)+6,`${p}%`,{a:'end',s:18,w:400})});
  svg.appendChild(rc.linearPath(ages.map((a,i)=>[x(i),y(a.right)]),{stroke:'#7a63f5',strokeWidth:2.6,roughness:.5,bowing:.4,seed:4}));
  ages.forEach((a,i)=>{const on=i===at;svg.appendChild(rc.circle(x(i),y(a.right),on?17:9,{fill:on?'#ff5a3c':'#fffdf6',fillStyle:'solid',stroke:pen,strokeWidth:1.3,roughness:.6,seed:4}));T(svg,x(i),164,a.short,{s:few?17:19,w:on?700:400,c:on?red:'#5b5a7a'})});
- const a=ages[at],low=a.right>60;T(svg,x(at)+(at?-14:14),y(a.right)+(low?28:-12),`${Math.round(a.right)}% right`,{a:at?'end':'start',s:24,w:700,c:red});
+ const a=ages[at];T(svg,x(at)+(at?-10:14),y(a.right)-13,`${Math.round(a.right)}% right`,{a:at?'end':'start',s:24,w:700,c:red});
  return [L/W,R/W]}
 function shrinking(svg){ // her KV cache with fewer and fewer bits: the exam score, and how many answers stayed word for word the same
  const rc=rough.svg(svg),few=small(svg),W=few?390:600,L=52,R=W-(few?18:120),x=i=>L+8+i/(CACHE.length-1)*(R-L-16),y=p=>140-p/100*118;svg.setAttribute('viewBox',`0 0 ${W} ${few?196:172}`);
@@ -501,7 +501,7 @@ function labPages(d){const g=NOW.gate,before=g?.against;
   <p style="margin-top:8px"><span class="q">${d.q}</span></p>${d.repo?REPO(d.repo,'early'):''}<p class="h">why I care</p><p>${d.why}</p>
   <p class="h">look inside her head</p><div id="look"></div></div>
   <div class="rings" aria-hidden="true"></div>
-  <div class="pg"><p class="h" style="margin-top:0">watch her learn</p><p class="side past">Every dot is a real Nyx from one 40-minute training, no GPU. Pull the slider and ask her something. Her safety checks are off in here, so don't believe a word the young ones say.</p><div id="grow"></div>
+  <div class="pg"><p class="h" style="margin-top:0">watch her learn</p><p class="side past">I kept her brain while she trained for 40 minutes, no GPU. Every dot is a real Nyx, and the last one is today's. Pull the slider and ask them something. The young ones have their safety checks off, so don't believe a word they say.</p><div id="grow"></div>
   <p class="h">her versions</p><svg class="dia" id="vers" role="img" aria-label="${VERSIONS.map(v=>`${v.version}, ${v.status}: ${MARKS.map(([c,name])=>`${pct(part(v,c))} ${name}`).join(', ')}`).join('. ')}"></svg>
   <p class="h">how small can her memory get?</p><p class="side">${CACHED}</p><svg class="dia" id="cache" role="img" aria-label="${CACHE.map(c=>`${c.bits} bits: ${c.right}% right, ${Math.round(100-c.otherWords)}% of the answers word for word the same`).join('; ')}"></svg>
   <p class="h">the release gate</p><ul class="gate"><li>made nothing up: <b>${NOW.invented.found} of ${NOW.invented.answers}</b> answers</li><li>at least 80% right on questions she never studied: <b>${pct(part(NOW,'r'))}</b></li>${[['thinking','when she has to think in steps'],['herself','about how she was made'],['people','on what people asked on X']].filter(([k])=>NOW[k]).map(([k,about])=>`<li>at least 80% right ${about}: <b>${pct([...NOW[k]].filter(x=>x==='r').length/NOW[k].length)}</b></li>`).join('')}${g?`<li>not worse than ${before}${g.worse>g.better?`, or the gap could be luck: better on ${g.better} questions, worse on ${g.worse}. <b>Luck does that 1 time in ${Math.round(1/g.luck)}.</b>`:`: better on <b>${g.better}</b> questions, worse on ${g.worse}`}</li>`:''}</ul>

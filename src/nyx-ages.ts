@@ -32,9 +32,9 @@ export function growUp(root: HTMLElement, young: { minutes: number; right: numbe
       const { topics: [guess], reply } = data.look;
       says.className = 'said';
       says.textContent = reply.text.length > 150 ? `${reply.text.slice(0, 150).trimEnd()}…` : reply.text || '…';
-      sure.textContent = guess ? ` she thinks it's about "${guess.label}", ${Math.round(100 * guess.sure) || 'under 1'}% sure` : '';
+      sure.textContent = guess && age.file ? ` she thinks it's about "${guess.label}", ${Math.round(100 * guess.sure) || 'under 1'}% sure` : '';
     };
-    mind.postMessage({ question, look: true, raw: true, n, ...(age.file ? { age: age.file } : {}) });
+    mind.postMessage({ question, look: true, n, ...(age.file ? { age: age.file, raw: true } : {}) }); // the young ones without their safety checks
   }
   function move() {
     const age = ages[+slide.value]!;
