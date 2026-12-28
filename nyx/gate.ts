@@ -18,7 +18,7 @@ export type Version = {
   results: string;                                            // one letter per question on the fresh paper: r right, a asked back, w wrong topic
   thinking?: string;                                          // the same for the questions that need thinking (she learned that in v3)
   herself?: string;                                           // the same for the questions about how she was made (she learned that in v4)
-  people?: string;                                            // the same for what people asked on X when she went open source, and small talk (v5)
+  people?: string;                                            // the same for the things people ask about her on X, and small talk (v5)
   invented: { answers: number; found: number };               // sentences or numbers that are not on the sheet or in her lessons
   gate?: { against: string; better: number; worse: number; luck: number }; // compared with the version that was live before
 };
@@ -45,7 +45,7 @@ export function open(file: Uint8Array): Nyx {
 
 type Question = { q: string; want: string[]; earlier: string | null; words: string[] };
 // The other papers she never studies: the file, a topic that only versions who learned it know, and what it is about.
-export const OTHERS = { thinking: ['steps', 'do:fit', 'when she has to think'], herself: ['self', 'nyxsize', 'about how she was made'], people: ['talk', 'nyxown', 'on what people asked on X'] } as const;
+export const OTHERS = { thinking: ['steps', 'do:fit', 'when she has to think'], herself: ['self', 'nyxsize', 'about how she was made'], people: ['talk', 'nyxown', 'on the things people ask on X'] } as const;
 type Others = Partial<Record<keyof typeof OTHERS, string>>;
 const others = Object.entries(OTHERS) as [keyof typeof OTHERS, (typeof OTHERS)[keyof typeof OTHERS]][];
 

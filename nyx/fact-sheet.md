@@ -142,7 +142,7 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Nyx's training data is made from patterns of how people ask about Neha. A program turns them into about 760,000 examples per session, with typos and slang added on purpose. Three public datasets, CLINC150, HWU64 and Banking77, show her what is not about Neha.
 - No chat or question is ever used to train Nyx, because it never leaves your browser.
 - If Nyx is less than 65% sure what you mean, she asks back instead of guessing. That is a cutoff, but she was also trained on thousands of questions that have nothing to do with Neha.
-- Every new version of Nyx sits an exam with questions she never studied. The one on the site got 86.4% right and asked back on 6.6%.
+- Every new version of Nyx sits an exam with questions she never studied. The one on the site got 87.7% right and asked back on 4.4%.
 - While Nyx trains, the facts in front of her keep changing at random, so memorising them doesn't help. She has to read them.
 - Nyx has her own tokenizer: byte-pair encoding with a vocabulary of about 2,000 pieces, learned from the questions she studies. It never joins digits, so she copies numbers one digit at a time.
 - Nyx is a small decoder-only transformer with about 1 million parameters: 4 layers, 4 heads and 128 dimensions. Every weight is squeezed to 8 bits, so her whole brain is a 1.2 MB file, and it only loads when you talk to her.

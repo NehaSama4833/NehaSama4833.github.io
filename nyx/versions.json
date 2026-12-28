@@ -51,7 +51,7 @@
  {
   "version": "v4",
   "date": "2026-12-27",
-  "status": "live",
+  "status": "retired",
   "note": "knows how she was made, says a clear no when someone asks if their chat is used for training, and works out if a model fits on a GPU",
   "brain": "83034c104b2e",
   "results": "rrwwrrrrrwrrrrrrrwrrarwrrrrrrrrrrrararrrwrrrrrrrrrrrrrrrrrrarrrrrrrrrrrrwrrrrrrrrrrrrrrrrrrrrrrrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrararrrrrrrrrarrrrwwrrrrwrrrrrrrrrrrwrrwrrwrrrrrrrrrarrrrrrarrrrrarrraarrrrrrrrrrarrwrwarrrrrra",
@@ -66,6 +66,27 @@
    "better": 6,
    "worse": 11,
    "luck": 0.166
+  }
+ },
+ {
+  "version": "v5",
+  "date": "2026-12-28",
+  "status": "live",
+  "note": "talks about how she was made, can have a poem or a joke with you, and never says the same line twice in a row",
+  "brain": "806a74c5b96e",
+  "results": "rrwwrrrrrwrrrrrrrwrrrrwarrrrrrrrrrwrarrrwrrrrrrrrrrrrrrrrrrwrrrrrrrrrrrrwrrrrrrrrarrrrrrrrrrrrrrrwrrrrrrrrrrrrarrrrrrrwrrrrrrrrrrrrrrrarrrrrrrrrrrarrrrwwrrrrwrrrrrrrrrrrarrarrwrarrrrrrrrrrrrrrrrrrrrrrrrwrrrrrrrrrrrrrrwrrarrrrrrw",
+  "thinking": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrwwrrrrrrrrrrrwrrrrwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrwrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "herself": "raarrarrrrrrrrrrrwrrarwrrrrrrrrrrrrrrarrrrrrrrrrrrrarrrrrrrraarrrrrarrrrrrrrrrr",
+  "people": "rrrrwrrrrrrrarrrrrarrrrrrrrrrrwrrrrrrarrwrrrarrrrrwrrrrrarrrrrrrrrrwrrrrrar",
+  "invented": {
+   "answers": 1305,
+   "found": 0
+  },
+  "gate": {
+   "against": "v4",
+   "better": 8,
+   "worse": 5,
+   "luck": 0.867
   }
  }
 ]

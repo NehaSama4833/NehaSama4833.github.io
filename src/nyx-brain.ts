@@ -369,7 +369,7 @@ export class Nyx {
     const mine = chosen.length === 1 ? says?.filter((l) => !her || her.includes(l) === forHer) : undefined, unsaid = mine?.filter((l) => !recent.includes(l));
     const small = unsaid?.length ? unsaid : mine;
     // "what's your favourite food" gets the line about food: one that shares a word with the question that few of the others have
-    const hints = (text.match(/[a-z]{3,}/g) ?? []).filter((w) => !COMMON.has(w)).map((w) => new RegExp(`\\b${w}`, 'i')).filter((w) => (mine?.filter((l) => w.test(l)).length ?? 9) < 3), close = small?.filter((l) => hints.some((w) => w.test(l)));
+    const hints = (text.match(/[a-z]{3,}/g) ?? []).filter((w) => !COMMON.has(w)).map((w) => new RegExp(`\\b${w}`, 'i')).filter((w) => (mine ?? []).filter((l) => w.test(l)).length * 3 <= (mine?.length ?? 0)), close = small?.filter((l) => hints.some((w) => w.test(l)));
     if (small) return done({ topic, text: close?.length ? pickOne(close, random) : small.includes(answer) ? answer : pickOne(small, random), topics: about, source: 'nyx' }, links);
     if (!finished || !this.honest(answer, plain, chosen) || !complete(answer, found.map(({ facts }) => facts))) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     return done({ topic, text: answer, topics: about, source: 'nyx' }, links);
