@@ -615,11 +615,12 @@ class Own(Teacher):
         import own
         while True:
             topics = rng.sample(self.mine, 2) if rng.random() < 0.06 else [rng.choice(self.mine) if whole and rng.random() < 0.8 else rng.choices(self.names, self.weights)[0]]
-            parts = [self.single(n, rng, follow=rng.random() < 0.08 and any(s["after"] for s in self.topics[n]["scenes"])) for n in topics]
+            more = len(topics) == 1 and rng.random() < 0.12 and any(s["after"] for s in self.topics[topics[0]]["scenes"])  # "tell me more", right after that topic
+            parts = [self.single(n, rng, follow=more) for n in topics]
             q = rng.choice([" and ", ", ", " & ", "? and "]).join(p[0] for p in parts)
             if topics[0] == "offtopic" and rng.random() < 0.7:
                 q = rng.choice(self.outside["offtopic"])
-            elif rng.random() < 0.2 and len(q.split()) > 2:
+            elif rng.random() < 0.2 and len(q.split()) > 2 and not more:
                 q = self.with_odd_word(q, rng)
             elif topics[0] in self.mine and rng.random() < 0.15:
                 q = as_you(q)
@@ -627,7 +628,7 @@ class Own(Teacher):
                 continue
             q = own.rename(messy(q, rng), self.who)
             if q and re.sub(r"[^a-z0-9]+", " ", q).strip() not in self.banned:
-                return {"prev": rng.choice(self.names) if rng.random() < 0.55 else None, "q": q, "topics": topics, "facts": [l for p in parts for l in p[1]], "say": " ".join(p[2] for p in parts)}
+                return {"prev": topics[0] if more else rng.choice(self.names) if rng.random() < 0.55 else None, "q": q, "topics": topics, "facts": [l for p in parts for l in p[1]], "say": " ".join(p[2] for p in parts)}
 
 
 SOURCES = {

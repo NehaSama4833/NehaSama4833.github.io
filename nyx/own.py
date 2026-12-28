@@ -79,7 +79,7 @@ def write(who, topics, out):
         asks = [l for l in part.splitlines() if l.startswith("ask: ") and not re.search(r"\{(techs?|city|many|job)\}", l)]
         text += re.sub(r" > \S+$", "", part.splitlines()[0]) + "\n" + "\n".join(asks + [f"say: {s}" for s in says or ["Ask me something about Neha?"]]) + "\n\n"
     (out / "exam").mkdir(parents=True, exist_ok=True)
-    (out / "lessons.txt").write_text(rename(text, who, answers=True) + "[[any]]\nafter: (tell me more|more|go on|what else)\nsay: That's all my sheet says about that.\n", encoding="utf8")
+    (out / "lessons.txt").write_text(rename(text, who, answers=True) + "[[any]]\nafter: (tell me more|more|go on|what else|anything else|and|more details|keep going|is that all|that's it)\nafter: (can you|could you|please|wow, can you|) (tell me|lmk|share|explain|say) (more|a bit more|something else)( about (it|that|this)|)\nafter: (what else|anything else|more) (about|on) (it|that|this)\nsay: That's all my sheet says about that.\nsay: That's where my sheet ends, sorry.\n", encoding="utf8")
     (out / "fact-sheet.md").write_text(f"# {who['name']}\n\n" + "\n".join(sheet), encoding="utf8")
     (out / "exam/practice.txt").write_text("".join(f"{n} = {rename(q, who)}\n" for n, q in MANNERS), encoding="utf8")
     (out / "who.txt").write_text(f"{who['name']}\n{who['pronouns']}\n{who['robot']}\n{' '.join(sorted(used - COMMON))}\n", encoding="utf8")
