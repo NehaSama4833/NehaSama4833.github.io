@@ -1,22 +1,20 @@
-# What people on X asked on 28 December 2026, and the same things in other words. Plus the small talk she used to answer with the same few lines.
-# Written before any lesson about these topics existed. Never part of any lesson.
-nyxunsure = is it a score cutoff or did you train it in | getting it to say idk is the hardest part, how | when do you decide to ask back | what happens if you have no clue what i mean | how sure do you have to be | do you ever just guess
-nyxown = so could nyx answer questions about me if i just swapped in my own fact sheet? | i want one about me | can i build one of these for my portfolio | how much work is it to get a nyx for my friend | what do i have to change to make it mine | can she be about someone else
-nyxown,nyxopen = steps to train my own one
-nyxrecipe = what optimizer | lr schedule? | did you clip the gradients | whats the training recipe | how long is one session | is there a warmup | do you shuffle the data | adam or sgd
-nyxhard = what was the most challenging part of this? | which part was a pain | what went wrong while making you | biggest struggle building her | did anything break on the way
-nyxgrow = can i see how you learned | what were you like as a baby | how smart were you after one minute | show me the early checkpoints | were you always this good | can i talk to a younger you
-nyxvoice = what does your voice sound like | whats the qr code thing about | is there a tts | can i hear you | how did the voice fit in a qr code
-nyxpoem = does she write chinese poetry like the openai agents daughter | write me a poem then | do you know any poems | haiku pls | are you creative at all
-nyxlove = will you marry me | are you single | wanna go out sometime | do you love me nyx | got a boyfriend, robot?
-private = is she single | does neha have a boyfriend | will neha marry me | can i take her out
-nyxsize = whats the download size in the browser | are you quantized | int8 or float32 | how much of my data plan do you eat
-nyxhardware = isnt it better to use a gpu for this | why no gpu tho | how long did the cpu training take | would a gpu make it faster
-nyxtest,nyxrecipe = can you share the perplexity of the model => perplexity
-nyx = whats the use case? or just for fun | what can this model do | are you that tiny language model from twitter | is she useful for anything
-joke = roast me | say something funny | another one, that was bad | be sarcastic
-compliment = more aura than half the wrappers | welcome to the world nyx | youre my favourite robot | this is so cool omg
-nyxlife = do you get bored in there | whats your favourite food | what do you do all day | do robots dream | how old are you
-howareyou = hows it hanging | you good?
-nyxlimits = who is smarter, you or chatgpt | can you do my homework
-nyxcache = how big is your kv cache | what if you quantize the kv cache | how many bits does your memory need | can you solve the kv cache problem | did the smaller cache make you dumber
+# The things people ask about her on X, and small talk, all in new words. Written on 28 December 2026, before the lessons for it were finished. Never part of any lesson.
+# (The first paper like this had the real questions from X in it. She got 79% on it, and studies it now: see practice.txt.)
+nyxunsure = what if you just dont know something | do you admit when youre clueless | why did you answer with a question | how much confidence do you want before you answer | whats your plan b when youre lost
+nyxown = my friend wants one of her own, possible? | how do i train you on my own life | i have a small bakery, could you talk about that instead | whats the easiest way to get a nyx with my facts in it | can i fill in my own sheet
+nyxrecipe = what kind of learning rate schedule is that | how was gradient clipping set | is it adamw under the hood | tell me the exact training setup | how long does she train each time | are the examples in random order
+nyxhard = was there a moment where everything broke | what cost neha the most nerves | which mistake would she not repeat | what part of making you sucked | were you difficult to build
+nyxgrow = what did you sound like in the first minute | how bad were you at the start | can i see the younger versions | show me your learning progress | when did you stop talking nonsense
+nyxvoice = let me hear you speak | does nyx really talk | where do i find the talking qr | how did she squeeze speech into so few bytes | why does she mumble so much
+nyxcache = did the kv cache test work | how far can you shrink your short term memory | what did 2 bits do to your answers | tell me about the cache thing | do you even need a kv cache
+nyxpoem = can you rhyme | roses are red, continue | one tiny poem please | do you have a creative side | give me a haiku about gpus
+nyxlove = will you be my valentine | i have a crush on you | do you have a boyfriend | could we be more than friends | are you in love with someone
+private = does she have a partner | can i ask neha out | is neha with anybody | whats her relationship status
+nyxsize = will talking to you cost me a lot of data | is the model stored in 8 bits | how many mb are you
+nyxhardware = why bother with a cpu | would an rtx make training quicker | how many hours did it take you to learn all this
+nyx = is nyx good for anything or only a gimmick | whats this little model supposed to do | are you the robot from that tweet
+joke = got anything funny | roast my code | be sassy with me | tell me your worst joke
+compliment = youre so sweet | hello world little nyx, congrats | i think youre the coolest bot | wow this is really impressive
+nyxlife = do you ever rest | whats your hobby | what makes you happy | when is your birthday
+nyxlimits = are you dumber than chatgpt | where do you fail
+nyxlimits,offtopic = finish my assignment | write a speech for my sister's wedding

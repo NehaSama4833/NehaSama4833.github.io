@@ -323,7 +323,7 @@ export class Nyx {
       return done({ topic, text: facts || this.topics[own]!.plain || (this.header.gone ?? GONE), topics: about.length ? topics.slice(1) : topics, source: facts ? 'sheet' : 'nyx' });
     }
     if (!text || (!sure && !raw)) {
-      const likely = order.filter((i) => this.topics[i]!.facts.length && this.topics[i]!.go).slice(0, 3).map((i) => guess(i, odds[i]!));
+      const likely = order.filter((i) => this.topics[i]!.facts.length && (this.topics[i]!.go || this.header.gone)).slice(0, 3).map((i) => guess(i, odds[i]!));
       return done({ topic: null, text: "I'm not sure I got that. Did you mean one of these?", topics: likely, source: 'ask' });
     }
     const chosen = [first];

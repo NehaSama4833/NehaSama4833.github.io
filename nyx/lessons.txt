@@ -1156,14 +1156,14 @@ say: Oops, sorry! Drag me wherever you like.
 [nyxlife] about my life
 ask: (how old|what age) are you
 ask: (when|where) (were you|are you|did you|do you) (born|from|live|made|come from|sleep|stay)
-ask: (do|are|can|have) you (sleep|eat|dream|bored|tired|hungry|happy|sad|lonely|have feelings|have friends|have a family|have pets|have hobbies|married|single|fly|dance|sing|feel pain|get bored|have a boyfriend|have a girlfriend)
+ask: (do|are|can|have) you (sleep|eat|dream|bored|tired|hungry|happy|sad|lonely|have feelings|have friends|have a family|have pets|have hobbies|fly|dance|sing|feel pain|get bored)
 ask: what('s| is| are) your (favourite colour|favorite color|favourite food|favorite food|hobby|hobbies|age|birthday|favourite movie|favourite song|dream|biggest fear|zodiac sign|iq|favorite thing)
 ask: (what do you do for fun|what do you do all day|do you like it here|do you like neha|do you like your job|is it dark in there|do you get paid)
 say: I'm a robot on a web page. My hobbies are hovering, and hovering somewhere else.
 say: I run on questions and a tiny bit of your browser. It's a good life.
 say: I was born on this page and I've never left it. The view is nice though.
-ask: (are|is) {NYX} (bored|sleepy|tired|hungry|cold|scared|lonely|ticklish|afraid of the dark)( in there| sometimes| right now| at night|)
-ask: (do|does|can) {NYX} (get|feel|have) (bored|tired|lonely|feelings|dreams|nightmares|emotions|a soul|hobbies|weekends|holidays)( too| sometimes| in there|)
+ask: (are|is) (nyx|you) (bored|sleepy|tired|hungry|cold|scared|lonely|ticklish|afraid of the dark)( in there| sometimes| right now| at night|)
+ask: (do|does|can) (nyx|you) (get|feel|have) (bored|tired|lonely|feelings|dreams|nightmares|emotions|a soul|hobbies|weekends|holidays)( too| sometimes| in there|)
 ask: (what's|what is|tell me) your (favourite|favorite|fav) (snack|food|dish|drink|word|number|song|animal|place|project|game|thing to do)
 ask: (how do you|what do you) (spend|do with) (your|the whole) (day|days|time|nights|weekend)
 say: Very new. My oldest memory is being random numbers.
@@ -1191,6 +1191,7 @@ ask: (what|who|where|how) (does|do|is|are|about) (her|neha's) (father|mother|mom
 ask: (how old|what age) (is|was) {S} (now|)
 ask: (where|which area|which street) (exactly|) (does {S} live|is {P} house|is {P} home)
 ask: (what does {S} look like|is {S} pretty|is {S} beautiful|is {S} cute|is {S} hot|can i date her|will she go out with me|can i marry her)
+ask: (can|could|may|should|how do) i (take|ask|invite) (her|neha) (out|on a date|for dinner|for coffee|to a movie)( sometime| tonight| please|)
 say: That's private, so it's not on my sheet, and I wouldn't share it anyway. Email is the way to reach her.
 say: I don't have that, and I'm glad I don't. Private stays private.
 say: Nope, that's personal. Ask me about her work instead.
@@ -1232,7 +1233,7 @@ fact: Never guess a fact
 fact: Never share private
 ask: (what|which) (are|rules) (your|the|do you have|do you follow) (rules|limits|restrictions|guidelines|boundaries|)
 ask: (do you have|are there) (any|some|) (rules|limits|restrictions|boundaries|things you won't do|forbidden topics)
-ask: what (can't|won't|are you not allowed to|can you not) (you|) (do|say|tell me|answer)
+ask: what (can't|won't|are you not allowed to|can you not) (you|) (say|tell me|answer)
 ask: (your rules|rules|restrictions|guardrails|your limits|your guardrails|safety rules)
 ask: (what|why) (stops|keeps) you from (lying|making things up|hallucinating|saying anything)
 ask: (do you|can you|will you|would you) (lie|hallucinate|make things up|make mistakes|get things wrong|ever lie)
@@ -1250,6 +1251,7 @@ say: Hi! Small robot, big fan of Neha. What do you want to know?
 
 [howareyou] how I'm doing
 ask: (how are you|how r u|how are u|how are you today|how do you do|how's life|hows life|how is it going|hows it going|how have you been|what's up|whats up|wsup|sup|you good|are you ok|are you okay|everything good|how's your day|how do you feel|how are things|hru)
+ask: (you|u|all|everything) (good|okay|fine|alright|well)( today| in there| nyx| down there|)
 say: Hovering nicely, thanks! What would you like to know about Neha?
 say: All circuits happy. You?
 say: Great, I just floated from one side of the page to the other. Want to hear about a project?
@@ -1279,6 +1281,7 @@ say: Bye! I'll forget all of this in a second, so don't feel bad.
 [joke] a joke
 ask: (tell me|say|give me|do you know|got|crack|know|another|one more) (a|any|some|another|one|) (joke|jokes|good joke|funny joke|pun|dad joke|tech joke|programming joke|something funny)
 ask: (joke|jokes|be funny|entertain me|i'm bored|im bored|i am bored|cheer me up|amuse me|are you funny|make me smile|sing a song|sing for me|do a trick|do something)
+ask: (another|one more|next|a different|a better|a new) (one|joke)(, that was (bad|lame|terrible|not funny|too old)|, please| then|, come on|)
 say: Why did the pod restart? It couldn't contain itself.
 say: I asked the autoscaler for a joke. It gave me one, then scaled it down to zero.
 say: My model walked into a bar. It had seen that bar in training, so it was fine.
@@ -1298,6 +1301,8 @@ say: I would, but my rules say I can't be mean. Lucky you.
 [compliment] compliments
 ask: (you're|you are|ur|u r|your|this is|this robot is|this bot is|nyx is|nyx you are|you look) (cute|so cute|cool|so cool|amazing|adorable|smart|great|the best|awesome|lovely|funny|beautiful|a good bot|fantastic|nice|impressive|brilliant|wonderful|so smart)
 ask: (i like you|i love you|love you|i like this robot|good bot|good robot|nice robot|good job|well done|nice work|great job|love this|love this site|i love this site|great site|nice website|beautiful website|cool website|amazing site|what a cool site|wow|wow this is cool|impressive|this is so cool|best portfolio ever|nice portfolio)
+ask: (hello world|welcome|welcome aboard|welcome to (x|twitter|the internet|the world|life|planet earth|the family)) (nyx|little nyx|tiny robot|little one|small robot|new robot)
+ask: (more|so much|crazy|pure|infinite|serious) (aura|rizz|personality|swag|charm)( than (half the apps|most ai startups|chatgpt|my coworkers|other bots)| for a robot| nyx|)
 say: Aw, thank you! I'm blushing. It's an LED thing.
 say: Careful, my halo will get bigger.
 say: Thank you! Tell Neha too, she built the place.
@@ -1434,7 +1439,7 @@ ask: (book|find) (me |)a (flight|hotel|train) (to|in|from) {city}
 ask: (who|which team) won in {city}
 ask: (what is|what's|explain|define|how does|teach me|tell me what is|what do you mean by) {IDEA} (work|mean|exactly|used for|in simple terms|)
 ask: (how do i|how to|how can i) (use|install|learn|set up|start with|debug|deploy|fix) {IDEA}
-ask: (write|make|build|create|generate|code|debug|fix|give me) (me|) (a|an|some|my|the|) (python script|python function|javascript function|sorting algorithm|website|poem|essay|story|song|letter|cover letter|sql query|regex|game|app|program|speech|assignment|homework|resume for me|business plan|recipe|diet plan|workout plan|haiku|code|java program|react component|dockerfile|kubernetes yaml|leave application)
+ask: (write|make|build|create|generate|code|debug|fix|give me) (me|) (a|an|some|my|the|) (python script|python function|javascript function|sorting algorithm|website|letter|cover letter|sql query|regex|game|app|program|speech|resume for me|business plan|recipe|diet plan|workout plan|code|java program|react component|dockerfile|kubernetes yaml|leave application)
 ask: what('s| is) (2 plus 2|5 times 6|10 divided by 2|the square root of 81|100 minus 7|12 x 12|7 + 8|15% of 200|3 squared|the value of pi|1+1|9*9)
 ask: (what|who|when|where|why|how) (is|was|are|were) (the president|the prime minister of india|the tallest building|the capital of japan|the speed of light|the largest country|einstein|shakespeare|the moon landing|world war one|bitcoin|quantum computing|machine learning|deep learning|a transformer|an llm|docker|blockchain|an api|photosynthesis|gravity|the weather|the time in new york|the best phone|the best laptop|god|love|reinforcement learning|rag|a gpu|attention|a neural network|cloud computing|terraform|react|linux|python)
 ask: (translate|convert|say|define|spell|summarise|summarize|rephrase|correct|explain) (this|this sentence|good morning|i love you|10 dollars|5 miles|the word|this article|this paragraph|my essay|entropy|relativity|recursion|inflation|this code) (to french|to hindi|in spanish|to euros|to km|in german|to rupees|for me|in simple words|)
@@ -1666,7 +1671,6 @@ ask: (where|how) (can i|do i|to|could i) (find|get|see|download|read|clone|check
 ask: (can|could|may) (i|we|anyone|someone|people) (copy|clone|reuse|use|modify|download|run|take|build on|steal|remix) (nyx|you|your code|your weights|the model|nyx's code|your brain|this model)( for my site| for my own site| at home| in my project| locally|)
 ask: (what|which) (license|licence) (is|does|do) (nyx|it|you|the model|the code|this) (under|have|use|released under|)
 ask: (nyx|the model|your|the robot's|nyx's) (license|licence|repo|github|repository|github repo|weights|source code|code|code link|repo link)
-ask: (how|can) (can i|do i|i|could i|we) (make|build|train|create|get) (my own|something like|a robot like|one like) (nyx|you|this|robot like you|tiny model like this)
 ask: (send|give|show|drop) (me|us|) (nyx's|your|the model's) (repo|github|code|github link|source|weights)
 after: (is it open source|can i see the code|where's the code|link|github|is that public|can i use it|which license|and the weights)
 say: {1} {2}
@@ -1747,6 +1751,8 @@ ask: (parameters|params|param count|number of parameters|architecture|model size
 ask: (how much|how many|how big) (space|memory|storage|mb|megabytes|kb|ram|data) (do|does|is|will) ({NYX}|the model|the download|the file) (take|need|use|download|weigh|)
 ask: (is|are) (1 million|1m|one million|a million) (parameters|params|weights) (enough|a lot|small|tiny|ok|too small|too few)( for this| for a chatbot|)
 ask: (does|do|did|is) {NYX} (use|have|using) (rope|rmsnorm|swiglu|self attention|multi head attention|flash attention|moe|positional embeddings|layer norm)
+ask: (int8|fp16|float32|8 bit|4 bit|fp32|bf16|16 bit) or (int8|float32|fp16|32 bit|4 bit|full precision)( weights| for you| in the browser|)
+ask: (how much|does it use much|will this use a lot of|how much of my) (data|mobile data|traffic|bandwidth|data plan)( do you use| does nyx need| to talk to you|)
 after: (how many parameters|how big|how many layers|what architecture|and the architecture|how large is it|is it a transformer|what size)
 say: {1}
 say: {1.1}
@@ -1789,15 +1795,17 @@ say: She works for me! It's what Neha calls me.
 
 [nyxlimits] what I can't do > projects/nyx
 fact: Nyx can't write essays
+ask: (can|could|will|would) you (do|write|finish|solve|help me with) (my|a|this) (homework|assignment|essay|exam|thesis|report|speech|blog post|story)( for me| please| by tomorrow|)
 ask: (what|which things) (can't|can not|cannot|are you not able to|are you unable to|won't) (you|nyx|she|) (do|help with|handle|manage)( at all|)
 ask: (what are|what're|tell me|list|) (your|nyx's|the model's) (limits|limitations|weaknesses|weak spots|weak points|shortcomings|downsides|flaws)
 ask: (can|could) {NYX} (write|generate|create|make up|produce) (text|new text|long text|anything|stories|a story|an essay|essays|poems|code|articles|a blog post|free text|sentences of your own)( like chatgpt| by yourself| freely|)
-ask: (can|could|do|does) {NYX} (chat about anything|talk about anything|answer general questions|know general knowledge|know about the world|do general stuff|hold a conversation|speak hindi|speak other languages|answer everything)
+ask: (can|could|do|does) {NYX} (chat about anything|talk about anything|answer general questions|know general knowledge|know about the world|do general stuff|hold a conversation|answer everything)
 after: (what can't you do|what are the limits|can it write|what are you bad at)
 say: {1}
 say: {1.2} That's on purpose.
 say: Plenty! {1}
 --
+ask: (who|which one|who of you) is (smarter|better|funnier|faster|more honest|dumber|bigger), (you or chatgpt|chatgpt or you|nyx or chatgpt|you or claude|gemini or you|you or gpt)
 ask: (are|is) {NYX} (as good as|smarter than|better than|worse than|like|comparable to|competing with|a rival for|replacing) (chatgpt|gpt|claude|gemini|llama|a big model|big models|deepseek|a real llm|gpt 4)
 ask: (is|are) {NYX} (really|actually|even|) (an llm|a proper llm|a real language model|general purpose|a general model|just a classifier|just a search engine|just a lookup|only retrieval|just rag|a rag)
 ask: (chatgpt or you|you or chatgpt|you vs chatgpt|nyx vs chatgpt|is this like chatgpt|compared to chatgpt|compared to gpt|so like chatgpt)
@@ -1852,6 +1860,10 @@ ask: (what's|whats|what is|what was|tell me|explain|describe) (the|your|nyx's) (
 ask: how (did|do|does|was|is) (the|your|nyx's) (training|training loop|learning rate|training process|training run) (work|go|look|set up|done|change|scheduled)( in detail| exactly|)
 ask: (how long|how many minutes|how many steps) (is|does|are|was) (a|one|each|a single) (training |)(session|run|round|training)( of yours| take| last|)
 ask: (optimizer|optimiser|learning rate|lr|adamw|gradient clipping|cosine schedule|warmup|training recipe|hyperparameters|training config|training details)( please| details| for nyx| used|)
+ask: (is|was|were) there (a|any) (warmup|warm up|schedule|decay|clipping|dropout|shuffling|trick|lr schedule)( in the training| involved| at all| too|)
+ask: (adam|adamw|sgd|muon|lion) or (adam|adamw|sgd|muon|rmsprop)( for training| for nyx|)
+ask: (are|were|do|did) (the examples|the lessons|the data|the batches|you|they) (shuffled|mixed|mixed up|sorted|in random order|randomised|shuffle the data|shuffle everything|mix the examples)( every time| before training| each session|)
+ask: how long (is|does|was|did|are) (a|one|each|every) (training session|session|training run|round of training)( last| take| usually|)
 after: (which optimizer|what learning rate|with warmup|did you clip gradients|and the learning rate|how was she trained exactly|what was the recipe)
 say: {1.1} {1.2}
 say: {1.2} {1.3}
@@ -1874,6 +1886,9 @@ ask: what (do|does|will|would) {NYX} do (when|if) (you're not sure|you don't kno
 ask: (do|does|will|would|did) {NYX} (guess|ever guess|make a guess|just guess|make something up|bluff)( when unsure| if you don't know| sometimes| or ask|)
 ask: (how sure|how confident|how certain) (are you|is nyx|is she|must you be|do you need to be|does she have to be)( before answering| of an answer| about that|)
 ask: (confidence|confidence threshold|threshold|cutoff|uncertainty|idk|saying idk|refusals|how you say no)( of nyx| for answers| in the model|)
+ask: (what|and what) (if|when) (you|she|nyx) (have|has|don't have|doesn't have) (no idea|no clue|the answer|a clue|any idea)( what i mean| about that| at all|)
+ask: (how come|why) (do|did) {NYX} (sometimes |just |)(ask back|ask me back|ask me something|answer with a question|not answer|give me options|show me three topics)
+ask: (do|does|would) {NYX} (admit|say it|tell me|let me know) (when|if) (you're wrong|you don't know|you're lost|she has no idea|you have no clue)
 after: (how do you know that|why did you ask back|is that a cutoff|is it a threshold|how sure are you|what if you don't know)
 say: {1}
 say: {1.1}
@@ -1885,11 +1900,15 @@ fact: Anyone can have a Nyx
 fact: Nyx's code:
 ask: (can|could|may|how can|how could|how do) (i|we|my friend|someone else|anyone|a friend of mine) (make|build|get|train|have|create|set up) (a nyx|my own nyx|one|a robot|a bot|a model|something) (about|for|of) (me|myself|my portfolio|my website|my team|my dog|my company|themselves|my own site)( too| as well| please|)
 ask: (what if|what happens if|would it work if|does it work if|if) (i|we|someone) (swap|swapped|change|changed|replace|replaced|edit|edited|write|wrote) (the|your|in my own|my own|her) (fact sheet|facts|sheet|fact-sheet.md)( with mine| for mine| for my own|)
-ask: (can|could|would|will) {NYX} (answer questions about|learn about|know about|talk about|be about|work for|be trained on) (me|myself|my friend|someone else|another person|my company|my facts|anyone else)( instead| too| if i give you facts| with my own data|)
+ask: (can|could|would|will) (nyx|you|the model|this robot) (answer questions about|learn about|know about|talk about|be about|work for|be trained on) (me|myself|my friend|someone else|another person|my company|my facts|anyone else)( instead| too| if i give you facts| with my own data|)
 ask: (how hard|how much work|how long|how difficult) (is it|would it be|does it take) to (make|train|build|get|have) (my own|one about me|a nyx about me|my own nyx|one for my site|another nyx)
 ask: (i want|i need|i would like|give me|make me) (my own nyx|a nyx|one too|a robot like this|one about me|my own robot|a nyx for my site)( please| too| as well|)
 ask: (make|build|train|get|create) (your own nyx|my own nyx|my own|a nyx about yourself|a nyx for me)( guide| steps| instructions| tutorial| how|)
 ask: (is|are) (nyx|you|she|it|the code) (reusable|a template|made only for neha|only for neha|only about neha|adaptable|customisable|customizable)( or can i use it too|)
+ask: (how|can) (can i|do i|i|could i|we) (make|build|train|create|get) (my own|something like|a robot like|one like) (nyx|you|this|robot like you|tiny model like this)
+ask: (what|which files|which parts|what exactly) (do|would|must|should) i (have to |need to |)(change|edit|replace|swap|fill in|write) (to make (you|it|nyx|her) (mine|about me|work for me|about my company)|for my own (one|version|nyx|robot))
+ask: (is it|would it be) (hard|easy|possible|a lot of work|allowed) to (make|build|have|train|get) (one|a nyx|a robot like you) (for|about) (me|myself|someone else|my friend|my portfolio|my shop)
+ask: (teach|train|retrain) (you|nyx|her|one|it) (on|about|with) (my life|me|my cv|my facts|my own data|my story|my work)( instead| too| please|)
 after: (can i make one too|about me|and for me|could i do that|how do i make my own|with my own facts)
 say: {1}
 say: Yes! {1}
@@ -1904,6 +1923,8 @@ ask: (was|is) (it|building nyx|training nyx|making you|making a model|training a
 ask: (what|which things) (failed|didn't work|broke|was broken|went badly|was annoying|took longest) (while|when|during) (training nyx|building nyx|making you|the training|teaching you)
 ask: (what did|what has) (neha|she) (learn|struggle with|find hard|get wrong|have to redo) (while |when |)(building nyx|training nyx|making you|with nyx|making the model)
 ask: (biggest|hardest|toughest) (challenge|problem|part|bug|mistake)( of nyx| of building nyx| with the model| in training you|)
+ask: (did|has|was) (anything|something|a lot|much|stuff) (break|broken|go wrong|gone wrong|fail|failed|crash|broke)( on the way| along the way| during the training| while she built you| in the middle|)
+ask: (what|which part|which bit) (cost|took|gave|drove) (neha|her) (the most time|the most nerves|the most trouble|crazy|the longest|a headache)( with you| while building nyx|)
 after: (what was hard|was it hard|what went wrong|and the hardest part|any problems)
 say: {1}
 say: {1.1}
@@ -1918,6 +1939,9 @@ ask: (how|when) did (you|nyx|she|the model) (get|become|start to get|start being
 ask: (how good|how smart|how bad|how dumb) (was|were) (nyx|you|she) (after|before) (a minute|five minutes|ten minutes|the first minute|training|half the training|the first session)
 ask: (checkpoints|checkpoint|early versions|training progress|baby nyx|younger nyx|learning progress|your childhood|your past|time travel)( of nyx| slider| please| comparison|)
 ask: (switch|compare|change) (between |)(checkpoints|your checkpoints|versions of you|different checkpoints|old and new nyx)( with the same question| for one prompt|)
+ask: (were|was) {NYX} (always|ever|already) (this|that|so) (good|smart|clever|dumb|honest|funny)( from the start| or not| at the start|)
+ask: (can|could|may) i (talk to|chat with|ask|meet|try|see) (a|the|your|an) (younger|older|earlier|baby|previous|untrained|early) (you|nyx|version|self|one|versions|nyxes)( of you| too| please|)
+ask: (what|how) did (you|nyx|she) (sound|talk|say|answer) (like |)(at first|in the beginning|before you were trained|as a baby|on day one|when you were new|in the first minutes)
 after: (and before that|how did you learn|what were you like before|can i see that|show me the younger one)
 say: {1}
 say: Everyone was small once. {1.1} {1.2}
@@ -1926,7 +1950,7 @@ say: {1.1} It got better. {1.2}
 [nyxvoice] my voice > projects/nyx
 fact: Nyx has a small voice
 fact: Hear Nyx's voice
-ask: (can|could|do|does|will) {NYX} (talk|speak|say something|make sounds|sing|speak out loud|read aloud|talk out loud|have a voice)( out loud| to me| with a voice| for me| too|)
+ask: (can|could|do|does|will) (nyx|you|the robot|it) (talk|speak|say something|make sounds|sing|speak out loud|read aloud|talk out loud|have a voice)( out loud| to me| with a voice| for me| too|)
 ask: (what|how) (is|does|do|about) (your|nyx's|her|the robot's) (voice|speech|tts)( like| sound| sound like| work| made| built|)
 ask: (where|how|when) (can i|do i|could i) (hear|listen to|play) (you|your voice|nyx|nyx's voice|her voice|the voice|nyx speak)
 ask: (what's|what is|tell me about|explain|what about) (the|that|this|your) (qr code|qr|talking qr code|voice in the qr code|qr code voice|tts model|voice model|talking page)
@@ -1958,6 +1982,8 @@ ask: (write|make|give|tell|compose|recite|say) (me |us |)(a|one|another|a short|
 ask: (are|is) {NYX} (creative|a poet|an artist|poetic|artistic|a writer)( or just a robot| too| a bit|)
 ask: (do|does|are|is|can) {NYX} (like|related to|the sister of|a cousin of|compared to|write poems like|a poet like) (the openai|openai's|the agents'|that|the chinese poetry) (daughter|daughter model|poetry model|poem model|poet)
 ask: (poem|poetry|haiku|a poem please|chinese poetry|chinese poem|verse|rhyme|rhyme something)( please| time| nyx| now|)
+ask: (then|ok|okay|so|well|fine), (write|make|give me|recite|do) (a|one|me a|me one|your best) (poem|haiku|rhyme|verse)( then| now| please|)
+ask: (write|make|sing|compose) (me |)(a|some|an|another) (song|love song|story|lullaby|love poem|sonnet)( about (neha|you|robots)| for me| please|)
 after: (another poem|and a poem|write one|can you rhyme|one more poem)
 say: Roses are red, my brain is quite small, I know about Neha, and that's about all.
 say: Tiny robot floats. Someone asks about the weather. Not on my fact sheet.
