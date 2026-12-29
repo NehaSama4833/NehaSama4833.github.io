@@ -4,7 +4,7 @@
 import type { OpenSource } from '../src/open-source.ts';
 
 export const GH_USER = 'NehaSama4833';
-export const MEDIUM_USER = 'neharakeshsharma2207';
+export const MEDIUM_USER = 'Nehaa_4833';
 export const RUNS_URL = `https://api.github.com/repos/${GH_USER}/${GH_USER}.github.io/actions/workflows/deploy.yml/runs?status=completed&per_page=40`;
 
 export type Repo = { name: string; description: string; language: string; url: string; updated: string; topics: string[] };
@@ -31,7 +31,7 @@ export const cleanText = (v: unknown, max = 200): string =>
   typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
 
 const REPO_URL = new RegExp(`^https://github\\.com/${GH_USER}/[A-Za-z0-9._-]+$`);
-const MEDIUM_URL = /^https:\/\/medium\.com\/[^\s"'<>]+$/;
+const MEDIUM_URL = /^https:\/\/([a-z0-9-]+\.)?medium\.com\/[^\s"'<>]+$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const WHEN = /^(\d{4}(-\d{2})?)?$/; // empty = date not shown
 

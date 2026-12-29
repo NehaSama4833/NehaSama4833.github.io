@@ -204,7 +204,7 @@ function projects(){
 }
 
 function socials(){
- const kites=[{id:'github',name:'GitHub',who:'NehaSama4833',what:`${REPO_N} public repos`,to:'https://github.com/NehaSama4833'},{id:'linkedin',name:'LinkedIn',who:'neha-sharma-b08737316',what:'what I\'m up to',to:'https://www.linkedin.com/in/neha-sharma-b08737316'},{id:'x',name:'X',who:'@Nehaa_4833',what:'whatever broke today',to:'https://x.com/Nehaa_4833'},{id:'sessionize',name:'Sessionize',who:'NehaSharma',what:'speaker profile',to:'https://sessionize.com/NehaSharma/'},{id:'medium',name:'Medium',who:'@neharakeshsharma2207',what:'longer posts',to:'https://medium.com/@neharakeshsharma2207'},{id:'email',name:'Email',who:'nehasharma.byte@gmail.com',what:'fastest way to reach me',to:'mailto:nehasharma.byte@gmail.com'}];
+ const kites=[{id:'github',name:'GitHub',who:'NehaSama4833',what:`${REPO_N} public repos`,to:'https://github.com/NehaSama4833'},{id:'linkedin',name:'LinkedIn',who:'neha-sharma-b08737316',what:'what I\'m up to',to:'https://www.linkedin.com/in/neha-sharma-b08737316'},{id:'x',name:'X',who:'@Nehaa_4833',what:'whatever broke today',to:'https://x.com/Nehaa_4833'},{id:'sessionize',name:'Sessionize',who:'NehaSharma',what:'speaker profile',to:'https://sessionize.com/NehaSharma/'},{id:'medium',name:'Medium',who:'@Nehaa_4833',what:'longer posts',to:'https://medium.com/@Nehaa_4833'},{id:'email',name:'Email',who:'nehasharma.byte@gmail.com',what:'fastest way to reach me',to:'mailto:nehasharma.byte@gmail.com'}];
  vb.innerHTML=kiteHTML(kites);stand(kitesPage(kites.map(k=>k.id)));
 }
 
@@ -254,11 +254,11 @@ function readRunsWith(runs,when){
 // the notebooks worth reading first: a question each, and an answer with its honest limits
 const READS=['plumbline','faultline','flowguard','mihari','fuuin','regress','driftbench','batchsim'];
 function writing(){
- const ARTS=(LIVE?.medium.articles||[]).filter(a=>a.url.startsWith('https://medium.com/'));
+ const ARTS=(LIVE?.medium.articles||[]).filter(a=>/^https:\/\/([a-z0-9-]+\.)?medium\.com\//.test(a.url));
  const runs=LIVE?.pipeline?.runs||[],steps=LIVE?.log||[],ist=(iso,o)=>new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour12:false,...o});
  const day=iso=>ist(iso,{day:'numeric',month:'short'}),when=iso=>ist(iso,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST';
  vb.innerHTML=`<div id="shelf"><svg class="drawn" aria-hidden="true"></svg></div><div class="wr">
- <section><h3>Articles</h3>${ARTS.slice(0,3).map(a=>`<a class="art" href="${escHTML(a.url)}" target="_blank" rel="noopener"><b>${escHTML(a.title)}</b><span>${ist(a.date,{day:'numeric',month:'long',year:'numeric'})}, on Medium ↗</span></a>`).join('')||'<p>Medium is having a nap. My articles are at <a href="https://medium.com/@neharakeshsharma2207" target="_blank" rel="noopener">medium.com/@neharakeshsharma2207 ↗</a></p>'}</section>
+ <section><h3>Articles</h3>${ARTS.slice(0,3).map(a=>`<a class="art" href="${escHTML(a.url)}" target="_blank" rel="noopener"><b>${escHTML(a.title)}</b><span>${ist(a.date,{day:'numeric',month:'long',year:'numeric'})}, on Medium ↗</span></a>`).join('')||'<p>My articles live on Medium: <a href="https://medium.com/@Nehaa_4833" target="_blank" rel="noopener">medium.com/@Nehaa_4833 ↗</a></p>'}</section>
  <section class="reads"><h3>Two-minute reads</h3><ul>${READS.map(n=>`<li><a href="/projects/${n}/">${icon(n)}<span>${NOTES[n].q}</span></a></li>`).join('')}</ul></section>
  <section class="behind"><h3>Behind the scenes</h3><p>This website looks after itself. Every night it picks up my newest repos and articles, checks the numbers on it against my code, and puts itself live again. This is the real thing, not a drawing.</p></section>
  ${runChart(runs,day,when)}

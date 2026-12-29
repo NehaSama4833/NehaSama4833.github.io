@@ -857,7 +857,7 @@ ask: {P} (blog|blogs|articles|article|medium|writing|posts|medium profile|medium
 ask: {SH} (her|neha's|the|her latest|her newest|her first) (blog|articles|article|medium|writing|posts|medium page|blog post)
 ask: (what|which|where) (does|did|has|is) {S} (write about|writing about|written|write|publish|published|blog about|post articles)
 ask: (what's|what is) (the|her) (latest|newest|first|most recent) (article|post|blog|blog post|write-up) (about|called|)
-ask: (blog|blogs|articles|medium|writing|the llm call is the easy part|medium articles|her articles|posts)
+ask: (blog|blogs|articles|medium|writing|medium articles|her articles|posts)
 ask: (is {S} on medium|does {S} have a medium|can i read something by her|anything to read)
 say: {1} {2}
 say: {1} The newest one is always on the Writing page.
