@@ -1,19 +1,21 @@
-// Nyx's voice. All of it is one very big number, small enough for a QR code: 6,503 weights in 2,712 bytes.
+// Nyx's voice. All of it is a very big number, small enough for one QR code. With two or four codes there is room for a bigger network, and she speaks more clearly.
 //   number -> weights -> what every sound should be like -> sine waves and a bit of noise
 // She learned to speak by listening to Kokoro-82M, an open voice model. This file is all that is needed to run her.
-const E = 8, H1 = 52, H2 = 46, C = 12, OUT = C + 4, BANDS = 24, HOP = 80, LINE = 5 * E + 9;
+const C = 12, OUT = C + 4, BANDS = 24, HOP = 80, SIZES: Record<number, [number, number, number]> = { 1: [8, 52, 46], 2: [10, 80, 70], 4: [14, 120, 108] }; // how many codes: how big her layers are
 export const RATE = 16000;
 // every sign she knows. Its place in this list is its number; 0 is "nothing here"
 const SIGNS = ['', 'a', 'b', 'd', 'e', 'f', 'h', 'i', 'iː', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 's', 't', 'uː', 'v', 'w', 'z', '|,', '|.', '|?', '|^', 'æ', 'ð', 'ŋ', 'ɐ', 'ɑː', 'ɔ', 'ɔː', 'ə', 'ɚ', 'ɛ', 'ɜː', 'ɡ', 'ɪ', 'ɹ', 'ɾ', 'ʃ', 'ʊ', 'ʌ', 'ʒ', 'ʔ', 'θ', 'ᵻ'];
 export type Voice = { e: Float32Array; a: Float32Array; b: Float32Array; t: Float32Array; o: Float32Array; d: Float32Array; ab: Float32Array; bb: Float32Array; ob: Float32Array; db: Float32Array; mean: Float32Array; spread: Float32Array };
 
 // Common weights take few digits, rare ones take many. How common each one is, she counts along the way, so no table is needed.
-export function readVoice(digits: string): Voice {
-  if (!/^\d{5000,7100}$/.test(digits)) throw new Error('not a voice');
-  let x = BigInt(digits);
+// With more than one code they take turns: the first value is in code 1, the second in code 2, and so on.
+export function readVoice(...codes: string[]): Voice {
+  const size = SIZES[codes.length];
+  if (!size || codes.some((c) => !/^\d{5000,7100}$/.test(c))) throw new Error('not a voice');
+  const [E, H1, H2] = size, LINE = 5 * E + 9, x = codes.map(BigInt); let turns = 0;
   const odds = [2, 2.6].map((s) => Array.from({ length: 19 }, (_, i) => Math.max(1, Math.floor(60 * Math.exp(-((i - 9) ** 2) / (2 * s * s))))));
-  const byte = () => { const v = Number(x & 255n); x >>= 8n; return v; };
-  const weight = (f: number[]) => { const all = BigInt(f.reduce((p, q) => p + q)), r = Number(x % all); let i = 0, c = 0; while (r >= c + f[i]!) c += f[i++]!; x = (x / all) * BigInt(f[i]!) + BigInt(r - c); f[i]! += 24; return i - 9; };
+  const byte = () => { const k = turns++ % x.length, v = Number(x[k]! & 255n); x[k]! >>= 8n; return v; };
+  const weight = (f: number[]) => { const all = BigInt(f.reduce((p, q) => p + q)), k = turns++ % x.length, r = Number(x[k]! % all); let i = 0, c = 0; while (r >= c + f[i]!) c += f[i++]!; x[k] = (x[k]! / all) * BigInt(f[i]!) + BigInt(r - c); f[i]! += 24; return i - 9; };
   const layer = (rows: number, cols: number, kind: 0 | 1, steps = cols) => { const step = Array.from({ length: steps }, () => Math.exp((byte() / 255) * 9 - 9)); return Float32Array.from({ length: rows * cols }, (_, i) => weight(odds[kind]!) * step[steps > 1 ? i % cols : 0]!); };
   const list = (n: number, f: () => number) => Float32Array.from({ length: n }, f), offset = () => (byte() - 128) / 40;
   return { e: layer(SIGNS.length, E, 0), a: layer(LINE, H1, 0), b: layer(H1, H2, 0), t: layer(6, H2, 1, 1), o: layer(H2, OUT, 1), d: layer(H1, 1, 1),
@@ -41,9 +43,9 @@ const layer = (input: ArrayLike<number>, w: Float32Array, off: Float32Array): Fl
 
 /** What the voice box has to do, for every 5 thousandths of a second: 12 numbers for the shape of the sound, its pitch, how breathy it is (low and high), and if it hums at all. */
 export function plan(voice: Voice, sounds: string, slow = 1.15): Float32Array[] {
-  const s = split(sounds), n = s.length, ids = s.map((x) => Math.max(0, SIGNS.indexOf(x.sign))), stops = s.flatMap((x, i) => (x.sign[0] === '|' ? [i] : [])), asks = s[n - 1]!.sign === '|?' ? 1 : 0, frames: Float32Array[] = [];
+  const s = split(sounds), n = s.length, E = voice.e.length / SIGNS.length, ids = s.map((x) => Math.max(0, SIGNS.indexOf(x.sign))), stops = s.flatMap((x, i) => (x.sign[0] === '|' ? [i] : [])), asks = s[n - 1]!.sign === '|?' ? 1 : 0, frames: Float32Array[] = [];
   s.forEach((x, i) => {
-    const input = new Float32Array(LINE), next = (stops.find((p) => p >= i) ?? n - 1) - i, back = i - (stops.filter((p) => p <= i).at(-1) ?? 0), ahead = s.slice(i, i + 3).find((y) => y.stress)?.stress ?? 0;
+    const input = new Float32Array(5 * E + 9), next = (stops.find((p) => p >= i) ?? n - 1) - i, back = i - (stops.filter((p) => p <= i).at(-1) ?? 0), ahead = s.slice(i, i + 3).find((y) => y.stress)?.stress ?? 0;
     for (let k = 0; k < 5; k++) { const id = ids[i + k - 2] ?? 0; for (let j = 0; j < E; j++) input[k * E + j] = voice.e[id * E + j]!; }
     input.set([x.stress === 2 ? 1 : 0, x.stress === 1 ? 1 : 0, ahead === 2 ? 1 : 0, x.first, x.last, i / n, Math.exp(-next / 3), Math.exp(-back / 3), asks * Math.exp(-next / 4)], 5 * E);
     const h = layer(input, voice.a, voice.ab).map(bend), long = layer(h, voice.d, voice.db)[0]!, base = layer(h, voice.b, voice.bb);
