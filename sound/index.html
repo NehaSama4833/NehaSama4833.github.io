@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>An LLM that thinks with sound</title>
+<meta name="description" content="stories260k, a tiny language model, runs inside music effects in your browser. The weights are an echo, softmax is distortion, and the loudest word wins.">
+<link rel="canonical" href="https://nehavoc.dev/sound/">
+<link rel="icon" href="/apple-touch-icon.png" sizes="180x180" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/sound/sound.css">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nehavoc.dev/sound/">
+<meta property="og:title" content="An LLM that thinks with sound">
+<meta property="og:description" content="stories260k, a tiny language model, runs inside music effects in your browser. The weights are an echo, softmax is distortion, and the loudest word wins.">
+<meta property="og:image" content="https://nehavoc.dev/sound/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main>
+  <canvas id="stage" role="img" aria-label="A music studio that calculates: the story, a sound wave, four effects, the recorded memory and how loud every possible next word is"></canvas>
+  <div class="row"><button id="go">Let it think</button><button id="mute" class="quiet" aria-pressed="false">Sound on</button><span>Turn your volume down first. Thinking sounds terrible.</span></div>
+  <div id="say" class="hidden" role="status"></div>
+  <section>
+    <h1>An LLM that thinks with sound</h1>
+    <p>It writes a story, and all its multiplying and adding is done by <b>music effects</b> in your browser. What you hear is a part of the calculation.</p>
+    <dl>
+      <dt>echo</dt><dd>The model's numbers are the echo of a room. Play a word into it, and the echoes add up to the answer.</dd>
+      <dt>volume</dt><dd>One sound turns the volume knob of another. That's how two numbers get multiplied.</dd>
+      <dt>distortion</dt><dd>The guitar effect. It bends a sound along a curve, and that does the hard functions.</dd>
+      <dt>tape</dt><dd>What it read before is recorded, and the recording becomes the next echo. That's its memory.</dd>
+    </dl>
+    <p>JavaScript cuts and glues the tape, prepares the curves and picks the loudest word. The model is stories260K by Andrej Karpathy (MIT licence): 260,000 numbers that learned to write children's stories. It's tiny, so the stories get strange. Best in Chrome.</p>
+  </section>
+  <a class="home" href="/">← nehavoc.dev</a>
+</main>
+<noscript><p>It needs JavaScript to run.</p></noscript>
+<script type="module" src="/src/sound/page.js"></script>
+</body>
+</html>

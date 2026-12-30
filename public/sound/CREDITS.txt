@@ -1,0 +1,2 @@
+model.bin and words.bin are stories260K.bin and tok512.bin from https://huggingface.co/karpathy/tinyllamas
+by Andrej Karpathy, MIT licence. They are used unchanged.

@@ -1,0 +1,15 @@
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-700.css';
+:root { --bg: #05070d; --ink: #f3f6ff; --soft: #9aa4ba; --pink: #ff3d9a; --cyan: #35e0ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "JetBrains Mono", "Cascadia Mono", Consolas, monospace; }
+main { max-width: 1280px; margin: 0 auto; padding: 0 0 56px; }
+canvas { display: block; width: 100%; max-width: calc((100vh - 84px) * 16 / 9); margin: 0 auto; } @media (max-width: 699px) { canvas { max-width: none; } }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 24px 34px; }
+button { font: inherit; font-weight: 700; color: #14040c; background: var(--pink); border: 0; border-radius: 8px; padding: 11px 20px; cursor: pointer; }
+button.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px #2a3350; } button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+section { margin: 0 24px; max-width: 78ch; } h1 { font-size: 24px; margin: 0 0 10px; } p, dd { color: var(--soft); margin: 0 0 14px; } b { color: var(--ink); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 22px; margin: 0 0 14px; } dt { font-weight: 700; color: var(--cyan); } dd { margin: 0; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 600px) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 10px; } }a { color: var(--cyan); }
+.home { display: inline-block; margin: 0 24px 12px; }

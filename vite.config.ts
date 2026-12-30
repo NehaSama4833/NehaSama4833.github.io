@@ -15,6 +15,6 @@ export default defineConfig({
     assetsInlineLimit: 0,
     sourcemap: false,
     // GitHub Pages serves 404.html for addresses that don't exist.
-    rolldownOptions: { input: ['index.html', '404.html', 'q/index.html'] },
+    rolldownOptions: { input: ['index.html', '404.html', 'q/index.html', 'sound/index.html'] },
   },
 });
