@@ -160,7 +160,7 @@ thBtn.onclick=()=>{
  t.ready.then(()=>{
   const k=to?[{maskSize:small[0],maskPosition:small[1],webkitMaskSize:small[0],webkitMaskPosition:small[1]},{maskSize:big[0],maskPosition:big[1],webkitMaskSize:big[0],webkitMaskPosition:big[1]}]
             :[{maskSize:big[0],maskPosition:big[1],webkitMaskSize:big[0],webkitMaskPosition:big[1]},{maskSize:small[0],maskPosition:small[1],webkitMaskSize:small[0],webkitMaskPosition:small[1]}];
-  root.animate(k,{duration:to?1500:1200,easing:to?'cubic-bezier(.6,0,.25,1)':'cubic-bezier(.55,0,.35,1)',pseudoElement:to?'::view-transition-new(root)':'::view-transition-old(root)'});
+  root.animate(k,{duration:to?1500:1200,fill:'both',easing:to?'cubic-bezier(.6,0,.25,1)':'cubic-bezier(.55,0,.35,1)',pseudoElement:to?'::view-transition-new(root)':'::view-transition-old(root)'});
  }).catch(()=>{});
  t.finished.finally(()=>{root.classList.remove('vt-night','vt-day');vtBusy=false});
  if(to)window.nyxMood?.('happy',1600);
