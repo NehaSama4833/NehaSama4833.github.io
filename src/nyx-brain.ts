@@ -85,6 +85,8 @@ const bag = (line: string) => new Set(line.toLowerCase().replace(LOOKS_LIKE_LINK
 
 // Neha can edit the fact sheet without training again: a changed line is recognised by how many words it still shares.
 export function findFact(fact: [string, string], sheet: [string, string][]): string | null {
+  const own = ['Her newest article is ', 'Read her newest article: '].find((s) => fact[1].startsWith(s)); // these change with every article (newest.ts)
+  if (own) return sheet.find(([, line]) => line.startsWith(own))?.[1] ?? null;
   const same = sheet.find(([, line]) => line.replace(LOOKS_LIKE_LINK, '<link>') === fact[1]);
   if (same) return same[1];
   const want = bag(fact[1]);
@@ -340,11 +342,12 @@ export class Nyx {
     const about = chosen.map((i) => guess(i, odds[i]!)), topic = this.topics[first]!.id;
     const links = lines.flatMap((l) => [...l.matchAll(LOOKS_LIKE_LINK)].map(([url]) => ({ label: nameLink(url), url })));
     const quote = () => found.flatMap(({ facts, extra }) => [extra, ...facts]).filter((l) => l && !/https?:/.test(l)).join(' ') || pickOne(this.topics[first]!.says ?? [this.header.gone ?? GONE], random);
-    if (missing || read.includes(s['<unk>']!)) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
+    if (missing) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links);
     // some questions have one right answer, and she isn't allowed to miss it: "is my chat used to train you?"
     const rules = (this.topics[first]!.must ?? []).flat(), rule = raw || chosen.length > 1 ? -1 : rules.findIndex((words, i) => i % 2 && new RegExp(`\\b(?:${words})`, 'i').test(text)); // which fact, its words, which fact, its words...
     const needed = rule > 0 ? this.facts[first]![rules[rule - 1] as number] : null;
     if (needed) return done({ topic, text: needed, topics: about, source: 'sheet' }, links);
+    if (read.includes(s['<unk>']!)) return done({ topic, text: quote(), topics: about, source: 'sheet' }, links); // a letter she can't read
     feed([s['<facts>']!, ...read, s['<say>']!]);
 
     // 3. write the answer, one piece at a time
@@ -520,6 +523,7 @@ function times(m: Matrix, v: Float32Array, out: Float32Array): void {
 
 function nameLink(url: string): string {
   if (/resume\.pdf$/i.test(url)) return 'Résumé (PDF)';
+  if (/medium\.com\/(@[^/]+\/)?[^@/][^/]+/.test(url)) return 'Read it';
   const host = new URL(url).hostname.replace(/^www\./, '');
   return { 'github.com': 'GitHub', 'linkedin.com': 'LinkedIn', 'x.com': 'X', 'medium.com': 'Medium', 'dev.to': 'dev.to', 'builder.aws.com': 'Builder Center', 'app.cal.com': 'Pick a time', 'sessionize.com': 'Sessionize' }[host] ?? host;
 }

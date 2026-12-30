@@ -5,13 +5,15 @@ import { ABOUT } from '../src/about.ts';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { BRIEFS, PROJ, RUNS } from '../src/catalog.ts';
 import { ALSO, TIMELINE, month } from '../src/career.ts';
+import { withNewest } from '../src/newest.ts';
 import { NOTES } from '../src/notes.ts';
+import type { Live } from './contract.ts';
 import { PAGES, type Page } from '../src/pages.ts';
 import { slug } from '../src/route.ts';
 
 export const SITE = 'https://nehavoc.dev', GH = 'https://github.com/NehaSama4833/';
 const LINKS = [['GitHub', 'https://github.com/NehaSama4833'], ['LinkedIn', 'https://www.linkedin.com/in/neha-sharma-b08737316'], ['X', 'https://x.com/Nehaa_4833'], ['Sessionize', 'https://sessionize.com/NehaSharma/'], ['Builder Center', 'https://builder.aws.com/community/@NehaSharma4833'], ['dev.to', 'https://dev.to/neha_sharmaa'], ['Medium', 'https://medium.com/@Nehaa_4833']] as const;
-const root = new URL('../', import.meta.url), sheet = readFileSync(new URL('nyx/fact-sheet.md', root), 'utf8');
+const root = new URL('../', import.meta.url), live = new URL('src/data/live.json', root), sheet = withNewest(readFileSync(new URL('nyx/fact-sheet.md', root), 'utf8'), existsSync(live) ? (JSON.parse(readFileSync(live, 'utf8')) as Live).medium.articles : []);
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const list = (items: string[], tag = 'ul'): string => `<${tag}>${items.map((x) => `<li>${x}</li>`).join('')}</${tag}>`;

@@ -38,7 +38,8 @@ The site has no server. Instead, a pipeline in GitHub Actions (`.github/workflow
 1. **Ingest** (`scripts/ingest.ts`): pulls my public repos from the GitHub API, my posts from Medium's RSS feed, my talks from `content/talks.json`, and this pipeline's own run history. The Writing page draws those runs and shows the log of the last one, so nothing on that chart is made up.
 2. **Validate** (`scripts/contract.ts`): a data contract. Repo counts and dates must make sense, links must match an allow-list, and text is cleaned. If anything fails, the run stops and the old site stays up.
 3. **Check my own numbers** (`scripts/claims.ts`): every result on this site is compared with the results file in the repo it came from. 97 numbers, 19 repos. If one isn't true any more, nothing is deployed. `npm run claims` does the same check by hand.
-4. **Build + deploy**: typecheck, Vite build, GitHub Pages.
+4. **Nyx reads my newest article** (`src/newest.ts`): its title, date and link go onto her fact sheet by themselves. Then she gets asked about it (`scripts/nyx-reads.ts`). If she doesn't know it, nothing is deployed. She doesn't need new training for that, because she reads her facts instead of learning them by heart.
+5. **Build + deploy**: typecheck, Vite build, GitHub Pages.
 
 So new repos, new posts and the repo count update by themselves. To show a new project on the Projects page, add the `portfolio` topic to its GitHub repo. To add a talk, add one entry to `content/talks.json`.
 

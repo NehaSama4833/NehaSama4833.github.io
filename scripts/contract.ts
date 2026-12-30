@@ -2,13 +2,13 @@
 // before it can reach the site. If anything fails, the build stops and the old site stays up.
 
 import type { OpenSource } from '../src/open-source.ts';
+import type { Article } from '../src/newest.ts';
 
 export const GH_USER = 'NehaSama4833';
 export const MEDIUM_USER = 'Nehaa_4833';
 export const RUNS_URL = `https://api.github.com/repos/${GH_USER}/${GH_USER}.github.io/actions/workflows/deploy.yml/runs?status=completed&per_page=40`;
 
 export type Repo = { name: string; description: string; language: string; url: string; updated: string; topics: string[] };
-export type Article = { title: string; url: string; date: string };
 export type Talk = { title: string; where: string; when: string; status: 'given' | 'regular'; about: string }; // nothing that is still ahead: Neha tells people once it has happened
 export type Run = { at: string; trigger: 'nightly' | 'push' | 'manual'; result: 'passed' | 'failed' | 'cancelled'; seconds: number };
 export type LogLine = { at: string; level: 'info' | 'warn'; text: string };

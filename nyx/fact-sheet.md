@@ -100,6 +100,8 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 ## writing
 - Neha writes articles on AWS Builder Center, dev.to and Medium.
 - Her latest articles show up on the Writing page automatically.
+- Her newest article is "My cache hit 99% of requests. A third of the answers were wrong.", from 29 December 2026.
+- Read her newest article: https://medium.com/@Nehaa_4833/my-cache-hit-99-of-requests-a-third-of-the-answers-were-wrong-dbdc5d44c94b
 - Her Medium is https://medium.com/@Nehaa_4833
 - Her Builder Center profile is https://builder.aws.com/community/@NehaSharma4833
 - Her dev.to is https://dev.to/neha_sharmaa

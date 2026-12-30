@@ -37,6 +37,8 @@ jobs:
         run: npm run ingest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nyx reads my newest article
+        run: node scripts/nyx-reads.ts
       - name: Typecheck
         run: npm run typecheck
       - name: Build

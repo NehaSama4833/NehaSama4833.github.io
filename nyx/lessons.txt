@@ -851,6 +851,9 @@ say: That's the list on my sheet. {1}
 [writing] her writing > writing
 fact: Neha writes articles
 fact: Her latest articles
+fact: Her newest article is
+fact: Read her newest article
+must: 3 = newest|latest|most recent|recent(ly)?|(last|new) (article|post|blog)|just (wrote|written|published|posted)
 fact: Her Medium is
 fact: Her Builder Center
 fact: Her dev.to
