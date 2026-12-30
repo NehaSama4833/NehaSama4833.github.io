@@ -6,7 +6,7 @@ import type { Page, Shelf } from '../src/shelf.ts';
 import { ITEMS } from '../src/pages.ts';
 
 const TALKS = JSON.parse(readFileSync(new URL('../content/talks.json', import.meta.url), 'utf8')) as { title: string; where: string; when: string; about: string }[];
-const people = together(TALKS), kites = ['github', 'linkedin', 'x', 'sessionize', 'medium', 'email'], SCREENS = [[1366, 676], [1190, 560], [1920, 860], [2560, 1300], [1000, 640], [820, 700], [412, 617], [360, 520], [320, 440]] as const;
+const people = together(TALKS), kites = ['github', 'linkedin', 'x', 'sessionize', 'builder', 'devto', 'medium', 'email'], SCREENS = [[1366, 676], [1190, 560], [1920, 860], [2560, 1300], [1000, 640], [820, 700], [412, 617], [360, 520], [320, 440]] as const;
 const lay = (page: Page, w: number, h: number): Shelf => { const l = page.lay(w, h, () => 120); l.wide = w; return l; };
 
 test('one dot for each of us, and I am the first', () => {
@@ -18,7 +18,7 @@ test('one dot for each of us, and I am the first', () => {
 });
 
 test('Community, Security, Socials, Contact and Writing fit every screen', () => {
-  const pages: Record<string, [Page, number]> = { community: [communityPage(people), 9], security: [securityPage(), 5], socials: [kitesPage(kites), 6], contact: [mailPage, 1], writing: [pencilPage, 1] };
+  const pages: Record<string, [Page, number]> = { community: [communityPage(people), 9], security: [securityPage(), 5], socials: [kitesPage(kites), 8], contact: [mailPage, 1], writing: [pencilPage, 1] };
   for (const [name, [page, many]] of Object.entries(pages)) for (const [w, h] of SCREENS) {
     const l = lay(page, w, h), at = `${name} ${w}x${h}`; assert.ok(l.spots.filter((s) => s.id !== 'fire').length === many, at); assert.doesNotMatch(page.art(l), /NaN|undefined|Infinity/, at);
     for (const s of l.spots) assert.ok(s.x - 40 * l.size > 0 && s.x + 40 * l.size < w && s.y > 60 && s.y < l.tall, `${at}: ${s.id} at ${Math.round(s.x)}, ${Math.round(s.y)}`);

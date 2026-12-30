@@ -10,7 +10,7 @@ import { PAGES, type Page } from '../src/pages.ts';
 import { slug } from '../src/route.ts';
 
 export const SITE = 'https://nehavoc.dev', GH = 'https://github.com/NehaSama4833/';
-const LINKS = [['GitHub', 'https://github.com/NehaSama4833'], ['LinkedIn', 'https://www.linkedin.com/in/neha-sharma-b08737316'], ['X', 'https://x.com/Nehaa_4833'], ['Sessionize', 'https://sessionize.com/NehaSharma/'], ['Medium', 'https://medium.com/@Nehaa_4833']] as const;
+const LINKS = [['GitHub', 'https://github.com/NehaSama4833'], ['LinkedIn', 'https://www.linkedin.com/in/neha-sharma-b08737316'], ['X', 'https://x.com/Nehaa_4833'], ['Sessionize', 'https://sessionize.com/NehaSharma/'], ['Builder Center', 'https://builder.aws.com/community/@NehaSharma4833'], ['dev.to', 'https://dev.to/neha_sharmaa'], ['Medium', 'https://medium.com/@Nehaa_4833']] as const;
 const root = new URL('../', import.meta.url), sheet = readFileSync(new URL('nyx/fact-sheet.md', root), 'utf8');
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

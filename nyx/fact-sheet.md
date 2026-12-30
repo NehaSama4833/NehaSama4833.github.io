@@ -98,15 +98,18 @@ Nyx is only allowed to say things about Neha that are written here. If a questio
 - Her stack: Python, PyTorch, Kubernetes, AWS, Terraform, TypeScript, Java, C and C++, JavaScript, Android and Git.
 
 ## writing
-- Neha has started publishing on Medium.
+- Neha writes articles on AWS Builder Center, dev.to and Medium.
 - Her latest articles show up on the Writing page automatically.
 - Her Medium is https://medium.com/@Nehaa_4833
+- Her Builder Center profile is https://builder.aws.com/community/@NehaSharma4833
+- Her dev.to is https://dev.to/neha_sharmaa
 
 ## contact and links
 - The best way to reach Neha is email: nehasharma.byte@gmail.com. She replies within a day.
 - She's open to internships, research collaborations, talks, or just a good conversation about tech.
 - Her résumé is in the Résumé section, and you can download it there as a PDF.
 - Résumé as a PDF: https://nehavoc.dev/Neha-Sharma-Resume.pdf
+- Neha is on GitHub, LinkedIn, X, Builder Center, dev.to and Medium.
 - GitHub: https://github.com/NehaSama4833
 - LinkedIn: https://www.linkedin.com/in/neha-sharma-b08737316
 - X: https://x.com/Nehaa_4833

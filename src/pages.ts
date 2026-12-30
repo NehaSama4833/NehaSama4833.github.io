@@ -14,7 +14,7 @@ const SECTIONS: Record<string, [title: string, description: string]> = {
   contact: ['Contact', 'Internships, research, talks or just a good argument about p99. Nyx, my robot, helps you write the message.'],
   writing: ['Writing', 'What I have written, what I am working on, and a live look at the pipeline that publishes this site every night.'],
   community: ['Community', 'I lead the AWS Student Builder Group at my college, mentor juniors and speak about MLOps.'],
-  socials: ['Socials', 'GitHub, LinkedIn, X, Sessionize, Medium and email. Everywhere you can find me.'],
+  socials: ['Socials', 'GitHub, LinkedIn, X, Sessionize, Builder Center, dev.to, Medium and email. Everywhere you can find me.'],
   security: ['Security', 'The threat model of this website: what I protect, what could go wrong and what is still open.'],
 };
 const HOME: Page = { view: null, item: null, path: '/', title: 'Neha Sharma · ML infrastructure, LLM serving and AI security', description: 'Neha Sharma is a Computer Science and Engineering student in Pune who builds and breaks ML systems. Looking for an internship from May 2027. A portfolio built like an MLOps system, with a robot called Nyx.' };

@@ -64,7 +64,7 @@ export function securityPage(): Page {
   return { ...quiet, lay: (w, _h, tall) => (wide(w) ? ((label) => shelf({ ...plan, label: () => label }, w, label + 58 + 136))(longest(ids, w, tall)) : ledges(ids, w, tall)), words, art: (l) => drawn(l) + l.spots.map((s, i) => put(s, i, l.size)).join('') };
 }
 
-// ---- Socials: six kites, and Nyx has to hold the strings ----
+// ---- Socials: one kite for each place, and Nyx has to hold the strings ----
 export type Kite = { id: string; name: string; who: string; what: string; to: string };
 const SAILS: [string, string][] = [['paper', 'sage'], ['denim', 'paper'], ['pink', 'butter'], ['butter', 'paper'], ['paper', 'denim'], ['sage', 'pink']];
 export const kiteHTML = (list: Kite[]): string => `<div id="shelf" class="sky"><svg class="drawn" aria-hidden="true"></svg>${list.map(({ id, name, who, what, to }) => `<a class="item kite" data-r="${id}" href="${esc(to)}"${to.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"'}><b>${name}</b><i>${esc(who).replace('@gmail', '@<wbr>gmail')}</i><small>${esc(what)}</small></a>`).join('')}</div>`;
@@ -73,15 +73,15 @@ export function kitesPage(ids: string[]): Page {
   return {
     ...quiet,
     lay(w, h): Sky {
-      const flat = w > 760, size = flat ? Math.min(1.15, Math.max(.7, Math.min(w / 1500, h / 700))) : .62, ground = flat ? Math.max(h - 62, 460) : 880, middle = w / 2;
-      const at = flat ? [[.095, .36], [.255, .55], [.4, .39], [.6, .39], [.745, .55], [.905, .36]].map(([a, b]) => [a! * w, b! * ground + Math.max(0, 150 * size + 84 - .36 * ground)]) : [[.25, 176], [.75, 226], [.25, 396], [.75, 446], [.25, 616], [.75, 666]].map(([a, b]) => [a! * w, b!]);
+      const flat = w > 760, size = flat ? Math.min(1.15, Math.max(.7, Math.min(w / 1500, h / 700))) : .62, n = ids.length, ground = flat ? Math.max(h - 62, 460) : 220 + 220 * Math.ceil(n / 2), middle = w / 2;
+      const at = ids.map((_, i) => (flat ? [(.08 + .84 * i / (n - 1)) * w, (Math.min(i, n - 1 - i) % 2 ? .36 : .57) * ground + Math.max(0, 150 * size + 84 - .36 * ground)] : [(i % 2 ? .75 : .25) * w, 176 + 50 * (i % 2) + 220 * (i >> 1)]));
       const spots: Spot[] = ids.map((id, i) => ({ id, x: at[i]![0]!, y: Math.round(at[i]![1]!), nyx: middle })), path = smooth([[-6, ground + 1], [w * .2, ground - 1], [w * .45, ground], [w * .7, ground + 1], [w + 6, ground]]);
       return { path, open: '', road: path, spots, size, tall: ground + (flat ? 62 : 90), signs: [], nyx: 1.45, hand: [middle + 28 * size, ground - 52 * size] }; // her right hand
     },
-    words: (s, l, w) => `left:${s.x.toFixed(1)}px;top:${(s.y - 146 * l.size).toFixed(1)}px;--col:${Math.round(w > 760 ? w * .155 : w * .46)}px;--down:${Math.round(150 * l.size)}px`,
+    words: (s, l, w) => `left:${s.x.toFixed(1)}px;top:${(s.y - 146 * l.size).toFixed(1)}px;--col:${Math.round(w > 760 ? w * .15 : w * .46)}px;--down:${Math.round(150 * l.size)}px`,
     art(l) {
       const [x, y] = (l as Sky).hand, flat = l.wide! > 760;
-      const string = (s: Spot, i: number): string => (flat ? `M${s.x.toFixed(1)} ${s.y}Q${((s.x + x) / 2).toFixed(1)} ${((s.y + y) / 2 + 34).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : `M${s.x.toFixed(1)} ${s.y}C${(l.wide! / 2 + (i - 2.5) * 2).toFixed(1)} ${s.y + 26} ${(l.wide! / 2 + (i - 2.5) * 2).toFixed(1)} ${s.y + 70} ${x.toFixed(1)} ${y.toFixed(1)}`);
+      const string = (s: Spot, i: number): string => (flat ? `M${s.x.toFixed(1)} ${s.y}Q${((s.x + x) / 2).toFixed(1)} ${((s.y + y) / 2 + 34).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : `M${s.x.toFixed(1)} ${s.y}C${(l.wide! / 2 + (i - l.spots.length / 2) * 2).toFixed(1)} ${s.y + 26} ${(l.wide! / 2 + (i - l.spots.length / 2) * 2).toFixed(1)} ${s.y + 70} ${x.toFixed(1)} ${y.toFixed(1)}`);
       const kite = (s: Spot, i: number): string => thing(s, i, l.size, { [s.id]: { fill: [[SAILS[i % 6]![0], 'M-46-60 6-134V8Z'], [SAILS[i % 6]![1], 'M6-134 52-92 6 8Z']], line: THINGS['socials']!.line } });
       return `${l.spots.map((s, i) => `<path class="ink thin" d="${string(s, i)}"/>`).join('')}${drawn(l)}${l.spots.map(kite).join('')}`;
     },

@@ -849,9 +849,11 @@ say: {1}
 say: That's the list on my sheet. {1}
 
 [writing] her writing > writing
-fact: Neha has started publishing
+fact: Neha writes articles
 fact: Her latest articles
 fact: Her Medium is
+fact: Her Builder Center
+fact: Her dev.to
 ask: (does|did|has) {S} (write|wrote|written|blog|publish|published|have) (any|a|some|articles|blogs|on medium|blog posts|anything|posts|articles online|) (articles|blog|posts|articles on medium|)
 ask: {P} (blog|blogs|articles|article|medium|writing|posts|medium profile|medium page|publications|write ups|newsletter)
 ask: {SH} (her|neha's|the|her latest|her newest|her first) (blog|articles|article|medium|writing|posts|medium page|blog post)
@@ -859,6 +861,7 @@ ask: (what|which|where) (does|did|has|is) {S} (write about|writing about|written
 ask: (what's|what is) (the|her) (latest|newest|first|most recent) (article|post|blog|blog post|write-up) (about|called|)
 ask: (blog|blogs|articles|medium|writing|medium articles|her articles|posts)
 ask: (is {S} on medium|does {S} have a medium|can i read something by her|anything to read)
+ask: (is {S} on|does {S} write on|does {S} post on|does {S} have a profile on|her|link to her) (dev.to|builder center|aws builder center|hashnode)
 say: {1} {2}
 say: {1} The newest one is always on the Writing page.
 
@@ -924,10 +927,14 @@ say: Here's her X, link below.
 say: She's on X. The button takes you there.
 
 [socials] all her links > socials
+fact: Neha is on GitHub
 fact: GitHub:
 fact: LinkedIn:
 fact: X:
 fact: Her Medium is
+fact: Her Builder Center
+fact: Her dev.to
+must: 1 = \w
 ask: {P} (social media|socials|social links|links|social media accounts|profiles|online profiles|handles|social profiles|accounts|social handles)
 ask: {SH} (her|neha's|all her|the|) (socials|social media|links|social links|profiles|accounts|handles)
 ask: (is|does) {S} (on|have|use|have an|on any) (instagram|insta|facebook|snapchat|youtube|telegram|discord|reddit|threads|social media|a youtube channel|bluesky|mastodon|tiktok|kaggle|leetcode|hugging face|stack overflow)
@@ -935,8 +942,8 @@ ask: {P} (instagram|insta|insta id|facebook|snapchat|youtube|telegram|discord|re
 ask: where (can|do) i (follow|find|stalk|connect with) {O} (on social media|on the internet|on the web|online|)
 ask: (socials|social media|social links|links|instagram|insta|youtube|profiles|online presence)
 ask: (which|what) (social media|platforms|sites|apps) is {S} (on|active on|using)
-say: The ones on my sheet: GitHub, LinkedIn, X and Medium. All below.
-say: GitHub, LinkedIn, X and Medium. Those are the ones I know about.
+say: {1} All below.
+say: {1} Those are the ones I know about.
 
 [collab] working with her > contact
 fact: She's open to internships, research collaborations
