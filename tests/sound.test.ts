@@ -11,6 +11,11 @@ test('the sound page serves the original model, unchanged', () => {
   assert.equal(statSync(new URL('../public/sound/words.bin', import.meta.url)).size, 6227);
 });
 
+test('without bass boost nothing touches the calculation', () => {
+  const src = file('src/sound/echo.js').toString();
+  assert.ok(src.includes('bass = { boost: 0 }') && src.includes('bass.boost ? this.boosted() : this.c.destination'));
+});
+
 test('the sound page works with the audio effects and has nothing inline', () => {
   const src = file('src/sound/echo.js').toString();
   for (const effect of ['createConvolver', 'createGain', 'createWaveShaper']) assert.ok(src.includes(effect), effect);

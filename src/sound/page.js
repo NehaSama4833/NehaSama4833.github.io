@@ -1,4 +1,4 @@
-import { readModel, readWords, Echo, loudest, used } from './echo.js';
+import { readModel, readWords, Echo, bass, loudest, used } from './echo.js';
 import { fresh, hear, paint } from './studio.js';
 
 const $ = (id) => document.getElementById(id), LENGTH = 76;
@@ -39,6 +39,7 @@ $('go').onclick = async () => {
   } catch (e) { console.error(e); $('say').textContent = "This browser can't do it, sorry. Try the newest Chrome."; }
   if (running === me) { $('go').textContent = 'Let it think'; running++; stopped = performance.now(); $('say').textContent = (state.text + state.last).trim(); }
 };
+$('bass').oninput = () => { bass.boost = Number($('bass').value); $('much').textContent = bass.boost ? `+${bass.boost} dB` : 'off'; };
 $('mute').onclick = () => { mute = !mute; $('mute').textContent = mute ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', String(mute)); };
 let painted = 0;                             // 25 pictures a second are enough, the rest of the time belongs to the sound
 (function frame(now = 0) { if (now - painted > 38) { painted = now; paint(stage, state, began ? ((stopped || performance.now()) - began) / 1000 : 0); } requestAnimationFrame(frame); })();

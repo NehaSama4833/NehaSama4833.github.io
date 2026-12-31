@@ -40,10 +40,12 @@ const every = (t, step, first, n) => { const out = new Float32Array(n); for (let
 const curves = {};
 const curve = (name, f) => (curves[name] ??= Float32Array.from({ length: FINE + 1 }, (_, i) => f((i / FINE) * 2 - 1)));
 
+export const bass = { boost: 0 };                          // in dB, inside every step of the calculation. Anything above 0 is brain damage
 export const used = { tape: 0, volume: 0, echo: 0, distortion: 0 };  // how often each effect was used, for the picture
 
 class Studio {
-  constructor(channels, length) { this.c = new OfflineAudioContext(channels, length, RATE); this.mix = this.c.createChannelMerger(channels); this.mix.connect(this.c.destination); }
+  constructor(channels, length) { this.c = new OfflineAudioContext(channels, length, RATE); this.mix = this.c.createChannelMerger(channels); this.mix.connect(bass.boost ? this.boosted() : this.c.destination); }
+  boosted() { const f = this.c.createBiquadFilter(); f.type = 'lowshelf'; f.frequency.value = 150; f.gain.value = bass.boost; f.channelInterpretation = 'discrete'; f.connect(this.c.destination); return f; }
   play(buffer, when = 0) { const s = this.c.createBufferSource(); s.buffer = buffer; s.start(when / RATE); used.tape++; return s; }
   echo(from, room) { const v = this.c.createConvolver(); v.normalize = false; v.buffer = room; from.connect(v); used.echo++; return v; }
   volume(from, much) { const g = this.c.createGain(); if (typeof much === 'number') g.gain.value = much; else { g.gain.value = 0; much.connect(g.gain); } from.connect(g); used.volume++; return g; }

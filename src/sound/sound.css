@@ -13,3 +13,4 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 22px; margi
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 600px) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 10px; } }a { color: var(--cyan); }
 .home { display: inline-block; margin: 0 24px 12px; }
+.knob { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; } .knob input { width: 150px; accent-color: var(--pink); } .knob output { min-width: 4.2em; color: var(--cyan); }

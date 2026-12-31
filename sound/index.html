@@ -21,7 +21,7 @@
 <body>
 <main>
   <canvas id="stage" role="img" aria-label="A music studio that calculates: the story, a sound wave, four effects, the recorded memory and how loud every possible next word is"></canvas>
-  <div class="row"><button id="go">Let it think</button><button id="mute" class="quiet" aria-pressed="false">Sound on</button><span>Turn your volume down first. Thinking sounds terrible.</span></div>
+  <div class="row"><button id="go">Let it think</button><button id="mute" class="quiet" aria-pressed="false">Sound on</button><label class="knob">Bass boost <input id="bass" type="range" min="0" max="12" step="1" value="0" autocomplete="off"> <output id="much" for="bass">off</output></label><span>Turn your volume down first. Thinking sounds terrible.</span></div>
   <div id="say" class="hidden" role="status"></div>
   <section>
     <h1>An LLM that thinks with sound</h1>
@@ -33,6 +33,7 @@
       <dt>tape</dt><dd>What it read before is recorded, and the recording becomes the next echo. That's its memory.</dd>
     </dl>
     <p>JavaScript cuts and glues the tape, prepares the curves and picks the loudest word. The model is stories260K by Andrej Karpathy (MIT licence): 260,000 numbers that learned to write children's stories. It's tiny, so the stories get strange. Best in Chrome.</p>
+    <p><b>The bass boost sits inside the calculation.</b> It changes the numbers in every step, so a little bass is enough to make it forget how to speak. Set it to off and start again to heal it.</p>
   </section>
   <a class="home" href="/">← nehavoc.dev</a>
 </main>
