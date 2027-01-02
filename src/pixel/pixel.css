@@ -1,0 +1,15 @@
+@import '@fontsource/geist/latin-400.css';
+@import '@fontsource/geist/latin-700.css';
+:root { --bg: #060608; --ink: #fff; --soft: #a5a5b0; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Geist, system-ui, sans-serif; overflow-x: clip; }
+#stage { display: block; width: 100%; max-width: calc((100vh - 84px) * 16 / 9); margin: 0 auto; } @media (max-width: 699px) { #stage { max-width: none; } }
+.row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; } .bar { padding: 14px max(3vw, 18px) 52px; max-width: 1320px; margin: 0 auto; }
+button { font: 700 17px Geist, system-ui, sans-serif; min-height: 46px; padding: 0 24px; border: 0; border-radius: 6px; background: var(--ink); color: #060608; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #3e78ff; outline-offset: 3px; }
+label { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; min-height: 44px; } input[type=range] { width: 170px; min-height: 44px; accent-color: #ff3440; } output { min-width: 5em; color: #ff6b74; }
+.band { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 72px; align-items: start; padding: 0 max(3vw, 18px) 52px; max-width: 1320px; margin: 0 auto; } @media (max-width: 820px) { .band { grid-template-columns: minmax(0, 1fr); } }
+h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 18px; text-wrap: balance; }
+p, dd { margin: 0 0 14px; max-width: 62ch; color: var(--soft); } b { color: var(--ink); } a { color: var(--ink); }
+dl { margin: 0; } dt { font-weight: 700; } .home { display: inline-block; margin: 0 max(3vw, 18px) 40px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

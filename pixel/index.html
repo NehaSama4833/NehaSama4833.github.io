@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>An LLM inside one pixel</title>
+<meta name="description" content="stories260k, a tiny language model, runs inside one single pixel. Plus is light on light, times is a see-through colour.">
+<link rel="canonical" href="https://nehavoc.dev/pixel/">
+<link rel="icon" href="/apple-touch-icon.png" sizes="180x180" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/pixel/pixel.css">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nehavoc.dev/pixel/">
+<meta property="og:title" content="An LLM inside one pixel">
+<meta property="og:description" content="stories260k, a tiny language model, runs inside one single pixel. Plus is light on light, times is a see-through colour.">
+<meta property="og:image" content="https://nehavoc.dev/pixel/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main>
+  <canvas id="stage" role="img" aria-label="One tiny pixel, the same pixel under a magnifying glass with its red, green and blue light, the story it writes, and all the colours it just had"></canvas>
+  <div class="row bar"><button id="go">Let it think</button><label>Dirt on the pixel <input id="dirt" type="range" min="0" max="30" step="2" value="0" autocomplete="off"> <output id="much" for="dirt">clean</output></label></div>
+  <div id="say" class="hidden" role="status"></div>
+  <div class="band">
+    <section>
+      <h1>An LLM inside one pixel</h1>
+      <p>It writes a story, and every sum goes through <b>the same single pixel</b>. Your graphics chip mixes colours on it, and the mixed colour is the answer.</p>
+      <p>When a colour is done, a copy goes on a strip of film and the pixel is wiped. The film is its memory. The magnifying glass shows real colours from that film, in slow motion and made gentle enough for a screen.</p>
+    </section>
+    <dl>
+      <dt>Plus</dt><dd>One colour shines on top of another, and they add up.</dd>
+      <dt>Times</dt><dd>A colour that is half see-through counts half.</dd>
+      <dt>Three at once</dt><dd>Red, green and blue each do their own sum.</dd>
+      <dt>The largest</dt><dd>Only the brightest colour is allowed to stay.</dd>
+    </dl>
+  </div>
+  <div class="band">
+    <p><b>Is this real?</b> Put some dirt on the pixel while it thinks. Then it never gets completely black again, every sum is a bit wrong, and the story breaks. Clean it and start again to heal it.</p>
+    <p>The hard curves, like e<sup>x</sup>, are worked out by the small program that picks the next colour. JavaScript says what gets painted and picks the winning word. The model is stories260K by Andrej Karpathy (MIT licence), and it's tiny, so the stories get strange.</p>
+  </div>
+  <a class="home" href="/">← nehavoc.dev</a>
+</main>
+<noscript><p>It needs JavaScript to run.</p></noscript>
+<script type="module" src="/src/pixel/page.js"></script>
+</body>
+</html>
