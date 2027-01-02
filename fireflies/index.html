@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>An LLM made of fireflies</title>
+<meta name="description" content="stories260k, a tiny language model, runs on fireflies that only blink or stay dark. Every sum it needs is made of their blinks.">
+<link rel="canonical" href="https://nehavoc.dev/fireflies/">
+<link rel="icon" href="/apple-touch-icon.png" sizes="180x180" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/fireflies/fireflies.css">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nehavoc.dev/fireflies/">
+<meta property="og:title" content="An LLM made of fireflies">
+<meta property="og:description" content="stories260k, a tiny language model, runs on fireflies that only blink or stay dark. Every sum it needs is made of their blinks.">
+<meta property="og:image" content="https://nehavoc.dev/fireflies/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main>
+  <canvas id="stage" role="img" aria-label="A forest at night. 32 circles of fireflies blink in the meadow, and the words of a story fly up into the sky"></canvas>
+  <div class="row bar"><button id="go">Let them think</button><button id="jar" aria-pressed="false">Catch one firefly</button><span id="hint" role="status">The sums are real. You see 32 of them at a time, in slow motion.</span></div>
+  <div id="say" class="hidden" role="status"></div>
+  <div class="band">
+    <section>
+      <h1>An LLM made of fireflies</h1>
+      <p>A blink is a 1, darkness is a 0. Every firefly knows <b>one rule</b>: blink if a friend just blinked, unless a rival blinked too.</p>
+      <p>Fifteen of them in a circle can add two numbers. And adding is all you need: times is adding again and again, divided by is taking away until nothing fits, and even the hard functions are many small steps of adding.</p>
+      <p>For one piece of a word they do about a million sums. JavaScript is the wind: it carries the numbers from circle to circle and decides which one comes next, but once the model is loaded, it never adds or multiplies its numbers itself.</p>
+      <p><b>Is this real?</b> Catch one firefly while they think. One firefly less in each circle, and the story falls apart.</p>
+    </section>
+    <section>
+      <h2>Watch one circle add</h2>
+      <canvas id="one" role="img" aria-label="Fifteen fireflies in a circle, adding two numbers"></canvas>
+      <form id="sum" class="row"><label>First <input id="a" type="number" min="0" max="255" value="26" inputmode="numeric"></label><label>Second <input id="b" type="number" min="0" max="255" value="17" inputmode="numeric"></label><button>Add them</button><output id="told" class="hidden" for="a b"></output></form>
+    </section>
+  </div>
+  <div class="band"><p>The model is stories260K by Andrej Karpathy (MIT licence): 260,000 numbers that learned to write children's stories. It's tiny, so the stories get strange. The fireflies use rounded numbers, and now and then they pick another word than the original would.</p></div>
+  <a class="home" href="/">← nehavoc.dev</a>
+</main>
+<noscript><p>It needs JavaScript to run.</p></noscript>
+<script type="module" src="/src/fireflies/page.js"></script>
+</body>
+</html>
